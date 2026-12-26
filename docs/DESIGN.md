@@ -379,7 +379,7 @@ python run.py
 V3 把 V2 的「本地单用户 + 确定性生成」扩展成「多用户 + 社区 + 付费/自有模型 + 外部 AI 执行」：
 
 - **账号与角色**：邮箱/手机号 + 密码、邮箱/手机验证码、微信/QQ 扫码；系统角色 `admin`/`user`，项目成员 `owner`/`editor`/`viewer`；会话 Cookie + CSRF + 登录限流。
-- **文档导入建档**：上传 `.txt/.md/.docx/.pdf`（≤2MB），确定性规则 + 可选大模型抽取 22 个档案字段，回填新建项目表单，用户确认后才落库。
+- **文档导入建档**：上传 `.txt/.md/.docx/.doc/.pdf`（≤2MB；`.doc` = Word 97-2003 OLE，按魔数识别），确定性规则 + 可选大模型抽取 22 个档案字段，回填新建项目表单，用户确认后才落库。
 - **社区**：公开/私有分享（提示词 + 成果两栏对照 + README）、Star/Fork、附件/成果节选、管理员下架；Fork 是真实复制一份项目（保留来源链接），不是收藏。
 - **钱包与密钥**：充值套餐、订单、沙箱收银台（微信/QQ/支付宝/银行卡，二维码）、积分流水；平台 API Key（`zc_...`，只显示一次）与 BYOK Provider Key（DeepSeek/OpenAI/Moonshot/通义/自定义，加密存储）。
 - **AI 同步执行**：两种路径——① 导出提示词/打开外部 AI 手动执行后回填结果；② 平台内异步执行（平台积分 / 用户自有 Key / 演示引擎），通过 Bridge API 或 MCP（7 个工具）让外部 AI 认领任务并回传结果；结果可发布为社区成果节选。
@@ -397,7 +397,8 @@ V3 把 V2 的「本地单用户 + 确定性生成」扩展成「多用户 + 社�
 | `app/billing.py` | 套餐、订单、沙箱支付确认、积分扣减/充值、流水、钱包、平台 API Key、Provider Key、AI 设置 | 订单状态机 `pending→paid/cancelled/expired`；金额以「分」存储；充值按 1 元=100 积分（含赠送）；Key 仅显示一次、密文存库、掩码返回 |
 | `app/llm.py` | Provider/模型目录、密钥解析、统一 chat 调用、token 估算与费用换算、执行内容规格 | BYOK 免费；平台额度扣积分；deterministic 演示引擎零成本；失败不伪造成功 |
 | `app/community.py` | 发布/取消发布/编辑 README/附件/成果节选、公开列表与详情、我的分享、Star/Fork、管理员下架 | 只允许发布自己的项目；私有内容仅 owner/admin 可见；Fork 后项目归属 fork 用户；快照/成果节选为发布时冻结内容 |
-| `app/intake.py` | 文本抽取（txt/md/docx/pdf）、字段识别、置信度/缺失项、技术栈推断、原始约束归档 | 上传上限 2MB、文本截断 60k 字符；PDF 需可选 `pypdf`；不自动建项目，必须经表单确认 |
+| `app/intake.py` | 文本抽取（txt/md/docx/doc/pdf）、魔数识别（OLE↔doc/ZIP↔docx）、字段识别、置信度/缺失项、技术栈推断、原始约束归档 | 上传上限 2MB、文本截断 60k 字符；`.doc` 由 `legacy_doc.py` 解析；PDF 需可选 `pypdf`；不自动建项目，必须经表单确认 |
+| `app/legacy_doc.py` | 旧版 `.doc`（Word 97-2003 OLE）纯 Python 解析：CFB、FIB、片段表、表格行；OLE 与 ZIP 嗅探 | 仅正文/表格/段落级；不还原图片/批注/修订/复杂分栏；加密/损坏 OLE 明确报错；不新增依赖 |
 | `app/executor.py` | 执行记录、异步线程执行（平台/自有 Key/演示）、Bridge 任务（创建/列表/认领/提交/查询）、结果回填 | 平台扣费先预检余额、成功后按实际 token 扣费；任务认领用 run scope；认领返回 `prompt_text`；执行失败写 `failed` 不静默吞掉 |
 | `tools/mcp_server.py` | stdio MCP Server，7 个工具：`zc_list_projects` / `zc_get_prompt` / `zc_create_task` / `zc_list_tasks` / `zc_claim_task` / `zc_submit_result` / `zc_get_execution` | 仅用标准库 + JSON-RPC；配置 `ZC_BASE_URL`、`ZC_API_KEY`；与 Bridge HTTP 共用契约 |
 | `app/server.py` | 路由/鉴权中间件/CSRF/公开路由白名单/请求体上限/静态文件 | V2 路由保持兼容；新增 V3 路由见 `docs/API-V3.md`；请求体上限 12MB（文档 2MB + 附件 6MB 的 base64 余量） |
@@ -410,7 +411,7 @@ V3 把 V2 的「本地单用户 + 确定性生成」扩展成「多用户 + 社�
 - **认证与会话**：不引入 JWT，使用「随机 token（库内存哈希）+ HttpOnly Cookie」；CSRF 采用双提交 token（`zc_csrf` Cookie + `X-ZC-CSRF` 头，服务端比对会话中的 CSRF）；扫码登录走 `oauth_states` + 一次性 `login_code` 轮询：无真实微信/QQ 凭据时由沙箱适配器生成二维码指向本地确认页，确认后浏览器轮询拿 code 换会话；真实模式在 `ZC_WECHAT_APPID/SECRET`、`ZC_QQ_APPID/SECRET` 配置后走真实授权地址，但回调仍需公网域名，文档中明确说明。
 - **角色与归属**：系统角色存 `users.role`（admin/user）；项目归属/成员存 `projects.user_id` + `project_members`（owner/editor/viewer）。`admin` 可读所有项目并下架社区内容，但不默认替用户改档案；`viewer` 只能读与导出，前端隐藏写操作、后端 403 兜底。旧 V2 项目全部归 `u_demo`；`/api/projects` 只返回可访问项目（`items` 新键 + `projects` 兼容旧键，故 demo 的列表是 2 个，admin 是全部）。
 - **登录方式**：演示环境 `ZC_AUTH_SANDBOX=1` 时登录页提供「验证码登录」与「微信/QQ 扫码」；验证码不回显、只写日志/内存表；真实短信/邮件适配器留出接口并在文档标注未接入。`/api/auth/config` 返回登录方法、OAuth 应用是否配置、演示账号提示（仅 sandbox）。
-- **文档导入**：不把整篇文档塞进 13 条提示词；只抽取 22 个档案字段与补充备注，前端回填表单由用户确认。`raw_notes` 汇总备注与扩展事实（约束/验收/风险/敏感字段/外部依赖/里程碑/交付物），`source_doc` 记录文件名/大小/摘要/抽取时间/警告。PDF 用可选 `pypdf`（未安装时返回 `UNSUPPORTED_FORMAT` 提示）——不把重型依赖塞进核心运行。
+- **文档导入**：不把整篇文档塞进 13 条提示词；只抽取 22 个档案字段与补充备注，前端回填表单由用户确认。`raw_notes` 汇总备注与扩展事实（约束/验收/风险/敏感字段/外部依赖/里程碑/交付物），`source_doc` 记录文件名/大小/摘要/抽取时间/警告。PDF 用可选 `pypdf`（未安装时返回 `UNSUPPORTED_FORMAT` 提示）；旧版 `.doc` 用自研纯 Python `legacy_doc.py`（不引入 antiword/LibreOffice/Word COM 等外部依赖）——不把重型依赖塞进核心运行。
 - **社区**：Star 用唯一键（user, showcase）；Fork 复制项目、提示词当前版本、档案（含来源）；发布时冻结 README、成果节选与附件（附件 ≤6MB、只允许图片/文本/PDF/ZIP 等白名单）；私有分享不能出现在公开列表/搜索/详情中（仅 owner/admin 可见）；下架由 admin 执行并保留审计。两栏对照是「提示词清单（只读全文/复制/下载）」 vs 「项目成果（执行结果节选、图纸、导出 ZIP、README）」，不是只展示 README。
 - **钱包与计费**：所有金额以分计、以积分记账；充值订单生成后由沙箱收银台确认（模拟扫码支付），真实支付只留适配器接口；平台额度扣费遵循「平台额度只用于 AI 执行，不用于批量生成」；BYOK 免费；演示引擎免费；生成失败/演示不扣费。流水与订单一致，重置时重建。
 - **API Key 与 Provider Key**：平台 Key 只显示一次，库中只存哈希+前缀；Provider Key 用 `secure.encrypt` 加密存库，接口只返回掩码；两种 Key 都不能通过任何列表接口取回明文。Provider Key 的 `base_url` 只允许 http/https 且做 SSRF 风险提示；不在日志打印 Key。
@@ -499,10 +500,20 @@ V3 把 V2 的「本地单用户 + 确定性生成」扩展成「多用户 + 社�
 - 变更/反馈联动未破坏：A12 哈希仍含 change 签名、A13 含 feedback 签名与历史；预标记闭环算法未改；A13 在反馈/建议变化时仍会重生成并保持前缀对齐。
 - 生成后 `cache` 字段：prompt 记录、版本历史、执行/任务视图都带缓存信息；旧库迁移只加列不清库。
 - 修复：① `presenter._cache_view` 期望 `prefix_chars=0`（构建函数未返回该键）→ 用前缀文本长度补齐，并在 `test_v3_cache_api` 加断言；② 旧截图 notice 文案未更新 → 重启 8787 + `--reset` 切新种子后重拍；③ `test_v2_core` 两处 token 断言更新（4960→4893、4558→4492）；④ `test_v3_billing` 4 处 usage 全等断言补新键（`cached_tokens/cache_miss_tokens`）。
-- 测试：`unittest discover` **477 OK**；`test_v3_cache_exec` 45、`test_v3_cache_api` 6、`test_v2_core` 5、`test_content_a` 6、`test_content_b` 7；`tests/_v31_e2e.js` **55/55**（37.8s，0 console/pageerror/net）；独立冒烟 52 项不受影响。
+- 测试：`unittest discover` **492 OK**；`test_v3_cache_exec` 45、`test_v3_cache_api` 6、`test_v2_core` 5、`test_content_a` 6、`test_content_b` 7；`tests/_v31_e2e.js` **55/55**（37.8s，0 console/pageerror/net）；独立冒烟 52 项不受影响。
 
 ### 15.4 边界与后续
 
 - 真实命中由厂商决定；本项目保证“前缀逐字相同 + 键稳定 + 可核对”，并如实解析 DeepSeek/OpenAI 等缓存 usage；demo 命中为本地模拟，BYOK/platform 不伪造；折扣是平台演示口径非厂商真实价目。
 - 未做：Anthropic 显式 `cache_control`、跨项目/团队前缀池、按模型自动切换版式、真实厂商 tokenizer/价目表、缓存趋势看板、提示词历史回滚。
 - 相关文档：`docs/CACHE.md`（面向实现与验收的完整契约）、`docs/API-V3.md` §4.11/§5.6、`docs/V3-VERIFY.md` §9、README §15。
+
+---
+
+## 16. 补丁记录：旧版 `.doc` 与 OLE 伪装 `.docx`（2026-12-26 下午）
+
+- **触发**：用户上传 WPS 生成的「乒乓球.docx」失败——文件实为 OLE Word 97-2003 二进制（`D0 CF 11 E0`），扩展名却是 `.docx`；旧 `intake` 按 ZIP 解包报 `INTAKE_FAILED`。
+- **方案**：新增 `app/legacy_doc.py`（CFB/FIB/片段表/表格行，纯 Python，零新依赖）；`intake.extract_text` 按魔数识别 OLE/ZIP/RTF；`.docx` 遇 OLE 转 `.doc` 并 warning，`.doc` 遇 ZIP 转 `.docx` 并 warning；RTF/损坏/加密分别 422 明确错误。字段抽取同步增强（题目表格、模板标题排除、Tab 表格、面向/用户句式、范围/实体降级句式、复选框行排除、进度日期估算）。
+- **UI**：`newproject.js` 接受 `.doc`；修 `.intake-detected` 从单行 pill 改两列卡片；真实上传 `乒乓球.docx` 结果 16/22 字段双列展示、回填正常；截图 `v3-intake-1440.png` 重拍。
+- **验证**：`tests/test_legacy_doc.py` 15 + `test_v3_intake` 35；全量 **492 OK**；活体 API 200（16 字段/9 缺口/3 warning）；UI 0 console/pageerror。详见 README §14.4 / §16、`docs/V3-VERIFY.md` §10、`docs/API-V3.md` §2/§7。
+- **边界**：正文/表格/段落级还原；不解析图片、批注、修订、文本框、复杂分栏、`.wps` 自有格式与加密 OLE；扫描版 PDF 仍无 OCR。

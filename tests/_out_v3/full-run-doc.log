@@ -1,0 +1,38 @@
+python : ................................................................................................C:\Users\21487
+\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <HTTPError 404: '
+Not Found'>
+所在位置 行:1 字符: 201
++ ... NG='utf-8'; python -X utf8 -m unittest discover -s tests -p "test_*.p ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (..................4: 'Not Found'>:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  _warnings.warn(self.warn_message, ResourceWarning)
+.C:\Users\21487\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <H
+TTPError 409: 'Conflict'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+..C:\Users\21487\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <
+HTTPError 400: 'Bad Request'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+.......................................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+.C:\Users\21487\AppData\Local\Python\pythoncore-3.14-64\Lib\tempfile.py:484: ResourceWarning: Implicitly cleaning up <H
+TTPError 500: 'Internal Server Error'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+........................invalid pdf header: b'not a'
+EOF marker not found
+...........
+----------------------------------------------------------------------
+Ran 492 tests in 30.054s
+
+OK
+<sys>:0: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027E7E41CC70>
+<sys>:0: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027E7E41D030>
+<sys>:0: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027E7E41CD60>
+<sys>:0: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027E7E41D210>
+<sys>:0: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027E7E41CE50>
+<sys>:0: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027E7E41D3F0>
+<sys>:0: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027E7E41D8A0>
+<sys>:0: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027E7E41D7B0>
+<sys>:0: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000027E7E41DA80>

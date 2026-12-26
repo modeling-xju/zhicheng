@@ -115,8 +115,8 @@ function fillForm(root, data) {
 /* ----------------------------- 文档导入（V3） ----------------------------- */
 
 const INTAKE_MAX_BYTES = 2 * 1024 * 1024;
-const INTAKE_ACCEPT = '.md,.markdown,.txt,.docx,.pdf';
-const INTAKE_EXT = new Set(['md', 'markdown', 'txt', 'docx', 'pdf']);
+const INTAKE_ACCEPT = '.md,.markdown,.txt,.docx,.doc,.pdf';
+const INTAKE_EXT = new Set(['md', 'markdown', 'txt', 'docx', 'doc', 'pdf']);
 
 function extOf(name) {
   const m = /\.([a-z0-9]+)$/i.exec(String(name || ''));
@@ -141,7 +141,7 @@ function renderIntakeSection() {
       <div>
         <span class="kicker kicker--cinnabar">${icon('upload', 11)} IMPORT FROM DOCUMENT · 文档导入</span>
         <h3 class="tpl-section__title">从文档导入，或手动填写</h3>
-        <p class="tpl-section__desc">上传需求说明（Markdown / TXT / DOCX / PDF，≤ 2 MB）或粘贴文本；本地规则抽取档案字段并填入下方表单，核对修改后再创建，不调用外部模型。</p>
+        <p class="tpl-section__desc">上传需求说明（Markdown / TXT / DOCX / DOC / PDF，≤ 2 MB）或粘贴文本；本地规则抽取档案字段并填入下方表单，核对修改后再创建，不调用外部模型。</p>
       </div>
       <span class="pill pill--soft intake-section__pill">${icon('info', 11)} 本地规则抽取 · 请核对识别结果</span>
     </div>
@@ -149,7 +149,7 @@ function renderIntakeSection() {
       <div class="intake-drop" data-intake-drop tabindex="0" role="button" aria-label="上传文档并识别字段">
         <span class="intake-drop__icon">${icon('upload', 22)}</span>
         <b>拖拽文档到这里，或点击选择文件</b>
-        <span>支持 .md / .txt / .docx / .pdf · 最大 2 MB</span>
+        <span>支持 .md / .txt / .docx / .doc / .pdf · 最大 2 MB</span>
         <input type="file" accept="${INTAKE_ACCEPT}" data-intake-file hidden>
       </div>
       <details class="intake-paste">
@@ -387,7 +387,7 @@ export async function openNewProjectModal({ onCreated = null } = {}) {
           if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         } catch (err) {
           let msg = err?.message || '文档解析失败，请稍后重试';
-          if (err?.status === 422) msg = err?.message || '该文档格式暂不支持，请改用 DOCX / TXT / MD。';
+          if (err?.status === 422) msg = err?.message || '该文档格式暂不支持，请改用 DOCX / DOC / TXT / MD / PDF。';
           else if (err?.status === 413 || err?.status === 400) msg = err?.message || '文件无法解析，请检查内容或改用其他格式。';
           else if (err?.status === 401) msg = '登录状态已失效，请重新登录后再导入。';
           setIntakeStatus('error', `${icon('alert-circle', 14)}<span>${esc(msg)}</span>`);
@@ -404,7 +404,7 @@ export async function openNewProjectModal({ onCreated = null } = {}) {
         const name = file.name || '文档';
         const ext = extOf(name);
         if (!INTAKE_EXT.has(ext)) {
-          setIntakeStatus('error', `${icon('alert-circle', 14)}<span>不支持的文件类型${ext ? ` .${esc(ext)}` : ''}；请上传 Markdown / TXT / DOCX / PDF。</span>`);
+          setIntakeStatus('error', `${icon('alert-circle', 14)}<span>不支持的文件类型${ext ? ` .${esc(ext)}` : ''}；请上传 Markdown / TXT / DOCX / DOC / PDF。</span>`);
           return;
         }
         if (file.size > INTAKE_MAX_BYTES) {

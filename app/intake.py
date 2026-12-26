@@ -5,9 +5,13 @@
 - ``analyze(filename, raw) -> {filename, format, stats, fields, detected, missing, warnings, summary}``
 
 支持的格式：.txt / .md / .markdown / .csv / .tsv（UTF-8 / UTF-8-SIG / GB18030 兜底）、
-.docx（标准库 zipfile + ElementTree 解析 word/document.xml）、.pdf（pypdf）。
+.docx（标准库 zipfile + ElementTree 解析 word/document.xml）、
+.doc（旧版 Word 97-2003 二进制；纯标准库 ``app.legacy_doc`` 解析 OLE/片段表）、
+.pdf（pypdf）。
+导入时按文件魔数嗅探真实格式：扩展名与内容不符时（例如把 .doc 改名为 .docx，
+或把 .docx 命名为 .doc）仍能正确解析并给出 warning。
 原始文件上限 2 MB（``FILE_TOO_LARGE`` 413）；解析失败/损坏抛 ``INTAKE_FAILED``（422）；
-不支持的扩展名/缺少 pypdf 抛 ``UNSUPPORTED_FORMAT``（422）。
+不支持的扩展名/缺少 pypdf/加密文档/非 Word OLE 抛 ``UNSUPPORTED_FORMAT``（422）。
 """
 
 from __future__ import annotations
@@ -20,7 +24,7 @@ from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree as ET
 
-from . import errors, registry, secure
+from . import errors, legacy_doc, registry, secure
 
 # ---------------------------------------------------------------------------
 # 常量
@@ -38,7 +42,7 @@ _TEXT_FORMATS = {
     ".csv": "csv",
     ".tsv": "tsv",
 }
-SUPPORTED_EXTENSIONS = (".txt", ".md", ".csv", ".tsv", ".docx", ".pdf")
+SUPPORTED_EXTENSIONS = (".txt", ".md", ".csv", ".tsv", ".docx", ".doc", ".pdf")
 
 _W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
@@ -453,12 +457,27 @@ def _extract_pdf(raw: bytes) -> tuple[str, list[str]]:
     return text, warnings
 
 
+def _extract_legacy_doc(raw: bytes, safe: str) -> tuple[str, list[str]]:
+    """解析旧版 Word（.doc / OLE 复合文档），把底层错误映射成 API 错误。"""
+    try:
+        return legacy_doc.extract_doc_text(raw)
+    except legacy_doc.LegacyDocError as exc:
+        raise errors.ApiError(
+            exc.code,
+            f"无法解析 .doc：{exc.message}",
+            422,
+            {"filename": safe, "format": "doc"},
+        ) from exc
+
+
 def extract_text(filename: str, raw: bytes) -> dict[str, Any]:
     """抽取文档纯文本（不写库、不联网）。
 
     - 原始字节 ≤ 2 MB，否则 ``FILE_TOO_LARGE``（413）；
     - 文本统一截断到 60000 字符（会给出 warning）；
     - 文件名只取 basename（``secure.safe_filename``），防止路径穿越；
+    - 按魔数识别真实格式：OLE 旧版 .doc / ZIP .docx / RTF / 纯文本；
+      扩展名与内容不符时按真实格式解析并附 warning；
     - 返回 ``{text, format, warnings}``。
     """
     safe = secure.safe_filename(filename or "upload.bin")
@@ -476,14 +495,61 @@ def extract_text(filename: str, raw: bytes) -> dict[str, Any]:
         )
     ext = Path(safe).suffix.lower()
     warnings: list[str] = []
+    is_ole = legacy_doc.is_ole(raw)
+    is_zip = legacy_doc.is_zip(raw)
+    is_rtf = raw.lstrip()[:5].lower() == b"{\\rtf"
     if ext in _TEXT_FORMATS:
         fmt = _TEXT_FORMATS[ext]
         text, dec_warnings = _decode_text(raw)
         warnings.extend(dec_warnings)
     elif ext == ".docx":
-        fmt = "docx"
-        text, docx_warnings = _extract_docx(raw)
-        warnings.extend(docx_warnings)
+        if is_ole:
+            fmt = "doc"
+            warnings.append(
+                "检测到该 .docx 实际是旧版 Word 97-2003（.doc）格式，已按 .doc 解析；"
+                "建议用 Word 另存为标准 .docx，以保留完整版式"
+            )
+            text, legacy_warnings = _extract_legacy_doc(raw, safe)
+            warnings.extend(legacy_warnings)
+        elif is_rtf:
+            raise errors.ApiError(
+                "UNSUPPORTED_FORMAT",
+                "无法解析 .docx：文件实际为 RTF（.rtf）格式，暂不支持；请另存为标准 .docx 或 .txt 后重试",
+                422,
+                {"filename": safe, "format": "rtf"},
+            )
+        else:
+            fmt = "docx"
+            text, docx_warnings = _extract_docx(raw)
+            warnings.extend(docx_warnings)
+    elif ext == ".doc":
+        if is_zip:
+            fmt = "docx"
+            warnings.append(
+                "检测到该 .doc 实际是 Word 2007+（.docx / ZIP）格式，已按 .docx 解析；"
+                "建议把扩展名改为 .docx，避免其他工具误判"
+            )
+            text, docx_warnings = _extract_docx(raw)
+            warnings.extend(docx_warnings)
+        elif is_ole:
+            fmt = "doc"
+            text, legacy_warnings = _extract_legacy_doc(raw, safe)
+            warnings.extend(legacy_warnings)
+        elif is_rtf:
+            raise errors.ApiError(
+                "UNSUPPORTED_FORMAT",
+                "无法解析 .doc：文件实际为 RTF（.rtf）格式，暂不支持；请另存为标准 .docx 或 .txt 后重试",
+                422,
+                {"filename": safe, "format": "rtf"},
+            )
+        else:
+            raise errors.ApiError(
+                "INTAKE_FAILED",
+                "无法解析 .doc：文件既不是 Word 97-2003 二进制文档（OLE），也不是 Word 2007+ 的 .docx（ZIP）；"
+                "请用 Word/WPS 另存为标准 .docx 或 .txt 后重试",
+                422,
+                {"filename": safe, "format": "doc"},
+            )
     elif ext == ".pdf":
         fmt = "pdf"
         text, pdf_warnings = _extract_pdf(raw)
@@ -518,6 +584,9 @@ _RAW_LABELS: dict[str, str] = {
     # 项目名称
     "项目名称": "name", "项目名": "name", "项目标题": "name", "课题名称": "name",
     "系统名称": "name", "作品名称": "name", "项目全称": "name", "题目": "name",
+    "论文题目": "name", "毕业论文题目": "name", "毕业设计题目": "name", "设计题目": "name",
+    "课题题目": "name", "论文名称": "name", "毕业设计名称": "name", "项目课题": "name",
+    "课题名": "name", "毕业设计（论文）题目": "name", "毕业设计(论文)题目": "name",
     # 一句话简介
     "一句话简介": "tagline", "一句话介绍": "tagline", "一句话描述": "tagline",
     "项目定位": "tagline", "标语": "tagline", "slogan": "tagline", "副标题": "tagline",
@@ -776,6 +845,14 @@ def _match_kv_line(line: str) -> tuple[str, str, str] | None:
             if key:
                 value = "；".join(_strip_md(c) for c in cells[1:] if c.strip())
                 return key, value.strip(), cells[0]
+    if "\t" in s:
+        # 旧版 .doc / 表格转文本常用制表符分隔“标签<TAB>值”
+        cells = [c.strip() for c in s.split("\t")]
+        if len(cells) >= 2 and cells[0] and cells[1]:
+            key = _lookup_label(cells[0])
+            if key:
+                value = "；".join(_strip_md(c) for c in cells[1:] if c.strip())
+                return key, value.strip(), cells[0]
     s2 = re.sub(r"^[-*•·●○◆◇▪▫–—]+\s*", "", s)
     if s2.startswith("#"):
         return None
@@ -933,7 +1010,17 @@ _FILENAME_STOPWORDS = {
 
 def _is_generic_title(text: str) -> bool:
     t = _one_line(_strip_md(text)).strip("《》「」\"' ").strip()
-    return t.lower() in _GENERIC_TITLES
+    if t.lower() in _GENERIC_TITLES:
+        return True
+    # 开题报告、任务书封面上的通用标题，如“本科毕业论文(设计)开题报告”
+    s = re.sub(r"[（(]\s*(?:设计|论文|毕业设计|毕业论文)?\s*[）)]", "", t)
+    s = re.sub(r"^(?:本科|专科|硕士|博士|研究生|大学|学院|学生)?\s*", "", s)
+    s = re.sub(r"^(?:毕业设计|毕业论文|毕业|论文|设计)\s*", "", s)
+    s = re.sub(r"\s*(?:开题报告|开题|任务书|报告|说明书|封面|模板)\s*$", "", s)
+    s = s.strip(" _-·.()（）[]【】")
+    if not s:
+        return True
+    return s.lower() in _GENERIC_TITLES or s in _GENERIC_TITLES
 
 
 def _clean_name_text(text: str) -> str:
@@ -941,7 +1028,12 @@ def _clean_name_text(text: str) -> str:
     s = _strip_bullet(s)
     s = _strip_wrapping(s)
     s = s.strip(" \t：:。；;，,")
-    s = re.sub(r"^(?:项目名称|项目名|课题名称|系统名称|作品名称|题目)\s*[:：]\s*", "", s)
+    s = re.sub(
+        r"^(?:项目名称|项目名|课题名称|系统名称|作品名称|论文题目|毕业论文题目|毕业设计题目|"
+        r"设计题目|课题题目|论文名称|毕业设计名称|项目课题|课题名|题目)\s*[:：]\s*",
+        "",
+        s,
+    )
     s = _strip_wrapping(s)
     return s.strip()
 
@@ -978,7 +1070,7 @@ def _extract_name(
     """返回 (name, source, needs_truncate)。"""
     for value, _ in kv.get("name", []):
         name = _clean_name_text(value)
-        if name:
+        if name and not _is_generic_title(name):
             return name, "字段「项目名称」", len(name) > _TEXT_LIMITS["name"]
     for sec in sections:
         if sec["level"] == 1 and sec["title"]:
@@ -1199,6 +1291,7 @@ def _scope_line_items(line: str) -> list[str]:
 def _extract_scope(
     kv: dict[str, list[tuple[str, str]]],
     sections: list[dict[str, Any]],
+    text: str = "",
 ) -> tuple[str, str] | None:
     raw_value = _kv_text(kv, "scope", sep="\n")
     source = ""
@@ -1213,6 +1306,16 @@ def _extract_scope(
         if found:
             source = f"章节「{found[0]}」"
             raw_value = found[1]
+    if not raw_value and text:
+        # 开题报告常用“实现 A、B、C 五个模块”的句式；限定“模块”前是功能清单
+        m = re.search(
+            r"(?:实现|包含|包括|涵盖|建设|开发|提供|完成|支持)\s*"
+            r"([^。；;\n]{4,140}?)(?:等)?(?:[一二三四五六七八九十\d]+个)?(?:核心)?(?:功能)?模块",
+            text,
+        )
+        if m:
+            raw_value = m.group(1).strip(" \t、，,")
+            source = "「实现…模块」句式"
     if not raw_value:
         return None
     items: list[str] = []
@@ -1260,6 +1363,19 @@ def _extract_entities(
         m = re.search(r"(?:实体|数据对象|业务对象)(?:包括|包含|有|为|：|:)\s*([^。\n]{2,120})", text)
         if m:
             raw_value, source = m.group(1), "实体清单句式"
+    if not raw_value:
+        # 开题报告常用“确定 A、B、C 等核心数据”的句式；跳过“不涉及复杂算法……数据平台”这类否定句
+        m = re.search(
+            r"(?<![不未无])(?:确定|梳理|设计|包含|包括|涉及|围绕|主要涉及)\s*"
+            r"([^，,。；;\n]{2,90}?)(?:等)?(?:核心数据|数据对象|数据表)",
+            text,
+        )
+        if m:
+            cand = m.group(1).strip(" \t、，,")
+            cand = re.sub(r"^(?:包括|包含|以及|和|及)\s*", "", cand)
+            if cand and len(cand) <= 90 and not re.search(r"[。；;\n]", cand):
+                raw_value, source = cand, "「…核心数据」句式"
+                raw_value = raw_value.replace("以及", "、").replace("及", "、").replace("和", "、")
     if not raw_value:
         return None
     # 表格/列表项：取第一列或冒号前
@@ -1483,11 +1599,32 @@ def _extract_target_users(
         if found:
             raw_value, source = found[1], f"章节「{found[0]}」"
     if not raw_value:
+        # 优先识别“系统面向 A、B 和 C 三类角色”这类明确的角色清单
+        m = re.search(
+            r"(?:系统|平台|网站|产品|项目|本系统|本平台)[^。；;\n]{0,20}?面向\s*"
+            r"([^，。；;\n]{2,80}?)(?:等)?(?:[一二三四五六七八九十\d]+)?(?:类)?"
+            r"(?:角色|用户群体|目标用户|使用人群)",
+            text,
+        )
+        if m:
+            cand = m.group(1).strip(" \t、，,")
+            cand = re.sub(r"[一二三四五六七八九十\d]+类$", "", cand).strip(" \t、，,")
+            # “A、B 和 C”统一为顿号列表，便于逐项编辑
+            cand = re.sub(r"\s*[和及]\s*", "、", cand)
+            if 2 <= len(cand) <= 80:
+                raw_value, source = cand, "「面向…角色」句式"
+    if not raw_value:
+        m = re.search(r"(?:用户|角色)(?:主要)?(?:包括|包含|分为|有)\s*([^。；;\n]{2,60})", text)
+        if m:
+            cand = m.group(1).strip(" \t、，,")
+            cand = re.sub(r"[一二三四五六七八九十\d]+类$", "", cand).strip(" \t、，,")
+            if 2 <= len(cand) <= 60:
+                raw_value, source = cand, "「用户/角色包括…」句式"
+    if not raw_value:
         m = re.search(r"(?:面向|服务于|适用于|供)\s*([^，。；;\n]{2,40}?)(?:的|使用|用户|群体|人员|，|。|；|;|\n)", text)
         if m:
             cand = m.group(1).strip(" \t、，,")
-            cand = re.sub(r"^(?:在校|广大|普通|各类|不同)\s*", lambda mm: mm.group(0), cand)
-            if 2 <= len(cand) <= 40:
+            if not re.search(r"(?:系统|平台|赛事|项目|网站|管理|功能)$", cand) and 2 <= len(cand) <= 40:
                 raw_value, source = cand, "「面向…」句式"
     if not raw_value:
         return None
@@ -1863,8 +2000,11 @@ def _parse_duration_to_weeks(raw: str) -> tuple[int | None, str | None]:
     s = _one_line(_strip_md(raw))
     if not s:
         return None, None
+    # 含年份的表述多半是日期区间（如“2026年10月下旬至2027年5月”），不能当月数解析
+    if re.search(r"\d{4}\s*年", s):
+        return None, None
     m = re.search(
-        r"(\d+(?:\.\d+)?)\s*(?:[-–—~～至到]\s*(\d+(?:\.\d+)?))?\s*(个?星期|周|个月|月|学期|学年|天|日)",
+        r"(?<![年\d])(\d+(?:\.\d+)?)\s*(?:[-–—~～至到]\s*(\d+(?:\.\d+)?))?\s*(个?星期|周|个月|月|学期|学年|天|日)(?!\s*[上下中]旬)",
         s,
     )
     if m:
@@ -1909,7 +2049,8 @@ def _extract_planned_weeks(
         if source in seen_sources:
             continue
         seen_sources.add(source)
-        value, range_note = _parse_duration_to_weeks(raw_text)
+        # 章节正文常含日期（“2026年10月下旬…”），不能当“10 个月”解析；只对字段值直接解析
+        value, range_note = _parse_duration_to_weeks(raw_text) if mode == "kv" else (None, None)
         if value is None:
             # 在章节正文里找「共 N 周 / 周期 N 周 / 为期 N 周」
             m = re.search(
@@ -1922,6 +2063,20 @@ def _extract_planned_weeks(
                     raw_text,
                 )
             if not m:
+                # 进度安排里没有“共 N 周”，但给出了起止年月（如 2026年10月—2027年5月）
+                if mode == "section" and re.search(r"进度|安排|时间|计划|排期", source):
+                    dates = re.findall(r"(\d{4})\s*年\s*(\d{1,2})\s*月", raw_text)
+                    if len(dates) >= 2:
+                        y1, m1 = int(dates[0][0]), int(dates[0][1])
+                        y2, m2 = int(dates[-1][0]), int(dates[-1][1])
+                        months = (y2 - y1) * 12 + (m2 - m1)
+                        if months > 0:
+                            value = int(round(months * 4.345))
+                            if 1 <= value <= 104:
+                                warnings.append(
+                                    f"由进度安排中的日期范围（{y1}年{m1}月–{y2}年{m2}月）推算计划周数约 {value} 周，请核对"
+                                )
+                                return (value, source), warnings
                 continue
             low = float(m.group(1))
             high = float(m.group(2)) if m.group(2) else None
@@ -1939,7 +2094,10 @@ def _extract_planned_weeks(
     stripped = re.sub(r"当前(?:为|是|处于|进度)?\s*第?\s*\d{1,3}\s*周", " ", text)
     stripped = re.sub(r"(?:已进行|已经进行|已开发|目前已|现已|目前是|现在是|进入)\s*第?\s*\d{1,3}\s*周", " ", stripped)
     stripped = re.sub(r"第\s*\d{1,3}\s*周", " ", stripped)
-    m = re.search(r"(\d+(?:\.\d+)?)\s*(?:[-–—~～至到]\s*(\d+(?:\.\d+)?))?\s*(个?星期|周|个月|月|学期)", stripped)
+    m = re.search(
+        r"(?<![年\d])(\d+(?:\.\d+)?)\s*(?:[-–—~～至到]\s*(\d+(?:\.\d+)?))?\s*(个?星期|周|个月|月|学期)(?!\s*[上下中]旬)",
+        stripped,
+    )
     if m:
         low = float(m.group(1))
         high = float(m.group(2)) if m.group(2) else None
@@ -2228,6 +2386,8 @@ def _fact_from_section(raw_value: str, sep: str) -> list[str]:
         line = raw.strip()
         if not line:
             continue
+        if _is_form_option_line(line):
+            continue
         if "|" in line:
             cells = [c.strip() for c in line.split("|") if c.strip()]
             if not cells or cells[0] in _TABLE_HEADER_WORDS:
@@ -2241,6 +2401,14 @@ def _fact_from_section(raw_value: str, sep: str) -> list[str]:
         if s:
             items.append(s)
     return items
+
+
+_FORM_OPTION_RE = re.compile(r"[囗□☐☑☒]")
+
+
+def _is_form_option_line(text: str) -> bool:
+    """表单复选框行（如开题报告的选题类型/来源）不是项目事实。"""
+    return bool(_FORM_OPTION_RE.search(text or ""))
 
 
 def _extract_fact(
@@ -2270,6 +2438,11 @@ def _extract_fact(
     pattern = re.compile(spec["pattern"])
     hits: list[str] = []
     for sent in _sentences(text):
+        if _is_form_option_line(sent):
+            continue
+        if key == "acceptance_criteria" and re.search(r"\d{4}\s*年|\d{1,2}\s*月|第\s*\d+\s*周", sent):
+            # 进度安排里的“完成…”不是验收标准
+            continue
         if pattern.search(sent):
             hits.append(sent)
         if len(hits) >= int(spec.get("max_sentences", 6)):
@@ -2407,7 +2580,7 @@ def _detect_fields(text: str, filename: str) -> tuple[dict[str, Any], list[dict[
         put_text("target_users", users_hit[0], users_hit[1], limit=_TEXT_LIMITS["target_users"])
 
     # 7. 核心范围 / 模块
-    scope_hit = _extract_scope(kv, sections)
+    scope_hit = _extract_scope(kv, sections, text)
     if scope_hit:
         put_text("scope", scope_hit[0], scope_hit[1], limit=_TEXT_LIMITS["scope"])
 

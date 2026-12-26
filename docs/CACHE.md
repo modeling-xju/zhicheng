@@ -170,7 +170,7 @@ key = zc1:<项目编号>:<sha256(版式 + 共享快照 + 脱敏摘要) 前 10 �
 | `tests/test_v3_cache_api.py`（6，临时 HTTP 服务） | `/api/meta` 与 health 契约、干净种子摘要与前缀逐字一致/键规则、切档保留对齐、字段变化破坏对齐、单节点重生成、demo 执行命中 |
 | `tests/test_v3_cache_exec.py`（45） | usage 解析（多 provider/异常）、计费折扣与精度、demo/BYOK/platform 命中、失败保留、旧库迁移、Bridge/MCP 回填 |
 | `tests/test_content_a.py`（6）、`tests/test_content_b.py`（7） | 内容预算：标准档 ≤5000、详尽档 ≤6800；正文压缩后仍保留硬约束/验收/质检锚点 |
-| 全量 | `python -m unittest discover -s tests -t .` → **477 tests OK** |
+| 全量 | `python -m unittest discover -s tests -t .` → **492 tests OK** |
 
 V3.1 缓存相关验证记录见 [`docs/V3-VERIFY.md`](V3-VERIFY.md) §9；本仓库 V3.0 的完整验收记录保留在 §1–§8。
 

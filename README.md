@@ -9,12 +9,12 @@
 
 **V3.1 新增（提示词缓存命中）**：13 条提示词改为「**共享缓存前缀 → 工序正文 → 易变尾注**」三段布局——同一项目共享快照逐字相同的文首前缀（种子主项目 1,181 tokens，13 条一致），附 `ZC-CACHE` 标记与缓存键 `zc1:<项目码>:<共享快照哈希>`；切档/重生成仍复用同一前缀，只有共享字段或脱敏摘要变化才换键。画布/流水线/检查器显示前缀 token、缓存键、对齐状态与预计节省；AI 执行读取 provider 真实 `cached_tokens`（DeepSeek/OpenAI/通用字段，demo 按真实前缀标记），执行记录展示命中率与理论节省，平台积分对缓存命中输入按 10% 计费（BYOK/demo 不扣）。详见 [`docs/CACHE.md`](docs/CACHE.md) 与 §6.16。
 
-**V3 新增**（在 V2 之上）：**账号与角色**（邮箱/手机验证码、密码、微信/QQ 扫码沙箱、admin/user、项目 owner/editor/viewer）；**文档导入建档**（txt/md/docx/pdf → 抽取 22 个字段回填表单）；**社区**（提示词 × 项目成果两栏对照、README、Star/Fork、公开/私有、管理员下架）；**钱包与密钥**（充值套餐、沙箱收银台二维码、积分流水、平台 API Key、BYOK Provider Key）；**AI 同步执行**（把提示词交给外部 AI：Bridge API + MCP 7 工具认领/回传，或平台内直接用平台积分 / 自己的 Key / 演示引擎执行）；**管理后台**。V2 的**项目画布、运行账本、工坊 Agent** 与 V1 的确定性 13 Agent 闭环全部保留。
+**V3 新增**（在 V2 之上）：**账号与角色**（邮箱/手机验证码、密码、微信/QQ 扫码沙箱、admin/user、项目 owner/editor/viewer）；**文档导入建档**（txt/md/docx/doc/pdf；兼容 OLE 伪装的 .docx → 抽取 22 个字段回填表单）；**社区**（提示词 × 项目成果两栏对照、README、Star/Fork、公开/私有、管理员下架）；**钱包与密钥**（充值套餐、沙箱收银台二维码、积分流水、平台 API Key、BYOK Provider Key）；**AI 同步执行**（把提示词交给外部 AI：Bridge API + MCP 7 工具认领/回传，或平台内直接用平台积分 / 自己的 Key / 演示引擎执行）；**管理后台**。V2 的**项目画布、运行账本、工坊 Agent** 与 V1 的确定性 13 Agent 闭环全部保留。
 
 **V2 参考**：画布、运行账本、工坊 Agent 待确认动作卡吸收了 [n8n](https://github.com/n8n-io/n8n) 前端与 Agent 交互的做法——读了什么、吸收什么、刻意不搬什么，逐条记在 [`docs/N8N-NOTES.md`](docs/N8N-NOTES.md)（参考 commit `06cd6372`，只读，未复制代码）。
 
 - 本仓库 = **可运行原型 V3.1**（Python 标准库 + SQLite + 原生 ES Modules 前端；二维码为 vendored 纯 Python 库，PDF 导入用可选 `pypdf`）+ **可直接喂给 AI 的完整开发稿** [`docs/AI-PROMPT.md`](docs/AI-PROMPT.md) 及 V2/V3/V3.1 增量契约。
-- 实测：**477 个自动化测试通过**（13 个测试文件：V1/V2 109 + V3 鉴权 70 / 计费 123 / 社区 40 / 导入 35 / 执行 49 / 缓存执行 45 + 缓存 HTTP 6，另 HTTP 集成由独立冒烟 52 项与浏览器 E2E 覆盖）；V3 独立冒烟 52/52（临时库 + Bridge + MCP）；V3.1 缓存 E2E 55/55、V3 全量 E2E 147/147，均 0 console/pageerror/net；浏览器 E2E 与截图见 §14。
+- 实测：**492 个自动化测试通过**（14 个测试文件：V1/V2 109 + V3 鉴权 70 / 计费 123 / 社区 40 / 导入 35 / 旧版 .doc 15 / 执行 49 / 缓存执行 45 + 缓存 HTTP 6，另 HTTP 集成由独立冒烟 52 项与浏览器 E2E 覆盖）；V3 独立冒烟 52/52（临时库 + Bridge + MCP）；V3.1 缓存 E2E 55/55、V3 全量 E2E 147/147，均 0 console/pageerror/net；浏览器 E2E 与截图见 §14。
 - 不配任何 Key 也能完整运行：确定性规则引擎是底线；配置 `ZC_LLM_API_KEY` 可做可选润色；V3 里用户也可以配置自己的 Provider Key 或使用平台积分在平台内执行提示词；V3.1 的缓存命中在 demo 引擎下按真实前缀标记模拟并可验证，BYOK/platform 只采信 provider 返回的真实 usage。
 - **沙箱边界（如实说明）**：真实微信/QQ OAuth、真实微信/QQ/支付宝/银行卡支付、真实短信/邮件发送都需要外部应用/商户凭据，本仓库提供**可完整演示的沙箱流程 + 生产适配器接口**，不声称在无凭据环境下完成过真实交易或真实 OAuth；公网部署前需补 HTTPS、KMS、风控等（见 §11）。
 
@@ -35,7 +35,7 @@ V3 把「工坊」补成能真正日常使用的一个作品集平台：
 
 | V3 之前 | V3 之后 |
 |---|---|
-| 新建项目要手填 22 个字段，手边有开题报告/需求文档也帮不上 | 上传文档（txt/md/docx/pdf，≤2MB），规则 + 可选 LLM 抽取 22 字段回填表单，确认后建项；保留来源记录 |
+| 新建项目要手填 22 个字段，手边有开题报告/需求文档也帮不上 | 上传文档（txt/md/docx/doc/pdf，≤2MB；旧版 .doc 与 OLE 伪装的 .docx 都能识别），规则 + 可选 LLM 抽取 22 字段回填表单，确认后建项；保留来源记录 |
 | 只有自己用，老师/同学看不到过程与成果 | 一键发布到社区：左栏 13 条提示词、右栏项目成果与 README；公开/私有；Star、Fork 一份继续改；管理员可下架 |
 | 提示词复制到外部 AI，结果回来就断了 | **AI 同步执行**：平台内异步执行（平台积分 / 自己的 Provider Key / 演示引擎），或把 Prompt 交给外部 AI 通过 **Bridge API / MCP** 认领任务、回传结果；结果可发布为社区成果 |
 | 没有账号体系，也没法按角色协作 | 邮箱/手机/密码、验证码、微信/QQ 扫码（沙箱）；会话 Cookie + CSRF；系统 admin/user + 项目 owner/editor/viewer；管理员后台 |
@@ -47,7 +47,7 @@ V3 把「工坊」补成能真正日常使用的一个作品集平台：
 
 ## 2. 快速开始
 
-**环境**：Python 3.11+（实测 3.12 / 3.14）；现代浏览器；可选 Node 仅用于跑浏览器/E2E 测试。PDF 导入需要可选包 `pypdf`（未安装时 `.txt/.md/.docx` 仍可用，PDF 会得到明确提示）。
+**环境**：Python 3.11+（实测 3.12 / 3.14）；现代浏览器；可选 Node 仅用于跑浏览器/E2E 测试。PDF 导入需要可选包 `pypdf`（未安装时 `.txt/.md/.docx/.doc` 仍可用，PDF 会得到明确提示）；旧版 `.doc` 由纯 Python 内置解析，不依赖 Word/WPS/LibreOffice。
 
 ```powershell
 cd D:\Projects\zhicheng-prompt-workshop
@@ -165,7 +165,7 @@ $env:ZC_PLATFORM_LLM_MODEL = "deepseek-chat"; $env:ZC_PLATFORM_LLM_PROVIDER = "d
 | 社区详情 · 两栏对照（V3） | 左栏 13 条提示词（可点开全文），右栏 README + 项目成果（执行结果 / 链接 / 附件）；Star、Fork、编辑分享、撤回、刷新快照 | ![社区详情](docs/screenshots/v3-community-detail-1440.png) |
 | 钱包·充值（V3） | 积分余额、四档套餐、支付方式、流水；沙箱收银台二维码与「模拟支付成功」；支付后余额与订单状态实时更新 | ![钱包](docs/screenshots/v3-wallet-1440.png) |
 | 密钥与 AI 设置（V3） | 平台 API Key（`zc_...` 仅显示一次）、Provider Key（掩码/连通性测试）、AI 执行模式切换 | ![密钥](docs/screenshots/v3-keys-1440.png) |
-| 文档导入建档（V3） | 上传 txt / md / docx / pdf → 自动抽取 22 个字段回填表单；未识别字段高亮，创建后保留来源文档信息 | ![文档导入](docs/screenshots/v3-intake-1440.png) |
+| 文档导入建档（V3） | 上传 txt / md / docx / doc / pdf → 按魔数识别真实格式（OLE `.doc` 也能解析），自动抽取 22 个字段回填表单；识别结果双列展示、缺口项可点选补填；创建后保留来源文档信息 | ![文档导入](docs/screenshots/v3-intake-1440.png) |
 | AI 同步执行（V3） | 平台内异步执行（演示引擎 / 平台积分 / 自己的 Key）与执行记录；Bridge 配置、MCP 配置、外部 AI 认领 → 回传 → 结果入库 | ![AI 执行](docs/screenshots/v3-execute-result-1440.png) · ![执行记录](docs/screenshots/v3-executions-1440.png) · ![Bridge](docs/screenshots/v3-bridge-1440.png) |
 | 成员与角色（V3） | 项目成员列表、邀请、owner / editor / viewer；viewer 只读横幅与写操作拦截 | ![成员](docs/screenshots/v3-members-1440.png) · ![只读](docs/screenshots/v3-viewer-readonly-1440.png) |
 | 管理后台（V3） | 运营总览、用户角色/启停、订单流水、社区内容下架/恢复；仅 admin 可见 | ![管理后台](docs/screenshots/v3-admin-1440.png) |
@@ -298,7 +298,7 @@ $env:ZC_PLATFORM_LLM_MODEL = "deepseek-chat"; $env:ZC_PLATFORM_LLM_PROVIDER = "d
 
 ### 6.11 V3 文档导入建档：把开题报告变成 22 个字段
 
-- `POST /api/intake/analyze` 接收 `{filename, content_type, content_b64}`（≤2MB；txt/md/docx/pdf）。txt/md 直接解码；docx 用 `zipfile` 解 `word/document.xml` 并用 `ElementTree` 抽取段落；pdf 用可选 `pypdf`（未安装时返回 `UNSUPPORTED_FORMAT` + 安装提示）。
+- `POST /api/intake/analyze` 接收 `{filename, content_type, content_b64}`（≤2MB；txt/md/docx/doc/pdf）。txt/md 直接解码；docx 用 `zipfile` 解 `word/document.xml` 并用 `ElementTree` 抽取段落；旧版 `.doc`（Word 97-2003 OLE）用 `app/legacy_doc.py` 纯 Python 解析（OLE 复合文档 + 片段表 + 表格行），并按魔数识别“OLE 伪装 `.docx` / ZIP 伪装 `.doc`”；pdf 用可选 `pypdf`（未安装时返回 `UNSUPPORTED_FORMAT` + 安装提示）。
 - 抽取：标题/项目名、类型、课程档位、预算/实际成本/计划周/已过周/完成度、背景与目标、范围、实体、技术栈、干系人、交付物、验收标准、风险、约束、敏感字段、外部依赖、里程碑等 22 字段 + 扩展事实；识别项带 `source` 片段与置信度；未识别项进 `missing`，不编造；缺失技术栈给 warning 并建议默认栈。规则引擎先跑，配置 `ZC_LLM_API_KEY` 时可选让 LLM 在规则结果上补缺（失败回退）。
 - 建项：前端把抽取结果回填 `newproject` 表单，用户确认/修改后 `POST /api/projects`（可带 `from_doc` 摘要）；服务端只保存抽取后的字段与来源元数据，不保存文档原文；文档中的敏感字段按既有脱敏规则入库/输出。
 
@@ -367,7 +367,8 @@ zhicheng-prompt-workshop/
 │  ├─ qr.py                  V3 纯 Python 二维码 SVG（vendored `qrcode`，无外网依赖）
 │  ├─ billing.py             V3 钱包/套餐/订单/流水/API Key/Provider Key/AI 设置/管理统计
 │  ├─ community.py           V3 社区：发布/列表/详情/Star/Fork/成果/附件/管理员下架
-│  ├─ intake.py              V3 文档导入：txt/md/docx/pdf → 22 字段抽取（规则 + 可选 LLM 补缺）
+│  ├─ intake.py              V3 文档导入：txt/md/docx/doc/pdf → 22 字段抽取（规则 + 可选 LLM 补缺）
+│  ├─ legacy_doc.py          旧版 .doc（Word 97-2003 OLE）纯 Python 解析：CFB/片段表/表格行 → 文本
 │  ├─ executor.py            V3 执行（demo/byok/platform）、Bridge 任务、MCP 配置
 │  ├─ store.py               SQLite：V3 表（users/sessions/showcases/orders/wallets/ai_*/...）+ 迁移
 │  ├─ services.py            校验、设置、影响面、字段 diff、反馈建议、摘要
@@ -391,7 +392,7 @@ zhicheng-prompt-workshop/
 │  ├─ prompt-samples/        4 份真实提示词样例（V3.1 版式）
 │  ├─ screenshots/           验收截图（V3.1 / V3 / V2 / V1 归档）
 │  └─ AI-PROMPT.md           ★ 可直接喂给 AI 的最终系统设计稿
-├─ tests/                    477 个测试（13 个 test_*.py：内容/图纸/HTTP/V2 核心/V2 HTTP/V3 鉴权/计费/社区/导入/执行/缓存执行/缓存 HTTP）+ V3 冒烟 / E2E 脚本与留档
+├─ tests/                    492 个测试（14 个 test_*.py：内容/图纸/HTTP/V2 核心/V2 HTTP/V3 鉴权/计费/社区/导入/旧版 .doc/执行/缓存执行/缓存 HTTP）+ V3 冒烟 / E2E 脚本与留档
 ├─ data/                     运行时生成：workshop.db / community_assets/ / .secret_key（勿公开；含脱敏前测试数据）
 ├─ dist/                     实测导出包 zhicheng-ZC-2601-demo.zip
 └─ README.md
@@ -441,7 +442,7 @@ zhicheng-prompt-workshop/
 ## 9. 测试与验收
 
 ```powershell
-# 全量（477 tests；HTTP 集成测试需先启动 8787 并保持干净种子）
+# 全量（492 tests；HTTP 集成测试需先启动 8787 并保持干净种子）
 python -m unittest discover -s tests -p "test_*.py"
 
 # 分层
@@ -454,7 +455,8 @@ python -m unittest tests.test_v2_http -v         # V2 HTTP 集成（3）
 python -m unittest tests.test_v3_auth -v         # V3 鉴权/会话/角色/成员/扫码（70）
 python -m unittest tests.test_v3_billing -v      # V3 钱包/订单/流水/API Key/Provider Key/AI 设置（123）
 python -m unittest tests.test_v3_community -v    # V3 社区/Star/Fork/成果/附件/下架（40）
-python -m unittest tests.test_v3_intake -v       # V3 文档导入：txt/md/docx/pdf 抽取（35）
+python -m unittest tests.test_v3_intake -v       # V3 文档导入：txt/md/docx/doc/pdf 抽取（35）
+python -m unittest tests.test_legacy_doc -v      # 旧版 .doc 解析 / OLE 伪装 / RTF 与损坏文件（15）
 python -m unittest tests.test_v3_exec -v         # V3 执行/Bridge 任务/计费口径/MCP（49）
 python -m unittest tests.test_v3_cache_exec -v   # V3.1 缓存 usage 解析/折扣计费/demo 命中/Bridge 透传（45）
 python -m unittest tests.test_v3_cache_api -v    # V3.1 缓存 HTTP：meta/health、种子对齐、切档、字段变化、单节点、demo 执行（6）
@@ -462,7 +464,7 @@ python -m unittest tests.test_v3_cache_api -v    # V3.1 缓存 HTTP：meta/healt
 
 | 验证项 | 证据 |
 |---|---|
-| 477 个自动化测试 | `python -m unittest discover -s tests -p "test_*.py"`；覆盖 V1 内容/图纸/HTTP、V2 画布/运行/助手、V3 鉴权（70）/计费（123）/社区（40）/导入（35）/执行（49）、V3.1 缓存执行（45）/缓存 HTTP（6）；V3/V3.1 模块测试使用临时 DB 与临时资产目录，HTTP 集成测试以 demo 登录适配并重置；V3 HTTP 另由独立冒烟 52 项覆盖 |
+| 492 个自动化测试 | `python -m unittest discover -s tests -p "test_*.py"`；覆盖 V1 内容/图纸/HTTP、V2 画布/运行/助手、V3 鉴权（70）/计费（123）/社区（40）/导入（35）/旧版 `.doc`（15）/执行（49）、V3.1 缓存执行（45）/缓存 HTTP（6）；V3/V3.1 模块测试使用临时 DB 与临时资产目录，HTTP 集成测试以 demo 登录适配并重置；V3 HTTP 另由独立冒烟 52 项覆盖 |
 | 真实 HTTP 服务 | `run.py` 启动后 `GET /api/health` 返回 `{ok:true, version:"3.1.0", version_3:true, features:{auth:true, community:true, billing:true, intake:true, ai_execution:true, prompt_cache:true}, ...}`；`tests/_out_http.txt`、`tests/_out_v2.txt`、`tests/_out_all.txt`、`tests/_out_v3_smoke.txt`、`tests/_out_v3/v31-report.json`、`tests/_out_v3/v31-summary.md` 留档 |
 | V3.1 缓存命中（新增） | `tests/test_v3_cache_exec.py` 45 项 + `tests/test_v3_cache_api.py` 6 项（切档/字段变更/单节点/执行解码）+ 浏览器 E2E `tests/_v31_e2e.js` **55/55 PASS**（0 console / 0 pageerror / 0 网络异常，37.8s）：缓存带 1,181 / 14,172 / 23.3% / 25.3% / 对齐 13/13、13 行 chip、阅读器前缀 pill、原文 ZC-CACHE、13 条前 1200 字符逐字相同、`prefix_chars=1,480`、画布检查器、执行/Bridge 徽章、390、收尾 reset；详见 §14.1 |
 | V3 浏览器 E2E | `tests/_v3_e2e.js`：登录/注册/扫码 → 文档导入 → 社区发布/两栏详情/Star/Fork → 钱包充值/支付 → API Key/Provider Key/AI 设置 → demo 执行 → Bridge/API Key 任务 → 成员/角色只读 → 管理后台 → 移动端；**147/147 PASS，0 pageerror / 0 console error / 0 失败请求**；全量结果见 §14.2；截图 `docs/screenshots/v3-*`。BYOK/平台执行口径由模块测试与独立冒烟覆盖（无真实厂商 Key） |
@@ -515,7 +517,7 @@ python -m unittest tests.test_v3_cache_api -v    # V3.1 缓存 HTTP：meta/healt
   - **执行队列**：线程异步仅适合单进程演示；进程重启后 `pending/running` 任务不会自动恢复；无取消/重试/限流/并发配额；Bridge 任务认领靠 SQLite 事务保证单一认领者，但外部 AI 需自行轮询/超时；MCP 仅 stdio，不含远程 SSE/HTTP 传输与细粒度工具权限。
   - **社区是作品集而非完整社交**：每项目 1 个分享（1:1）；无评论、关注、私信、通知、举报流、趋势榜；Fork 是**快照副本**，不自动同步上游更新；搜索为 `LIKE` 子串匹配（无全文索引/向量检索）；附件存本机磁盘、无 CDN/图片压缩/病毒扫描，单文件 6MB、每分享 8 个；管理员下架为软状态，**未做审计日志表**。
   - **账号与合规**：无 MFA、无邮箱/短信真实发送（沙箱返回 `dev_code`）、无“忘记密码”邮件重置（可验证码登录/管理员协助）、无第三方 OAuth 账号绑定解绑；登录失败限流在进程内存，重启即清；无隐私政策/数据导出与注销自助流程；演示账号与沙箱默认开启，**部署前必须改密码、关沙箱、换 `ZC_SECRET_KEY`**。
-  - **文档导入**：支持 txt/md/docx/pdf 的文本抽取，扫描版 PDF 无 OCR；不处理 xlsx/pptx/图片；单文件 ≤2MB；复杂表格/版式可能丢失；识别为规则 + 可选 LLM 补缺，导入前必须人工核对；文档原文不持久化，但抽取字段与 `raw_notes` 会入库（仍建议不要上传含真实隐私/密钥的文档）。
+  - **文档导入**：支持 txt/md/docx/doc/pdf 的文本抽取，扫描版 PDF 无 OCR；旧版 `.doc` 仅解析正文/表格行/段落（Word 97-2003 片段表），不还原图片、批注、修订、文本框与复杂分栏；`OLE` 伪装的 `.docx` 按 `.doc` 解析、`ZIP` 伪装的 `.doc` 按 `.docx` 解析并给出 warning；RTF 或损坏 OLE 返回 422 并提示另存；不处理 xlsx/pptx/图片；单文件 ≤2MB；复杂表格/版式可能丢失；识别为规则 + 可选 LLM 补缺，导入前必须人工核对；文档原文不持久化，但抽取字段与 `raw_notes` 会入库（仍建议不要上传含真实隐私/密钥的文档）。
   - **管理后台**：只有总览、用户（角色/禁用）、订单视图、社区内容（下架/恢复）；无退款、无发票、无人工调账 UI（`billing.grant_credits` 仅代码/测试级）、无管理员审计日志、无内容审核队列；管理员不能读取用户 Provider Key 明文。
   - **测试范围**：V3 的 E2E 与独立冒烟覆盖的是**沙箱链路**；真实 OAuth/支付、真实 BYOK 供应商计费、真实多实例并发未在无外部凭据环境验证；浏览器验证基于本机 Chromium 1440/390。
 - **V3.1 缓存限制（如实）**：
@@ -559,10 +561,11 @@ python -m unittest tests.test_v3_cache_api -v    # V3.1 缓存 HTTP：meta/healt
 ## 14. 验证记录与截图索引（V3.1 / V3 / V2）
 
 - 截图：`docs/screenshots/` 共 157 张。V3/V3.1 相关 53 张 = 桌面 39 + 移动 390 14：V3.0 的 46 张 `v3-*`（登录/注册/扫码、社区/两栏详情/我的分享/私密分享/发布、钱包/支付/支付后、密钥/Provider/AI 设置、文档导入/导入建项、AI 执行/记录、Bridge、成员/只读、管理后台/用户/订单/分享/无权限、登录后工作台、390 移动端全套）与 V3.1 的 7 张 `v31-cache-*`（流水线缓存带与阅读器、画布检查器缓存卡、执行弹层/执行记录、Bridge、两张 390）；其中管理后台、订单、成员、私密发布等拍于 E2E 联调态（含临时用户/订单/分享），收尾已 reset 回干净种子；干净种子快照以 `v31-cache-pipeline-1440.png`、`v3-community-1440.png`、`v3-community-detail-1440.png`、`v3-wallet-1440.png` 等为准。V2 38 张、V1 与联调过程 66 张保留作历史。
-- 自动化：`python -m unittest discover -s tests -p "test_*.py"` → **477 OK**（约 30 秒；13 个测试文件：V1/V2 109 + V3 鉴权 70 / 计费 123 / 社区 40 / 导入 35 / 执行 49 + V3.1 缓存执行 45 / 缓存 HTTP 6；`tests/_out_all.txt` 为 V3 全量留档，V3.1 复验输出另存 `tests/_out_v3/full-run.log`）。
+- 自动化：`python -m unittest discover -s tests -p "test_*.py"` → **492 OK**（约 35 秒；14 个测试文件：V1/V2 109 + V3 鉴权 70 / 计费 123 / 社区 40 / 导入 35 / 旧版 .doc 15 / 执行 49 + V3.1 缓存执行 45 / 缓存 HTTP 6；`tests/_out_all.txt` 为 V3 全量留档，V3.1 复验输出另存 `tests/_out_v3/full-run.log`，本次 `.doc` 补丁复跑见 `tests/_out_v3/full-run-doc.log`）。
 - 独立冒烟：`tests/_v3_smoke.py` → **52/52**（临时库 + 临时端口 + 真实 MCP 子进程；覆盖鉴权/CSRF/成员/导入/社区 PATCH+DELETE/支付/密钥/执行/Bridge/MCP/管理/重置/越权；`tests/_out_v3_smoke.txt`）。
 - 真浏览器 V3 E2E：**147/147 PASS**（Playwright + Chromium，真 8787 + 3.1.0 + 干净种子起步，2026-12-26 13:21:52→13:25:43 约 3 分 51 秒）；0 console error / 0 pageerror / 0 network anomaly；46 张截图；`tests/_out_v3/e2e-report.json`，日志 `tests/_out_v3/e2e-run2.log`；详见 §14.2。
 - 真浏览器 V3.1 E2E：**55/55 PASS**（2026-12-26 13:09–13:10，37.8s；真 8787 + 3.1.0 + 干净种子）；0 console error / 0 pageerror / 0 失败请求；7 张 `v31-cache-*`；`tests/_out_v3/v31-report.json`、`tests/_out_v3/v31-summary.md`；详见 §14.1。
+- 旧版 .doc 导入补丁（2026-12-26 下午）：真实浏览器用 `docs/projectdoc-samples/乒乓球.docx`（WPS 生成的 Word 97-2003 二进制误命名为 `.docx`）完成「上传 → 识别 → 双列结果卡 → 自动回填」；`v3-intake-1440.png` 已按新布局重拍，0 console/pageerror；活体 API 同输入 200（`format=doc`, 16 个字段/22、3 条 warning）；全量 492 tests OK；详见 §14.4 与 §16。
 - 最终 reset 核对（V3.1 复验与 V3 回归复验后）：`GET /api/health` → `ok=true, version=3.1.0, v3=true, features.auth/community/billing/intake/ai_execution/prompt_cache=true, projects=3`；demo 2 项目（ZC-2601 拾光集市 / ZC-2602 实验室设备预约）、主项目 13 fresh / stale 0 / 无 open 变更 / 13/13 缓存对齐、社区公开分享 2 条、主项目 RUN 3 条、余额 3280、执行 0、API Key 0；curator 1 个种子 Fork 项目（ZC-2603）；admin / curator 可登录；无 E2E 残留项目/分享/密钥/订单/任务。
 - 文档：接口 [`docs/API-V3.md`](docs/API-V3.md)；缓存 [`docs/CACHE.md`](docs/CACHE.md)；前端任务书与最终自测 [`docs/V3-BRIEF.md`](docs/V3-BRIEF.md)；专项验证 [`docs/V3-VERIFY.md`](docs/V3-VERIFY.md)；工程记录 [`docs/DESIGN.md`](docs/DESIGN.md) §14（V3）与 §15（V3.1）；n8n 参考 [`docs/N8N-NOTES.md`](docs/N8N-NOTES.md)。
 - **边界（如实说明）**：真实微信/QQ OAuth、真实微信/QQ/支付宝/银行卡支付、真实短信/邮件发送与真实 LLM 供应商计费均需外部凭据，本环境以**沙箱全流程 + 生产适配器占位 + 配置文档**交付，未声称完成真实交易/真实 OAuth；缓存命中中的 token/节省为本地估算，真实供应商缓存计费以厂商口径为准（折扣口径见 `docs/CACHE.md`）；详见 §11。
@@ -596,7 +599,7 @@ python -m unittest tests.test_v3_cache_api -v    # V3.1 缓存 HTTP：meta/healt
 - **2 社区**：列表、搜索、排序、标签、Star 计数、两栏详情（提示词 × 成果、README、锚点跳转）、Fork（生成 ZC-2603 副本并记录来源）、我的社区/我的 Fork。
 - **3 钱包充值**：套餐下单 → 沙箱二维码/倒计时 → 模拟支付成功 → 余额/流水/订单状态更新；取消订单；重复确认 409 幂等。
 - **4 密钥与 AI 设置**：API Key 明文仅一次、列表打码、吊销；Provider Key 新增/设默认/删除/不回流明文；AI 设置 `demo/byok/platform` 校验与不可用提示。
-- **5 文档导入**：md 上传 → 识别 22 字段 → 回填 → 创建项目 → 生成提示词；txt/docx/pdf 解析；超 2MB 413；`from_doc` 来源展示；截图 `v3-intake-1440`、`v3-project-from-doc-1440`。
+- **5 文档导入**：md 上传 → 识别 22 字段 → 回填 → 创建项目 → 生成提示词；txt/docx/pdf 解析；`OLE/.doc` 与 OLE 伪装 `.docx` 由 V3.1 下午补丁覆盖（`test_legacy_doc` 15 项 + 真实 UI 复验，见 §14.4/§16）；`OLE` 伪装的 `.docx` 返回 `format=doc`，超 2MB 413；`from_doc` 来源展示；截图 `v3-intake-1440`、`v3-project-from-doc-1440`。
 - **6 AI 同步执行**：`POST /api/projects/{id}/executions`（demo 引擎）→ 轮询 → 结果弹层（来源/模型/tokens/积分/输出）→ 复制/下载/发布到社区/追加成果；平台积分与 BYOK 口径在模块测试/冒烟覆盖（无真实厂商 Key）。
 - **7 Bridge 任务**：用 API Key 创建任务 → 外部认领（claim，返回 prompt 全文）→ 回填结果 → 生成 execution 与任务状态；MCP 7 工具在独立冒烟中以真实子进程验证；页面展示 MCP 配置与 curl 示例。
 - **8 成员与角色**：owner 邀请 editor → editor 切项目可写（生成 A02）→ 改 viewer → 只读横幅 + 写操作拦截 + 顶栏隐藏发布/执行 → 移除成员后不可见（403/404）；确认框处理。
@@ -629,6 +632,17 @@ python -m unittest tests.test_v3_cache_api -v    # V3.1 缓存 HTTP：meta/healt
 - **最终 reset 核对**：`/api/health` → `ok=true, version=2.0.0, v2=true, version_2=true, runs=true`；主项目 13 fresh、stale 0、runs=3（`generate_all/seed/13`、`regenerate/seed/13`、`regenerate/seed/11`）、budget 6400、changes 2 全 closed / 无 open、feedback 5 / suggestions 5、assistant session `null`；次项目 5 条 / changes 0 / feedback 0；画布 52 边（12+40）。
 - **已知/说明**：无未解决问题；确认与重算为两步（确认=改档案+建 CHG+标记待重算，再由「重算受影响提示词」触发闭环），草稿文案已明确「不会自动重算」；无回滚端点，版本历史只读（复制/下载/回看），与早前裁决一致。
 
+### 14.4 旧版 `.doc` 导入补丁验证（2026-12-26 下午）
+
+背景：用户用 WPS 生成的《乒乓球.docx》上传失败——文件实为 Word 97-2003 二进制（OLE 魔数 `D0 CF 11 E0`），却被保存成 `.docx`，旧实现按 ZIP 解包报 `INTAKE_FAILED`“ZIP 结构损坏”。
+
+- **解析**：新增 `app/legacy_doc.py`（纯 Python：CFB 复合文档 + FIB + 片段表 + Word 文本表 + 表格行），`intake.py` 改按魔数识别：OLE→`.doc`、ZIP→`.docx`、RTF/损坏 OLE→明确 422。样本提取 3,943 字符 / 10 小节，覆盖标题、表格行（`论文题目: | 基于 Spring Boot + Vue 的…`）、复选框行、进度日期范围。
+- **抽取**：样本识别 **16/22** 字段（`name/project_type/course_profile/background/scope_modules/target_users/entities/frontend/backend/database/duration_weeks/description/constraints/acceptance_criteria/milestones` 等），缺口 9 项给出可点选补填：绘图工具、部署方式、团队人数、当前周、当前完成度、预算 BAC、实际成本 AC、合规要求、敏感级别；`duration_weeks=30` 由进度安排里的起止日期推算并带 warning。3 条 warning 明确提示“旧版 .doc 兼容”“进度按起止估算”“9 个必填项待补”。
+- **真实 UI 复验**：`tests/_out_v3/ui_doc_check.js`（Playwright 1440×1000，真实 8787）→ demo 登录 → 新建项目 → 上传 `docs/projectdoc-samples/乒乓球.docx` → 自动 analyze → 双列 16 项结果卡 → 名称/项目类型/课程档位/背景/范围/用户/实体/前后端/数据库均回填；`duration_weeks=30`、`project_type=capstone`、`course_profile=dual`；0 console / 0 pageerror。截图 `docs/screenshots/v3-intake-1440.png`（已重拍，1440×1000）；旧版单行挤压的 `.intake-detected` 样式缺陷一并修复（两列 grid + 卡片，≤720px 单列）。
+- **活体 API**：`POST /api/intake/analyze` 用 sample（`filename=乒乓球.docx`）→ 200，`format=doc`，`stats`: 3,943 chars / 10 sections / 16 filled / 22 total，`missing` 9 项，`warnings` 3 条；空内容（`content_b64=""`）→ 422 `VALIDATION_FAILED`（缺少文件内容）；假 `坏文件.docx` / 非 Word 二进制 → 422 `INTAKE_FAILED`（提示“不是有效的 Word 文档 / 请另存”）；RTF 伪装 `.doc` → 422 `UNSUPPORTED_FORMAT`；OLE 伪装 `.docx` → 按 `.doc` 解析并提示；ZIP 伪装 `.doc` → 按 `.docx` 解析并提示。
+- **自动化**：`test_legacy_doc.py` 15 项 + `test_v3_intake.py` 35 项 = 50 项通过；全量 **492 OK**（`tests/_out_v3/full-run-doc.log`）。
+- **边界**：不还原图片/批注/修订/文本框/复杂分栏；不处理 `.wps` 自有格式；加密 OLE Word 文档返回明确错误；扫描版 PDF 仍无 OCR；`.doc` 复杂版式只保留正文/表格/段落。详见 §16。
+
 ---
 
 ## 15. 下一轮 V3.1：提示词缓存命中
@@ -653,7 +667,7 @@ python -m unittest tests.test_v3_cache_api -v    # V3.1 缓存 HTTP：meta/healt
 - 主项目（ZC-2601）：13 条提示词前缀 **1,181 tokens / 1,480 字符**，key `zc1:ZC-2601:bbfa82e76f`，对齐 13/13，总 60,732 tokens，预计节省 14,172（23.3%），前缀占比 25.3%；单条 4,246–4,930 tokens。
 - 次项目（ZC-2602）：5 条，前缀 1,126 tokens，对齐 5/5，总 23,266，预计节省 4,504（19.4%）。
 - 演示执行 A02：`cached_tokens=1181`、`input_tokens=4859`、命中率 24.31%、理论省 1 积分、实际扣 0（demo）；Bridge 回填 1,181 → 24.1%、理论省 1 积分。
-- 测试：全量 **477 OK**；`tests/test_v3_cache_exec.py` 45 + `tests/test_v3_cache_api.py` 6；V3.1 E2E **55/55**；`tests/_v31_e2e.js`、`tests/_out_v3/v31-report.json`、`tests/_out_v3/v31-summary.md`。
+- 测试：全量 **492 OK**（V3.1 时为 477，`.doc` 补丁新增 `test_legacy_doc.py` 15 项）；`tests/test_v3_cache_exec.py` 45 + `tests/test_v3_cache_api.py` 6；V3.1 E2E **55/55**；`tests/_v31_e2e.js`、`tests/_out_v3/v31-report.json`、`tests/_out_v3/v31-summary.md`。
 - 文档：`docs/CACHE.md`（设计/键/口径/接口/边界）、`docs/DESIGN.md` §15、`docs/API-V3.md` §4.11 / §5.6、`docs/V3-VERIFY.md` §9、`docs/prompt-samples/` 重新生成、`tests/_out_v3/` 留档。
 
 ### 15.4 适用边界（与 §11 一致）
@@ -661,3 +675,33 @@ python -m unittest tests.test_v3_cache_api -v    # V3.1 缓存 HTTP：meta/healt
 - 真实缓存命中由模型厂商决定；本项目保证“前缀逐字相同”并提供可验证的键/对齐/节省估算；演示引擎命中为本地模拟，BYOK/平台仅按真实 usage 解析、不伪造；缓存折扣是演示规则，非厂商真实计价。
 - 缓存优化不改变 13 条提示词的事实、约束、章节与质检；只调整顺序与共享结构；旧库与旧提示词向后兼容（可读/可导出/可执行，缓存对齐为 0 并提示版式升级）。
 - 未做：跨项目缓存池、提示词历史回滚、按模型自动版式、真实厂商价目表、缓存趋势看板。
+
+---
+
+## 16. V3.1 补丁：旧版 `.doc` 与 OLE 伪装 `.docx` 导入
+
+> 触发（2026-12-26 14:13 用户反馈）：`docs/projectdoc-samples/乒乓球.docx` 上传报错「无法解析 .docx：文件不是有效的 Word 文档（ZIP 结构损坏）」。排查发现文件头为 `D0 CF 11 E0 A1 B1 1A E1`——它是 WPS 保存的 **Word 97-2003 二进制 `.doc`**，只是扩展名写成了 `.docx`。
+
+### 16.1 为什么不能只改扩展名判断
+
+- Word 生态里 `.docx` 是 ZIP（OOXML），`.doc` 是 OLE 复合文档；大量老师/同学发来的“开题报告.docx”实际是旧版二进制或 WPS 另存。仅按扩展名分流必然误判；只提示“请另存”会把麻烦推回用户，也和“文档导入可以真用”的目标冲突。
+- 方案：**按魔数识别真实格式** + 补齐纯 Python `.doc` 解析。运行时不需要 Word/WPS/LibreOffice，也不新增第三方依赖（`.doc` 解析手写在 `app/legacy_doc.py`，约 300 行）。
+
+### 16.2 解析实现（`app/legacy_doc.py`）
+
+- OLE 复合文档（CFB）读取 FAT/DIFAT/目录项，取 `WordDocument` 与 `0Table/1Table` 流；读 FIB 的 `fWhichTbl`、`fcClx/lcbClx`，解片段表（piece table），按 `fCompressed` 选择 CP1252 单字节或 UTF-16LE 解码，拼接为正文。
+- 文本表解析：`` 单元格结束、`` 行结束、`` 软换行；去掉域代码 `……` 与不可打印控制字符；保留表格行为 `标签 | 值`（`_table_rows`），供 `intake._detect_fields` 的表格分支识别“论文题目 / 课题名称 / 选题类型”等。
+- 安全与健壮性：对越界扇区/片段、异常 FIB、空流、加密文档（`fEncrypted`）抛 `LegacyDocError` 并有界读取；拒绝 RTF（`{\rtf`）并归为 `UNSUPPORTED_FORMAT`。
+
+### 16.3 识别链路与字段抽取增强（`app/intake.py`）
+
+- `extract_text` 先嗅探：`OLE` → `.doc`；`PK` → `.docx`；RTF/其他按扩展名给明确错误；`.doc` 的 OLE 解析失败返回 `422 INTAKE_FAILED`（附“请另存为标准 .docx 或 .txt”）。扩展名与内容不一致时写 warning（`OLE 伪装 .docx → 按 .doc 解析` / `ZIP 伪装 .doc → 按 .docx 解析`）。
+- 字段规则：`name` 标签扩展（论文题目/毕业设计题目/课题名称/项目课题等）+ `_clean_name_text` + `_is_generic_title`（排除“本科毕业论文(设计)开题报告”这类模板标题）；`_match_kv_line` 支持 `|` 与 Tab 表格行；`target_users` 支持 `面向/面向……用户` 与 `用户包括/分为` 句式并排除“面向……系统/赛事”的误命中；`scope_modules` 增加“实现/包含/覆盖……模块”降级句式；`entities` 增加“确定/梳理/涉及……数据”句式并排除否定句；`risks` 等抽取跳过复选框/表单选项行（避免把“社会热点难点型”当作风险）；`acceptance_criteria` 支持“验收标准”分点；进度无“共 N 周”时按起止年月估算 `planned_weeks` 并提示。
+- 前端：`assets/newproject.js` 接受 `.doc` 并把文案改为 `.md / .txt / .docx / .doc / .pdf`；`assets/styles.css` 修结果卡 `.intake-detected` 为两列卡片（之前是单行 pill 布局导致 16 项挤成一条）。
+
+### 16.4 结果与验证
+
+- 样本：`docs/projectdoc-samples/乒乓球.docx`（50,688 字节 → OLE `.doc`）→ **16/22** 字段、9 项缺口、3 条 warning；`name=基于 Spring Boot + Vue 的高校乒乓球赛事管理系统的设计与实现`、`project_type=capstone`、`course_profile=dual`、`scope_modules=高校信息管理、参赛人员与赛事管理、比赛成绩管理、积分与排名管理、赛事公告与数据统计`、`entities=高校、用户、赛事、报名、比赛成绩、积分排名、公告`、`target_users=系统管理员、赛事工作人员、普通用户（运动员）`、`duration_weeks=30`。
+- 测试：`tests/test_legacy_doc.py`（15：OLE 解析、伪 `.docx`、ZIP 伪 `.doc`、RTF、空/损坏、字段、表格、日期推算）+ `test_v3_intake`（35）；全量 **492 OK**。UI：`tests/_out_v3/ui_doc_check.js`；截图 `v3-intake-1440.png` 已重拍；API 见 §14.4。
+- 边界：不解析 `.wps` 自有格式/加密文档/图片/批注/修订/复杂分栏；`.doc` 解析是“正文+表格+段落”级，不保证版式级还原；`.pdf` 仍是可选 `pypdf`。
+

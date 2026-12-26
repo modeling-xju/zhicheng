@@ -105,7 +105,7 @@
 ```powershell
 cd D:\Projects\zhicheng-prompt-workshop
 python -X utf8 run.py --port 8787            # 终端 A（服务 + 干净种子；--reset 可强制重置；V3.1 起为 3.1.0）
-python -X utf8 -m unittest discover -s tests -p "test_*.py"   # 477 tests（V3.0 时为 426；约 30s）
+python -X utf8 -m unittest discover -s tests -p "test_*.py"   # 492 tests（V3.0 时为 426；约 30s）
 python -X utf8 tests\_v3_smoke.py            # 独立冒烟 52 项（自起临时服务）
 node tests\_v3_e2e.js                        # V3 浏览器 E2E 147 项（需 8787 与 Playwright/Chromium）
 node tests\_v31_e2e.js                       # V3.1 缓存 E2E 55 项（当前 3.1.0）
@@ -115,13 +115,24 @@ node tests\_v31_e2e.js                       # V3.1 缓存 E2E 55 项（当前 3
 
 ## 9. V3.1 缓存命中验证（2026-12-26 12:20–13:30）
 
-> 本节为 V3.1（`prompt_cache` / `zc-cache-v1`）增量验证；§1–§8 是 V3.0 的历史留档（426 tests / 147 E2E）。V3.1 后全量为 **477 tests**、V3.1 E2E **55/55**、V3 E2E 147/147 保持通过，V3 独立冒烟 52/52 不受影响。
+> 本节为 V3.1（`prompt_cache` / `zc-cache-v1`）增量验证；§1–§8 是 V3.0 的历史留档（426 tests / 147 E2E）。V3.1 后全量为 **492 tests**、V3.1 E2E **55/55**、V3 E2E 147/147 保持通过，V3 独立冒烟 52/52 不受影响。
 
 - 环境：Python 3.14.7；服务 `http://127.0.0.1:8787`（V3.1.0，干净种子，`--reset` 后）；Chromium/Playwright（桌面 1440×900、移动 390×844）。
-- 自动化：`python -m unittest discover -s tests -p "test_*.py"` → **477 OK**（约 30 秒）；其中新增 `tests/test_v3_cache_exec.py` 45 项、`tests/test_v3_cache_api.py` 6 项；旧测试适配见 `tests/test_v2_core.py`（token 断言）与 `tests/test_v3_billing.py`（usage 新键）。
+- 自动化：`python -m unittest discover -s tests -p "test_*.py"` → **492 OK**（约 30 秒）；其中新增 `tests/test_v3_cache_exec.py` 45 项、`tests/test_v3_cache_api.py` 6 项；旧测试适配见 `tests/test_v2_core.py`（token 断言）与 `tests/test_v3_billing.py`（usage 新键）。
 - 缓存 HTTP 覆盖（`test_v3_cache_api.py`）：meta/health 契约；种子摘要与前缀逐字一致/键规则/`expected.prefix_chars`；切档保留 13/13 对齐与 key；改共享字段后对齐断开；单节点重生成保持前缀；demo 执行命中字段。
 - 浏览器 E2E（`tests/_v31_e2e.js`，真 8787 + 3.1.0）：**55/55 PASS**（37.8s；0 console error / 0 pageerror / 0 network anomaly；7 张 `v31-cache-*`）；覆盖流水线缓存带/13 行 chip/阅读器 pill/原文 `ZC-CACHE`、13 条前 1,200 字符逐字相同、`prefix_chars=1,480`、画布 26 节点小标 + 检查器缓存卡、demo 执行（1,181/24.3%/省 1 积分）、Bridge（1,181/24.1%/省 1 积分）、V2 回归、390 无横向溢出、收尾 reset（demo 2 项目 / 主 13 fresh / 13/13 对齐 / 无 open 变更 / 社区 2 / RUN 3 / 余额 3280 / 执行与 Key 清空）。报告：`tests/_out_v3/v31-report.json`、摘要 `tests/_out_v3/v31-summary.md`。
 - 干净种子实测：主项目前缀 1,181 tokens / 1,480 字符、key `zc1:ZC-2601:bbfa82e76f`、对齐 13/13、总 60,732、saved 14,172（23.34%）、prefix_share 25.28%；次项目前缀 1,126、对齐 5/5、总 23,266、saved 4,504（19.36%）；单条 4,246–4,930。
 - 边界：真实厂商缓存命中与真实计费未在无 Key 环境验证；demo 命中为本地模拟（credits=0）；BYOK/platform 仅按供应商 usage 解析；详见 `docs/CACHE.md` §10 与 README §11 V3.1 限制。
 - 最终复验（13:09–13:26）：V3.1 E2E 重跑 **55/55**（13:09–13:10，37.8s，`v31-report.json`）；V3 全量 E2E 在 V3.1 版式下重跑 **147/147**（13:21:52→13:25:43，0 console/pageerror/net，46 张 `v3-*`，`tests/_out_v3/e2e-run2.log`）；两者收尾均 reset 回干净种子。V3 E2E 唯一适配：窄屏顶栏隐藏成员/执行按钮后，移动端成员入口改为「用户菜单 → 项目成员」，脚本 `_v3_e2e.js` 同步更新；产品能力不变。
 - 相关：`docs/CACHE.md`、`docs/DESIGN.md` §15、`README.md` §14.1 / §15、`docs/API-V3.md` §4.11 / §5.6。
+
+## 10. 补丁验证：旧版 `.doc` 导入（2026-12-26 下午）
+
+> 本节为 `.doc`/OLE 兼容补丁的增量验证；§1–§9 是 V3.0/V3.1 历史留档（V3.1 全量 477 tests / 55 E2E / 147 E2E）。补丁后全量为 **492 tests**。
+
+- **问题**：`docs/projectdoc-samples/乒乓球.docx` 实为 WPS 保存的 Word 97-2003 OLE 二进制（`D0 CF 11 E0`），扩展名却为 `.docx`；旧链路按 ZIP 解包报 `INTAKE_FAILED`。
+- **代码**：`app/legacy_doc.py` 纯 Python 解析（CFB/FIB/片段表/表格行）；`intake.extract_text` 魔数嗅探（OLE→doc、ZIP→docx、RTF/损坏→422）；字段抽取增强（题目表格、通用标题排除、Tab 表格、面向/用户、范围/实体、复选框排除、进度日期估算）；`web/assets/newproject.js` 接受 `.doc`；`styles.css` 修双列结果卡。
+- **自动化**：`python -X utf8 -m unittest discover -s tests -p "test_*.py"` → **492 OK**（`tests/_out_v3/full-run-doc.log`）；新增 `tests/test_legacy_doc.py` **15** 项；`test_v3_intake` **35** 项（含 txt/md/docx/pdf、2MB、414/422）；`test_v3_auth`/`billing`/`community`/`exec`/`cache_exec`/`cache_api`/`v2_core`/`content_*` 全部保持通过。
+- **活体 API**：`POST /api/intake/analyze`（`乒乓球.docx`）→ 200，`format=doc`、`stats={chars:3943, lines:63, sections:10, filled:16, total_fields:22}`、`missing=9`、`warnings=3`；空内容 → 422 `VALIDATION_FAILED`（缺少文件内容）；假 `坏文件.docx` → 422 `INTAKE_FAILED`；RTF → 422 `UNSUPPORTED_FORMAT`。
+- **真实 UI**：Playwright `tests/_out_v3/ui_doc_check.js` → 新建项目 → 上传 `乒乓球.docx` → 自动 analyze → 16 项双列结果卡 → 回填（名称为“基于 Spring Boot + Vue 的高校乒乓球赛事管理系统的设计与实现”，`project_type=capstone`、`course_profile=dual`、`scope_modules`/`entities`/`target_users`/`duration_weeks=30`）；0 console / 0 pageerror；`docs/screenshots/v3-intake-1440.png` 重拍（1440×1000）；旧 `v3-intake-doc-1440.png` 已删，总数 157。
+- **边界**：不还原图片/批注/修订/文本框/复杂分栏；`.wps` 自有格式、加密 OLE 不支持；扫描版 PDF 无 OCR；`.doc` 为正文/表格/段落级解析。详见 `README.md` §14.4 / §16、`docs/API-V3.md` §2、`docs/DESIGN.md` §16。

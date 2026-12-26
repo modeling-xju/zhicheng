@@ -137,8 +137,15 @@
    "missing":[{"field":"budget","label":"预算 BAC（元）"}],
    "warnings":["..."], "summary":"从《...》识别 9/22 个字段，可继续编辑后创建。"}
   ```
-  - 支持 `.md`/`.txt`（UTF-8/GBK）、`.docx`（标准库解包解析）、`.pdf`（pypdf，环境无
-    该库时 `422 UNSUPPORTED_FORMAT` 并提示改用 DOCX/TXT/MD）。原始文件 ≤ 2 MB。
+  - 支持 `.md`/`.txt`/`.csv`/`.tsv`（UTF-8/GBK）、`.docx`（标准库解包解析）、
+    `.doc`（Word 97-2003 OLE，纯 Python 解析，无需 Word/WPS/LibreOffice）、`.pdf`
+    （pypdf，环境无该库时 `422 UNSUPPORTED_FORMAT` 并提示改用 DOCX/TXT/MD）。原始文件 ≤ 2 MB。
+  - 按魔数而非扩展名识别真实格式：OLE 冒充 `.docx` 时按 `.doc` 解析并在 `warnings` 提示；
+    ZIP 冒充 `.doc` 时按 `.docx` 解析并提示；RTF 或损坏 OLE 返回 `422 UNSUPPORTED_FORMAT` /
+    `422 INTAKE_FAILED`，错误信息给出“请另存为标准 .docx 或 .txt”的指引。
+  - `.doc` 解析保留正文、表格行（`标签 | 值`）、段落与换行；开题报告里的“论文题目 / 课题名称”
+    表格、选题复选框行、进度日期范围也能用于字段抽取（进度安排无“共 N 周”时按起止年月估算
+    `planned_weeks` 并给出 warning）。
   - 只做本地规则抽取，不调用外部模型；识别结果由用户核对后再创建项目。
 - 成员（owner/admin 可管理；成员可读）：
   - `GET /api/projects/{id}/members` → `{owner:PublicUser, members:[{user:PublicUser,role,created_at}], my_role, can_manage}`
@@ -372,8 +379,10 @@
 ## 7. 模块契约（内部实现，供并行开发对接）
 
 新增文件：`app/secure.py`、`app/rbac.py`、`app/auth.py`、`app/qr.py`、`app/vendor/qrcode/`、
-`app/billing.py`、`app/llm.py`、`app/community.py`、`app/intake.py`、`app/executor.py`、
-`tools/mcp_server.py`。下表为主要函数（`store` 为 `app.store.Store`；模块可直接用
+`app/billing.py`、`app/llm.py`、`app/community.py`、`app/intake.py`、`app/legacy_doc.py`、`app/executor.py`、
+`tools/mcp_server.py`。
+
+> 2026-12-26 下午补丁：`intake.py` 增加旧版 `.doc`（OLE）与魔数识别，解析实现位于 `app/legacy_doc.py`；`legacy_doc.py` 仅被 `intake.py` 调用，无独立 HTTP 路由。下表为主要函数（`store` 为 `app.store.Store`；模块可直接用
 `store._conn` / `store._lock` 访问自己的表；表结构在 `app/store.py` 的 `SCHEMA` 中）：
 
 | 模块 | 函数（签名要点） |
@@ -385,6 +394,7 @@
 | `llm.py`（v3-commerce） | `PROVIDERS`, `chat(credential, messages, *, temperature=0.3, max_tokens=2000, timeout=60)->{content, usage, provider, model, elapsed_ms}`, `resolve_generation_credential(store, uid)->dict|None`, `credential_for_user(store, uid, source, provider_key_id=None)->dict`, `demo_credential()`, `platform_credential()->dict|None`, `platform_available()->bool`；`credential` 形如 `{provider, base_url, model, api_key, source:"byok"|"platform"|"demo", billing:bool, provider_key_id?}`；demo 输出必须明确标注未调用真实模型 |
 | `community.py`（v3-community） | `publish(store, uid, pid, body)->showcase`, `list_showcases(store, viewer=None, q="", tag="", sort="stars", page=1, limit=12, mine=False, visibility=None)->dict`, `get_showcase(store, sid, viewer=None)->detail`, `update_showcase(store, uid, sid, body)`, `refresh_showcase(store, uid, sid)`, `delete_showcase(store, uid, sid)`, `star(store, uid, sid)`, `unstar(store, uid, sid)`, `fork(store, uid, sid)->dict`, `add_artifact(store, uid, sid, body)`, `delete_artifact(store, uid, aid)`, `upload_asset(store, uid, sid, body)->asset`, `get_asset(store, aid, viewer=None)->{asset, path}`, `admin_list_showcases(store, status=None, q="")`, `admin_set_status(store, sid, status)`, `generate_readme(project)->str` |
 | `intake.py`（v3-intake-exec） | `analyze(filename, raw: bytes)->dict`（纯函数；返回 §2 的 `filename/format/stats/fields/detected/missing/warnings/summary`），`extract_text(filename, raw)->{text, format, warnings}`；可选 `apply_to_project` 不需要 |
+| `legacy_doc.py`（2026-12-26 补丁） | `is_ole(raw)`, `is_zip(raw)`, `extract_doc_text(raw)->str`（Word 97-2003 OLE：CFB/FIB/片段表/表格行），异常 `LegacyDocError`；由 `intake.extract_text` 按魔数调用 |
 | `executor.py`（v3-intake-exec） | `create_execution(store, user, pid, body, *, async_run=True)->execution`, `run_execution(store, execution_id)`, `get_execution(store, eid, user)->execution`, `list_executions(store, user, pid, agent_key=None, limit=20)->dict`, `delete_execution(store, user, eid)`, `create_task(store, user, body)->task`, `list_tasks(store, user, status=None, project_id=None, limit=50)->dict`, `get_task(store, user, tid)->task`, `claim_task(store, user, tid)->task`, `submit_task_result(store, user, tid, body)->{task, execution}`, `mcp_config(base_url)->dict` |
 | `tools/mcp_server.py`（v3-intake-exec） | stdio JSON-RPC：`initialize`、`notifications/initialized`、`tools/list`、`tools/call`；7 个工具（§4.5）；环境 `ZC_BASE_URL`、`ZC_API_KEY` |
 | 修改（lead） | `store.py`（V3 表 + 迁移 + 成员/归属方法）、`orchestrator.py`（`create_project(..., user_id=, forked_from=)`；BYOK 润色接线）、`ai.py`（`polish(..., credential=None)`）、`presenter.py`（owner/role/published、meta V3 导航、V3 字段）、`server.py`（鉴权中间件 + 全部新路由）、`seed.py`（V3 种子）、`run.py`、旧测试登录适配 |
@@ -397,7 +407,7 @@ Provider Key 或 LLM 请求体。
 
 - V2 的 109 个测试全部保留并通过（旧 HTTP 测试补登录 Cookie/CSRF；核心测试不受影响）。
 - 新增测试：`test_v3_auth.py`、`test_v3_billing.py`、`test_v3_community.py`、
-  `test_v3_intake.py`、`test_v3_exec.py`、独立 HTTP 冒烟 `tests/_v3_smoke.py`（lead 写/整合）、
+  `test_v3_intake.py`、`test_legacy_doc.py`（2026-12-26 `.doc` 补丁，15 项）、`test_v3_exec.py`、独立 HTTP 冒烟 `tests/_v3_smoke.py`（lead 写/整合）、
   `test_v3_e2e.py` 或浏览器脚本（QA）。
 - 在线验收：登录 → 社区浏览/star/fork → 文档导入建项 → 流水线 BYOK/演示执行 →
   发布公开/私有 → 钱包充值（沙箱）→ API Key → MCP/Bridge 认领与回填 → 管理后台。

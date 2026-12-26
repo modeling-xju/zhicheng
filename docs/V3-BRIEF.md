@@ -161,3 +161,5 @@
 - **重置后核对**：demo 2 个项目（ZC-2601 拾光集市 / ZC-2602 实验室设备预约）；主项目 generated=13、fresh=13、stale=0、无 open 变更；社区公开分享 2 条；项目级 RUN 3 条（seed）；余额 3,280；curator 1 个种子 fork 项目；admin / curator 登录 200；无 E2E 残留项目/分享/密钥/订单/任务。
 - **联调中修复的契约问题**：`PATCH/DELETE /api/community/showcases/{id}` 曾被 `GET` 详情分支遮蔽返回 405（`app/server.py` L536），由 Lead 修复后验证 200；`GET /api/runs` 非契约接口，统一走项目级 `/runs`；`newproject.js` 的识别统计改为 `stats.filled / stats.total_fields`（22 字段）。
 - **遗留与边界**：MCP 配置与 curl 示例为静态说明（E2E 用真实 API Key 走 HTTP 认领/回填，不启动外部 MCP 进程）；管理后台范围按 Lead 确认收敛（用户 role/status、订单只读、分享下架/恢复）；提示词历史仍为只读（无回滚端点）；演示引擎不联网、不扣积分。
+
+> **补丁说明（2026-12-26 下午）**：文档导入新增旧版 `.doc`（Word 97-2003 OLE）与魔数识别（OLE 伪装 `.docx` / ZIP 伪装 `.doc`）支持，结果卡改为双列字段卡片；解析实现 `app/legacy_doc.py`，测试 `tests/test_legacy_doc.py` 15 项。自动化总数从 477 → **492**；其余 V3/V3.1 契约不变。详见 `README.md` §14.4 / §16、`docs/API-V3.md` §2、`docs/V3-VERIFY.md` §10。
