@@ -74,6 +74,11 @@ __all__ = [
     "transactions",
     "charge_usage",
     "credit_usage_for_tokens",
+    "CACHE_HIT_DISCOUNT",
+    "usage_cost_credits",
+    "usage_cost_without_cache",
+    "usage_cache_savings",
+    "cache_savings_credits",
     "create_api_key",
     "list_api_keys",
     "revoke_api_key",
@@ -923,11 +928,12 @@ def transactions(store, uid, limit=30) -> dict:
     }
 
 
-def credit_usage_for_tokens(usage) -> int:
-    """token 用量 → 扣费积分：``max(1, ceil((prompt_tokens + 2*completion_tokens)/1000))``。
+# 缓存命中输入的计价折扣：命中部分按 10% 计费
+CACHE_HIT_DISCOUNT = 0.1
 
-    无 tokens / 非法 usage 时按最低 1 积分。
-    """
+
+def _usage_prompt_completion(usage) -> tuple[int, int]:
+    """按既有口径提取 ``(prompt_tokens, completion_tokens)``；无 tokens 时回退 total。"""
     prompt = 0
     completion = 0
     if isinstance(usage, dict):
@@ -937,22 +943,81 @@ def credit_usage_for_tokens(usage) -> int:
             total = max(0, _as_int(usage.get("total_tokens"), 0))
             if total > 0:
                 prompt = total
+    return prompt, completion
+
+
+def _usage_tokens_breakdown(usage) -> tuple[int, int, int]:
+    """返回 ``(prompt, completion, cached)``；cached 已按 prompt clamp 且负值归零。"""
+    prompt, completion = _usage_prompt_completion(usage)
+    cached, _miss = llm.cache_usage_tokens(usage, prompt_tokens=prompt)
+    return prompt, completion, max(0, min(prompt, cached))
+
+
+def usage_cost_without_cache(usage) -> int:
+    """不计缓存折扣的积分：``max(1, ceil((prompt + 2*completion)/1000))``。
+
+    与历史公式逐值一致（``cached_tokens=0`` 时即旧结果）；无 tokens 按最低 1 积分。
+    """
+    prompt, completion = _usage_prompt_completion(usage)
     raw = prompt + 2 * completion
     if raw <= 0:
         return 1
-    return max(1, int(math.ceil(raw / 1000.0)))
+    return max(1, (raw + 999) // 1000)
+
+
+def usage_cost_credits(usage) -> int:
+    """计入缓存折扣的积分：缓存命中的输入 token 按 10% 计价。
+
+    ``billable_input = prompt - cached + 0.1 * cached``；
+    ``credits = max(1, ceil((billable_input + 2*completion) / 1000))``。
+
+    - ``cached_tokens=0`` 时与旧公式逐值一致；
+    - ``cached > prompt`` 时按 prompt clamp，负值归零；
+    - 以 0.1 token 为单位的整数运算，避免浮点边界误差。
+    """
+    prompt, completion, cached = _usage_tokens_breakdown(usage)
+    # 以 0.1 token 为单位：billable_input * 10 = 10*(prompt - cached) + cached
+    raw_tenths = 10 * (prompt - cached) + cached + 20 * completion
+    if raw_tenths <= 0:
+        return 1
+    return max(1, (raw_tenths + 9999) // 10000)
+
+
+def usage_cache_savings(usage) -> int:
+    """相对无缓存计费省下的积分：``cost_without_cache - cost_with_cache``（int ≥ 0）。"""
+    return max(0, usage_cost_without_cache(usage) - usage_cost_credits(usage))
+
+
+# 与执行视图字段 ``cache_savings_credits`` 对齐的语义别名。
+cache_savings_credits = usage_cache_savings
+
+
+def credit_usage_for_tokens(usage) -> int:
+    """token 用量 → 扣费积分（含缓存折扣）：缓存命中输入按 10% 计价。
+
+    公式：``max(1, ceil(((prompt - cached) + 0.1*cached + 2*completion)/1000))``；
+    无缓存（``cached_tokens=0``）时等价于历史公式
+    ``max(1, ceil((prompt + 2*completion)/1000))``；无 tokens / 非法 usage 按最低 1 积分。
+    """
+    return usage_cost_credits(usage)
 
 
 def charge_usage(
     store,
     uid,
-    credits,
-    title,
-    ref_type,
-    ref_id,
+    credits=None,
+    title="",
+    ref_type="",
+    ref_id="",
     allow_partial=False,
+    *,
+    usage=None,
 ) -> dict:
     """扣减 AI 使用积分（幂等，按 ``(user, ref_type, ref_id)`` 的 usage 流水判重）。
+
+    计费口径与 :func:`credit_usage_for_tokens` 一致：传入 ``usage`` 时按缓存折扣后的
+    积分（缓存命中输入按 10% 计价）覆盖 ``credits``；未传 ``usage`` 时直接使用
+    ``credits``（调用方应已按同一口径算好）。
 
     - ``allow_partial=False``：余额不足抛 402 ``INSUFFICIENT_CREDITS``（details 带
       ``needed`` / ``balance``），不写流水。
@@ -966,6 +1031,8 @@ def charge_usage(
         {ok, charged, needed, balance, balance_before, partial, duplicate,
          transaction, user_id, ref_type, ref_id}
     """
+    if usage is not None:
+        credits = usage_cost_credits(usage)
     try:
         needed = int(credits)
     except (TypeError, ValueError):

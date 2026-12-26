@@ -12,7 +12,7 @@ APP = {
     "english": "ZHICHENG PROMPT WORKSHOP",
     "tagline": "把项目流程，炼成提示词",
     "subtitle": "软件工程 + 项目管理双标准驱动的全流程提示词编排工作台",
-    "version": "3.0.0",
+    "version": "3.1.0",
     "port": 8787,
 }
 

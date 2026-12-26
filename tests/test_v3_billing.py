@@ -2576,7 +2576,13 @@ class LlmGatewayTests(_Base):
         self.assertEqual(out["content"], "润色后的标题")
         self.assertEqual(
             out["usage"],
-            {"prompt_tokens": 120, "completion_tokens": 80, "total_tokens": 200},
+            {
+                "prompt_tokens": 120,
+                "completion_tokens": 80,
+                "total_tokens": 200,
+                "cached_tokens": 0,
+                "cache_miss_tokens": 120,
+            },
         )
         self.assertEqual(out["provider"], "deepseek")
         self.assertEqual(out["model"], "deepseek-chat")
@@ -2671,21 +2677,42 @@ class LlmGatewayTests(_Base):
         with mock.patch.object(llm, "_urlopen", fake):
             out = llm.chat(self.byok_cred(), "hi")
         self.assertEqual(
-            out["usage"], {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
+            out["usage"],
+            {
+                "prompt_tokens": 0,
+                "completion_tokens": 0,
+                "total_tokens": 0,
+                "cached_tokens": 0,
+                "cache_miss_tokens": 0,
+            },
         )
         # 仅 total_tokens → 归入 completion
         fake2, _ = fake_urlopen(chat_ok("OK", {"total_tokens": 150}))
         with mock.patch.object(llm, "_urlopen", fake2):
             out2 = llm.chat(self.byok_cred(), "hi")
         self.assertEqual(
-            out2["usage"], {"prompt_tokens": 0, "completion_tokens": 150, "total_tokens": 150}
+            out2["usage"],
+            {
+                "prompt_tokens": 0,
+                "completion_tokens": 150,
+                "total_tokens": 150,
+                "cached_tokens": 0,
+                "cache_miss_tokens": 0,
+            },
         )
         # total 大于 prompt+completion 时保留 total
         fake3, _ = fake_urlopen(chat_ok("OK", {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 100}))
         with mock.patch.object(llm, "_urlopen", fake3):
             out3 = llm.chat(self.byok_cred(), "hi")
         self.assertEqual(
-            out3["usage"], {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 100}
+            out3["usage"],
+            {
+                "prompt_tokens": 10,
+                "completion_tokens": 5,
+                "total_tokens": 100,
+                "cached_tokens": 0,
+                "cache_miss_tokens": 10,
+            },
         )
         # content 为 parts 列表
         payload = {

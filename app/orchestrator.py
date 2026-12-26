@@ -146,7 +146,7 @@ class Orchestrator:
 
     def _generation_item(self, key: str, prompt: dict, source: dict, elapsed_ms: int) -> dict:
         agent = registry.AGENTS[key]
-        return {
+        item = {
             "agent_key": key,
             "id": agent.get("id", ""),
             "name": agent.get("name", key),
@@ -157,6 +157,10 @@ class Orchestrator:
             "source": source or prompt.get("source") or {},
             "elapsed_ms": elapsed_ms,
         }
+        cache = prompt.get("cache") or (prompt.get("generation_meta") or {}).get("cache")
+        if cache:
+            item["cache"] = cache
+        return item
 
     # ------------------------------------------------------------------
     # v3：BYOK 润色凭据
@@ -234,7 +238,7 @@ class Orchestrator:
         settings = prepared["settings"]
         upstream_versions = self.compiler.upstream_versions(project_id, agent_key)
         generation_meta: dict[str, Any] = {
-            "spec": "zc-v1",
+            "spec": "zc-v2",
             "settings": settings,
             "upstream_versions": upstream_versions,
             "change_sig": None,
@@ -243,6 +247,7 @@ class Orchestrator:
             "ai": bool(source.get("ai")),
             "provider": source.get("provider"),
             "model": source.get("model"),
+            "cache": compiled.get("cache"),
         }
         if agent_key in RETRO_KEYS:
             generation_meta["change_sig"] = compiler_module.change_signature(prepared.get("changes") or [])
@@ -274,6 +279,8 @@ class Orchestrator:
             "budget": int(compiled.get("budget") or settings.get("token_budget") or 0),
             "quality": quality,
             "source": source,
+            "cache": compiled.get("cache"),
+            "generation_meta": generation_meta,
         }
         # 非复盘类：生成成功后自动把该 Agent 加入变更已处理集合（复盘类由闭环逻辑统一预登记）
         if change_id and agent_key not in RETRO_KEYS:

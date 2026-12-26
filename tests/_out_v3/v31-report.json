@@ -1,0 +1,24 @@
+{
+  "at": "2026-12-26T05:10:15.086Z",
+  "base": "http://127.0.0.1:8787",
+  "duration_ms": 37464,
+  "pass": 55,
+  "fail": [],
+  "console": [],
+  "pageerror": [],
+  "net": [],
+  "screenshots": [
+    "v31-cache-pipeline-1440.png",
+    "v31-cache-canvas-1440.png",
+    "v31-cache-execution-1440.png",
+    "v31-cache-executions-1440.png",
+    "v31-cache-bridge-1440.png",
+    "v31-cache-pipeline-390.png",
+    "v31-cache-canvas-390.png"
+  ],
+  "ids": {
+    "mainId": "p_demo_main",
+    "bridgeTaskId": "t_40a61c6e25",
+    "keyId": "ak_b5adcfb04bec"
+  }
+}

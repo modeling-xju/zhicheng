@@ -11,6 +11,7 @@ import {
 import { splitTitle, noProjectState, fmtTokens } from '../view-utils.js';
 import { emitProjectAndRuns } from '../events.js';
 import { showBatchOverlay, showRunResult, runResultNote } from '../runflow.js';
+import { fmtInt } from '../cacheui.js';
 
 const STAGE_VERBS = ['立', '绘', '造', '守', '炼'];
 
@@ -261,9 +262,14 @@ function renderNode(agent, selectedKey, nextKey) {
   const isNext = nextKey && nextKey === agent.key && !selected;
   const prompt = agent.prompt || null;
   const staleReasons = agent.stale_reasons || [];
+  const cache = store.detail?.cache || null;
+  const cacheEntry = (cache?.prompts || []).find((p) => p.agent_key === agent.key) || null;
+  const cacheOk = !!(cacheEntry && cacheEntry.generated && cacheEntry.matches && !cacheEntry.stale);
+  const cacheWarn = !!(cacheEntry && (cacheEntry.stale || (cacheEntry.generated && cacheEntry.matches === false)));
   const tip = [
     `${agent.id} ${agent.name}`,
     `状态：${st.label}${prompt ? ` · v${prompt.version}` : ''}`,
+    cacheEntry ? `共享缓存前缀：${fmtInt(cacheEntry.prefix_tokens || cache?.prefix_tokens || 0)} tok · ${cacheOk ? '已对齐' : '待对齐'}` : '',
     staleReasons.length ? `待重算：${staleReasons.join('；')}` : '',
     (agent.deps || []).length ? `上游：${(agent.deps || []).map((d) => agentByKey({ stages: [] }, d)?.id || d).join('、')}` : '',
   ].filter(Boolean).join('\n');
@@ -275,6 +281,7 @@ function renderNode(agent, selectedKey, nextKey) {
       <span class="cv-node__meta">
         ${prompt ? `<span class="cv-node__ver">v${esc(prompt.version ?? '—')}</span><span class="cv-node__tok">${fmtTokens(prompt.tokens || 0)}</span>` : `<span class="cv-node__ver cv-node__ver--none">${st.key === 'locked' ? '等待上游' : '尚未生成'}</span>`}
         <span class="cv-node__status">${icon(st.icon, 11)}<span>${st.label}</span></span>
+        ${cacheEntry ? `<span class="cv-node__cache cv-node__cache--${cacheOk ? 'ok' : cacheWarn ? 'warn' : 'muted'}" data-node-cache="${esc(agent.key)}" title="共享缓存前缀 ${fmtInt(cacheEntry.prefix_tokens || cache?.prefix_tokens || 0)} tok · ${cacheOk ? '已对齐' : '待对齐'}">${icon('link', 9)}</span>` : ''}
       </span>
     </span>
     ${isNext ? `<span class="cv-node__next" aria-label="下一步">${icon('arrow-right', 12)}</span>` : ''}
@@ -404,6 +411,19 @@ function renderInspector(ctx, canvas, key) {
   const source = prompt?.source || {};
   const quality = prompt?.quality || null;
   const staleReasons = agent.stale_reasons || [];
+  const canvasCache = store.detail?.cache || null;
+  const cacheEntry = (canvasCache?.prompts || []).find((p) => p.agent_key === agent.key) || null;
+  const promptCache = prompt?.cache || null;
+  const hasCache = !!(canvasCache || promptCache);
+  const cacheKey = promptCache?.key || cacheEntry?.key || canvasCache?.key || '';
+  const cachePrefix = Number(promptCache?.prefix_tokens ?? cacheEntry?.prefix_tokens ?? canvasCache?.prefix_tokens ?? 0);
+  const cacheChars = Number(promptCache?.prefix_chars ?? cacheEntry?.prefix_chars ?? 0);
+  const cacheAlignedCount = Number(canvasCache?.aligned ?? 0);
+  const cacheAgentsCount = Number(canvasCache?.agents ?? 13);
+  const cacheKeyMismatch = !!((canvasCache?.key && cacheKey && cacheKey !== canvasCache.key) || (canvasCache?.expected?.key && canvasCache?.key && canvasCache.expected.key !== canvasCache.key));
+  const cacheStaleUpgrade = staleReasons.some((r) => /缓存|版式/.test(String(r)));
+  const cacheOk = !!(cacheEntry ? (cacheEntry.generated && cacheEntry.matches && !cacheEntry.stale) : (hasCache && prompt && !prompt.stale && !cacheKeyMismatch && !cacheStaleUpgrade));
+  const cachePending = !!(cacheEntry && !cacheEntry.generated);
   const deps = (agent.deps || []).map((k) => agentByKey(canvas, k)).filter(Boolean);
   const dependents = (agent.dependents || []).map((k) => agentByKey(canvas, k)).filter(Boolean);
   const missing = (agent.missing_deps || []).map((k) => agentByKey(canvas, k) || { key: k, id: k.toUpperCase(), name: k });
@@ -448,6 +468,27 @@ function renderInspector(ctx, canvas, key) {
       <div><dt>详细档位</dt><dd>${prompt ? esc(prompt.detail_label || prompt.detail || '标准') : '—'}</dd></div>
       <div><dt>质检得分</dt><dd>${quality?.score != null ? `${esc(quality.score)} / 100` : '—'}</dd></div>
     </dl>
+    ${hasCache ? `<div class="cv-insp__section cv-insp__cache" data-insp-cache data-cache-aligned="${cacheOk ? '1' : '0'}" data-cache-key="${esc(cacheKey)}" data-cache-chars="${esc(String(cacheChars))}">
+      <span class="context-label">${icon('link', 12)} 共享缓存前缀</span>
+      <div class="cv-insp__cache-card${cacheOk ? '' : ' is-warn'}">
+        <div class="cv-insp__cache-top">
+          <span class="cache-chip cache-chip--${cacheOk ? 'ok' : cachePending ? 'muted' : 'warn'}" data-insp-cache-chip>${icon(cacheOk ? 'check' : cacheStaleUpgrade || cacheKeyMismatch ? 'alert' : 'link', 11)} 前缀 ${esc(fmtInt(cachePrefix))} tok · ${cacheOk ? '已对齐' : cachePending ? '待生成' : '待对齐'}</span>
+          ${canvasCache ? `<span class="cv-insp__cache-state">对齐 ${esc(String(cacheAlignedCount))}/${esc(String(cacheAgentsCount))}${cacheOk ? '' : ' · 待重算'}</span>` : ''}
+        </div>
+        <code class="cv-insp__cache-key" title="共享缓存键：${esc(cacheKey || '—')}">${esc(cacheKey || '—')}</code>
+        <dl class="cv-insp__cache-meta">
+          <div><dt>前缀 token</dt><dd>${esc(fmtInt(cachePrefix))}</dd></div>
+          <div><dt>前缀字符</dt><dd>${cacheChars ? esc(fmtInt(cacheChars)) : '—'}</dd></div>
+          <div><dt>版本匹配</dt><dd>${cacheEntry ? (cacheEntry.matches ? '已匹配' : '未匹配') : (promptCache ? 'cacheable' : '—')}</dd></div>
+          <div><dt>档位 / 布局</dt><dd>${esc(canvasCache?.detail || promptCache?.detail || 'standard')} · ${esc(promptCache?.layout || canvasCache?.layout || 'zc-cache-v1')}</dd></div>
+        </dl>
+        ${cacheStaleUpgrade
+    ? `<p class="cv-insp__cache-warn" data-cache-upgrade>${icon('alert', 12)} 提示词版式已升级（新增共享缓存前缀），建议重新生成本节点。</p>`
+    : cacheKeyMismatch
+      ? `<p class="cv-insp__cache-warn" data-cache-mismatch>${icon('alert', 12)} 当前前缀键与最新缓存键不一致，建议重新生成本节点。</p>`
+      : `<p class="cv-insp__cache-note">${icon('info', 12)} 本节点提示词以共享前缀开头；AI 执行时命中前缀的输入 token 可按缓存折扣计费。</p>`}
+      </div>
+    </div>` : ''}
     ${tools.length || knowledge.length ? `<div class="cv-insp__section">
       <span class="context-label">能力与知识</span>
       <div class="cv-insp__caps">

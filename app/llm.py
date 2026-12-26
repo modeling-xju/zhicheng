@@ -47,6 +47,7 @@ __all__ = [
     "platform_available",
     "credential_for_user",
     "resolve_generation_credential",
+    "cache_usage_tokens",
     "chat",
 ]
 
@@ -717,6 +718,77 @@ def _extract_content(data: dict) -> str | None:
     return None
 
 
+# 缓存命中 token 的常见 provider 字段名（按优先级）：
+# - DeepSeek：prompt_cache_hit_tokens / prompt_cache_miss_tokens
+# - OpenAI：prompt_tokens_details.cached_tokens
+# - 通用网关：cached_tokens / cache_read_input_tokens
+_CACHE_HIT_KEYS = ("prompt_cache_hit_tokens", "cached_tokens", "cache_read_input_tokens")
+_CACHE_MISS_KEYS = ("prompt_cache_miss_tokens", "cache_miss_tokens")
+_CACHE_DETAIL_KEYS = ("prompt_tokens_details", "input_tokens_details")
+
+
+def _first_nonneg_int(source: dict, keys) -> int | None:
+    """返回 source 中第一个可解析为 >=0 整数的字段值；缺失/非法返回 None。"""
+    for key in keys:
+        if key not in source:
+            continue
+        raw = source.get(key)
+        if raw is None or isinstance(raw, bool):
+            continue
+        value = _as_int(raw, -1)
+        if value >= 0:
+            return value
+    return None
+
+
+def cache_usage_tokens(usage, prompt_tokens: int | None = None) -> tuple[int, int]:
+    """从 usage（含 provider 原始字段）提取 ``(cached_tokens, cache_miss_tokens)``。
+
+    兼容 DeepSeek ``prompt_cache_hit_tokens`` / ``prompt_cache_miss_tokens``、
+    OpenAI ``prompt_tokens_details.cached_tokens``、通用 ``cached_tokens`` /
+    ``cache_read_input_tokens``，以及命中字段出现在嵌套 details 中的情况。
+
+    - 返回值均按 ``prompt_tokens`` 归一：clamp 到 ``[0, prompt_tokens]``；
+    - 只给出 ``prompt_cache_miss_tokens`` 时反推 ``cached = prompt - miss``；
+    - 未声明 miss 时按 ``prompt_tokens - cached_tokens`` 推导。
+
+    ``prompt_tokens`` 可由调用方显式传入（例如按 ``total_tokens`` 兜底后的值）。
+    """
+    if not isinstance(usage, dict):
+        return 0, 0
+    if prompt_tokens is None:
+        prompt = max(0, _as_int(usage.get("prompt_tokens"), 0))
+    else:
+        prompt = max(0, _as_int(prompt_tokens, 0))
+
+    # 查找顺序：usage 顶层 → 已知 details 字典 → 其它嵌套字典（保持确定性）。
+    sources: list[dict] = [usage]
+    for key in _CACHE_DETAIL_KEYS:
+        detail = usage.get(key)
+        if isinstance(detail, dict) and detail not in sources:
+            sources.append(detail)
+    for key, value in usage.items():
+        if key not in _CACHE_DETAIL_KEYS and isinstance(value, dict) and value not in sources:
+            sources.append(value)
+
+    cached_raw: int | None = None
+    miss_raw: int | None = None
+    for source in sources:
+        if cached_raw is None:
+            cached_raw = _first_nonneg_int(source, _CACHE_HIT_KEYS)
+        if miss_raw is None:
+            miss_raw = _first_nonneg_int(source, _CACHE_MISS_KEYS)
+
+    if cached_raw is None and miss_raw is not None and prompt > 0:
+        cached_raw = max(0, prompt - miss_raw)
+    cached = max(0, min(prompt, cached_raw or 0))
+    if miss_raw is None:
+        miss = prompt - cached
+    else:
+        miss = max(0, min(prompt, miss_raw))
+    return cached, miss
+
+
 def _extract_usage(data: dict) -> dict:
     usage = data.get("usage")
     prompt = completion = total = 0
@@ -728,10 +800,13 @@ def _extract_usage(data: dict) -> dict:
         completion = total - prompt
     if total < prompt + completion:
         total = prompt + completion
+    cached, cache_miss = cache_usage_tokens(usage, prompt)
     return {
         "prompt_tokens": prompt,
         "completion_tokens": completion,
         "total_tokens": total,
+        "cached_tokens": cached,
+        "cache_miss_tokens": cache_miss,
     }
 
 
@@ -824,9 +899,15 @@ def chat(
 
     返回::
 
-        {"content": str, "usage": {"prompt_tokens", "completion_tokens", "total_tokens"},
+        {"content": str,
+         "usage": {"prompt_tokens", "completion_tokens", "total_tokens",
+                   "cached_tokens", "cache_miss_tokens"},
          "provider": str, "model": str, "elapsed_ms": int,
          "source": "byok"|"platform"|"demo", "billing": bool}
+
+    其中 ``usage.cached_tokens`` 为缓存命中的输入 token 数（未命中为 0），
+    ``usage.cache_miss_tokens`` 为未命中的输入 token 数；demo 引擎无真实前缀
+    缓存，恒为 0 / prompt_tokens（执行器会按提示词前缀标记另算演示值）。
 
     异常统一为 :class:`app.errors.ApiError`：
 
@@ -866,6 +947,8 @@ def chat(
                 "prompt_tokens": prompt_tokens,
                 "completion_tokens": completion_tokens,
                 "total_tokens": prompt_tokens + completion_tokens,
+                "cached_tokens": 0,
+                "cache_miss_tokens": prompt_tokens,
             },
             "provider": provider or "demo",
             "model": model or "demo-engine",

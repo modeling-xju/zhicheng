@@ -128,14 +128,14 @@
   `forked_from`, `published`。
 - `POST /api/intake/analyze` `{filename, content_b64}`（需登录）→
   ```
-  {"filename":"需求说明.md", "format":"md", "stats":{"chars":1234,"sections":4,"filled":9},
+  {"filename":"需求说明.md", "format":"md", "stats":{"chars":1234,"words":320,"lines":45,"sections":4,"filled":9,"total_fields":22},
    "fields": {"name":"...","tagline":"...","project_type":"课程设计","course_track":"...",
               "background":"...","scope_modules":"...","target_users":"...",
               "tech_stack":"...","duration_weeks":12,"team_size":4,"budget":6400,
               "raw_notes":""},
-   "detected":[{"field":"name","label":"项目名称","value":"...","source":"一级标题"}],
+   "detected":[{"field":"name","label":"项目名称","value":"...","source":"一级标题","display":"..."}],
    "missing":[{"field":"budget","label":"预算 BAC（元）"}],
-   "warnings":["..."], "summary":"从《...》识别 9/12 个字段，可继续编辑后创建。"}
+   "warnings":["..."], "summary":"从《...》识别 9/22 个字段，可继续编辑后创建。"}
   ```
   - 支持 `.md`/`.txt`（UTF-8/GBK）、`.docx`（标准库解包解析）、`.pdf`（pypdf，环境无
     该库时 `422 UNSUPPORTED_FORMAT` 并提示改用 DOCX/TXT/MD）。原始文件 ≤ 2 MB。
@@ -313,6 +313,26 @@
 - `GET /api/admin/orders?status=` → `{items:[{...order, user:{id,name,email}}], total, revenue_cents}`。
 - `GET /api/admin/showcases?status=&q=` / `PATCH /api/admin/showcases/{id}`（见 §3）。
 
+### 4.11 V3.1 缓存字段（`meta.cache` / `project.cache` / `prompt.cache`）
+- `GET /api/meta` 与 `GET /api/health` 增加 `features.prompt_cache: true`；`meta.cache`：
+  `{layout:"zc-cache-v1", heading, marker, notice, savings_note, shared_fields:[...7 字段], shared_field_labels:[...], agents:[{key,id,name}]}`。
+  其中 `meta.cache.notice` 为全局口径，项目级 `project.cache.notice` 会按当前 project 给出同样口径的说明。
+- `GET /api/projects/{id}` 增加顶层 `cache`：
+  - `key`（如 `zc1:ZC-2601:bbfa82e76f`）、`prefix_hash`、`prefix_tokens`、`prefix_chars`、`layout`、`detail`、`active`、`cacheable`；
+  - `aligned` / `prompts_ready` / `agents`（13）、`total_tokens`、`saved_tokens`、`saved_ratio`、`prefix_share`、`shared_fields`；
+  - `expected`：当前项目共享字段渲染出的期望前缀 `{key, prefix_hash, prefix_tokens, prefix_chars}`（`prefix_chars` 为前缀实际字符数）；
+  - `prompts`：逐 Agent 的 `{agent_key, agent_id, agent_name, generated, key, prefix_hash, prefix_tokens, prefix_chars, matches, stale, version}`；
+  - `notice`：共享字段/脱敏摘要变化换新键；切换档位只重算正文，共享前缀继续复用。
+- 每条 `prompt`（`stages[*].agents[*].prompt`）增加 `cache`：`{key, prefix_hash, prefix_tokens, prefix_chars, layout, aligned, expected_key}`（`aligned=false` 表示旧版式或键不一致，前端显示“待对齐/建议重新生成”）；`generation_meta.cache` 保存同一份生成时快照。
+- 显示口径：`saved_tokens = prefix_tokens × (aligned - 1)`（第 2 条起才可省）；`prefix_share = prefix_tokens × aligned / total_tokens`；`aligned` 仅统计文首 `ZC-CACHE` 标记且 `key == expected.key` 的提示词；估算 token 与真实 tokenizer 存在偏差，详见 `docs/CACHE.md`。
+
+### 4.12 V3.1 缓存 × AI 执行、Bridge 与计费
+- `execution` 增加缓存字段：`cached_tokens`、`cache_hit`、`cache_hit_rate`（`cached_tokens/prompt_tokens` 或估算比值）、`cache_savings_credits`（理论节省积分）；demo 引擎按真实前缀标记模拟命中（`credits=0`），BYOK/demo 不扣积分。
+- `POST /api/projects/{id}/executions` 与 `POST /api/ai/tasks` 认领/提交结果时，`usage` 支持缓存字段：
+  DeepSeek `prompt_cache_hit_tokens`、OpenAI `prompt_tokens_details.cached_tokens`、通用 `cached_tokens` / `cache_read_input_tokens`；`cached_tokens` 上限为 prompt tokens。
+- 平台积分计费：普通输入 1 积分/千 token、输出 2 积分/千 token、最低 1 积分；**缓存命中输入按 10% 计费**（`credits=max(1, ceil((uncached + 0.1×cached + 2×output)/1000))`），记录 `credits` 为实际扣费；BYOK 与 demo 不扣分，仅记录缓存命中。理论节省 `cache_savings_credits` 只作展示，不冲正已扣积分。
+- Bridge：`GET /api/ai/tasks`、`claim`、`submit` 的 `task.execution` 与 `GET /api/executions/{id}` 均返回同一组缓存字段；MCP 7 工具透传 `usage`。
+
 ## 5. 种子数据（V3 演示）
 
 账号（沙箱，均在 `GET /api/auth/config` 可见）：
@@ -333,6 +353,12 @@
 - 种子 API Key：不预置（无明文 Key 入库）；Provider Key 亦不预置。
 - 重置：`POST /api/demo/reset` 需登录（demo/admin），重置后回到上述状态（保留登录会话与
   账号，不删除当前用户；重建所有用户/projects/showcases/orders/executions/keys/tasks）。
+
+### 5.6 缓存种子（V3.1）
+- 种子生成时已用 V3.1 版式（`zc-cache-v1`），`POST /api/demo/reset` 也会按 V3.1 重新生成全部提示词。
+- 主项目 ZC-2601：`key=zc1:ZC-2601:bbfa82e76f`，`prefix_tokens=1181`、`prefix_chars=1480`、`aligned=13/13`、`total_tokens=60732`、`saved_tokens=14172`（23.34%）、`prefix_share=25.28%`；单条 4,246–4,930（A01 4893、A02 4893、A03 4892、A04 4792、A05 4890、A06 4390、A07 4492、A08 4246、A09 4404、A10 4690、A11 4651、A12 4569、A13 4930）。
+- 次项目 ZC-2602：`key=zc1:ZC-2602:…`、`prefix_tokens=1126`、`aligned=5/5`、`total_tokens=23266`、`saved_tokens=4504`（19.36%）；A06 待生成、A07–A13 待上游。
+- 种子 CHG-0002 影响 13 项的最终版本为 A01/A02 v2、A03–A13 v3；缓存键在变更重算后保持不变，全部对齐。
 
 ## 6. 前端路由与页面（详见 `docs/V3-BRIEF.md`）
 

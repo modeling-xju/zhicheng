@@ -14,6 +14,7 @@ import {
   resolveNextAction, agentStatusMeta, qualityMeta, stageStats, stageEnglish,
   fmtTokens, fmtDuration, noProjectState,
 } from '../view-utils.js';
+import { cacheBandHtml, agentCacheChip, promptCacheChip } from '../cacheui.js';
 import { emitProjectChanged, emitRunsChanged } from '../events.js';
 import { showRunResult, runResultNote } from '../runflow.js';
 
@@ -306,14 +307,14 @@ function renderAgentList(ctx, detail, activeKey, stageFilter) {
           </button>
         </div>
         <div class="agent-group__rows">
-          ${(st.agents || []).map((a) => renderAgentRow(a, activeKey)).join('')}
+          ${(st.agents || []).map((a) => renderAgentRow(a, activeKey, detail.cache || null)).join('')}
         </div>
       </div>`;
     }).join('')}
   </section>`;
 }
 
-function renderAgentRow(a, activeKey) {
+function renderAgentRow(a, activeKey, cache = null) {
   const sm = agentStatusMeta(a.status);
   const active = a.key === activeKey;
   const q = a.prompt?.quality;
@@ -342,6 +343,7 @@ function renderAgentRow(a, activeKey) {
         ${a.is_next ? '<span class="agent-row__next">推荐下一步</span>' : ''}
       </span>
       <span class="agent-row__note agent-row__note--${a.status}">${a.status === 'fresh' && qm ? `<i class="note-dot note-dot--${qm.tone}"></i>` : ''}${esc(note)}</span>
+      ${agentCacheChip(cache, a.key)}
     </span>
     <span class="agent-row__side">
       <span class="pill pill--${sm.tone} pill--xs">${icon(sm.icon, 11)} ${sm.label}</span>
@@ -350,7 +352,7 @@ function renderAgentRow(a, activeKey) {
   </button>`;
 }
 
-function renderPromptMeta(prompt, agent) {
+function renderPromptMeta(prompt, agent, detail = null) {
   const q = prompt.quality || {};
   const qm = qualityMeta(q.status || 'pass');
   const src = prompt.source || {};
@@ -364,6 +366,7 @@ function renderPromptMeta(prompt, agent) {
     <span class="pill pill--muted">${fmtNumber(prompt.tokens ?? 0)} / ${fmtNumber(prompt.budget ?? 0)} tokens</span>
     <span class="pill pill--${qm.tone}">${icon(qm.icon, 12)} 质检 ${q.score ?? '—'} · ${qm.label}</span>
     <span class="pill pill--${isAi ? 'cinnabar' : 'muted'}" title="${esc(src.fallback_reason || '')}">${icon(isAi ? 'spark' : 'lock', 11)} ${esc(srcLabel)}</span>
+    ${promptCacheChip(prompt.cache, detail?.cache, !!prompt.stale)}
     <span class="pill pill--muted">${icon('clock', 11)} ${esc(fmtDateTime(prompt.generated_at))}</span>
   </div>`;
 }
@@ -588,7 +591,7 @@ function renderReader(ctx, detail, data, key) {
           <p class="reader__tagline">${esc(agent.tagline || '')}</p>
         </div>
       </div>
-      ${renderPromptMeta(prompt, agent)}
+      ${renderPromptMeta(prompt, agent, detail)}
       ${prompt.stale ? `<div class="stale-alert">
         <div class="stale-alert__icon">${icon('alert', 18)}</div>
         <div class="stale-alert__body"><b>这条提示词已过期</b><span>${esc(staleReasons.length ? staleReasons.join('；') : '上游、档案或偏好已变化。')} 当前版本仍可阅读与复制，但建议重生成以对齐最新上下文。</span></div>
@@ -632,6 +635,7 @@ export function render(ctx, data) {
   const stageFilter = store.route.query?.stage || '';
   return `<div class="view-pipeline">
     ${renderHeader(ctx, detail)}
+    ${cacheBandHtml(detail.cache, ctx?.meta?.cache || store.meta?.cache)}
     ${renderChangeBanner(ctx, detail)}
     <div class="pipeline-shell">
       ${renderStageRail(ctx, detail, key, stageFilter)}

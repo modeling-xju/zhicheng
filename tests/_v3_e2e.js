@@ -1256,10 +1256,12 @@ function b64(file) { return fs.readFileSync(file).toString('base64'); }
   } else {
     ok('移动端：执行入口可见', false, '未找到 execute-agent');
   }
-  // 成员弹层
+  // 成员弹层（V3.1 起窄屏隐藏顶栏成员按钮，入口收进用户菜单）
   await go(mob, '#/overview', '.view-head, .hero');
   await mob.waitForTimeout(600);
-  await mob.click('[data-action="open-members"]');
+  await mob.click('[data-action="toggle-user-menu"]');
+  await mob.waitForSelector('.user-menu.is-open', { timeout: 6000 });
+  await mob.click('.user-menu [data-action="open-members"]');
   await mob.waitForSelector('.members-inner', { timeout: 15000 });
   await mob.waitForTimeout(800);
   await shot(mob, 'v3-mobile-members-390.png');

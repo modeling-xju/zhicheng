@@ -468,14 +468,22 @@ def _tool_submit_result(args: dict[str, Any]) -> dict[str, Any]:
     status = _opt_str(args, "status", max_len=20) or "done"
     if status not in ("done", "failed"):
         raise InvalidParams("参数 status 只能是 done 或 failed")
+    input_tokens = _opt_int(args, "input_tokens", default=0)
+    if "input_tokens" not in args and "prompt_tokens" in args:
+        input_tokens = _opt_int(args, "prompt_tokens", default=0)
+    output_tokens = _opt_int(args, "output_tokens", default=0)
+    if "output_tokens" not in args and "completion_tokens" in args:
+        output_tokens = _opt_int(args, "completion_tokens", default=0)
     body: dict[str, Any] = {
         "status": status,
         "output": text,
-        "output_tokens": _opt_int(args, "output_tokens", default=0),
-        "input_tokens": _opt_int(args, "input_tokens", default=0),
+        "output_tokens": output_tokens,
+        "input_tokens": input_tokens,
         "model": _opt_str(args, "model", max_len=80),
         "provider": _opt_str(args, "provider", max_len=40),
     }
+    if "cached_tokens" in args:
+        body["cached_tokens"] = _opt_int(args, "cached_tokens", default=0)
     if status == "failed":
         err = _opt_text(args, "error", max_len=MAX_ERROR_CHARS).strip()
         body["error"] = err or "外部 AI 执行失败（未提供错误信息）"
@@ -592,6 +600,9 @@ TOOLS: list[dict[str, Any]] = [
                 "error": {"type": "string", "description": "可选。失败原因（仅 status=failed 时使用）。"},
                 "output_tokens": {"type": "integer", "description": "可选。输出 token 数。"},
                 "input_tokens": {"type": "integer", "description": "可选。输入 token 数。"},
+                "cached_tokens": {"type": "integer", "description": "可选。缓存命中的输入 token 数（用于统计/计费折扣）。"},
+                "prompt_tokens": {"type": "integer", "description": "可选。输入 token 数（input_tokens 的别名）。"},
+                "completion_tokens": {"type": "integer", "description": "可选。输出 token 数（output_tokens 的别名）。"},
                 "model": {"type": "string", "description": "可选。实际使用的模型名。"},
                 "provider": {"type": "string", "description": "可选。实际使用的服务商。"},
             },

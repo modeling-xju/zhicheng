@@ -348,6 +348,7 @@ CREATE TABLE IF NOT EXISTS ai_executions (
     error TEXT,
     input_tokens INTEGER NOT NULL DEFAULT 0,
     output_tokens INTEGER NOT NULL DEFAULT 0,
+    cached_tokens INTEGER NOT NULL DEFAULT 0,
     credits INTEGER NOT NULL DEFAULT 0,
     provider_key_id TEXT NOT NULL DEFAULT '',
     api_key_id TEXT NOT NULL DEFAULT '',
@@ -524,6 +525,15 @@ class Store:
             if "source_doc" not in cols:
                 self._conn.execute("ALTER TABLE projects ADD COLUMN source_doc TEXT NOT NULL DEFAULT '{}'")
             self._conn.execute("UPDATE projects SET user_id = 'u_demo' WHERE user_id IS NULL OR user_id = ''")
+            # V3 缓存命中统计：旧库 ai_executions 缺 cached_tokens 列 → 原地补列（不重建表）
+            exec_cols = {
+                row[1]
+                for row in self._conn.execute("PRAGMA table_info(ai_executions)").fetchall()
+            }
+            if exec_cols and "cached_tokens" not in exec_cols:
+                self._conn.execute(
+                    "ALTER TABLE ai_executions ADD COLUMN cached_tokens INTEGER NOT NULL DEFAULT 0"
+                )
             self._conn.commit()
 
     def reset_schema(self) -> None:

@@ -104,10 +104,24 @@
 
 ```powershell
 cd D:\Projects\zhicheng-prompt-workshop
-python -X utf8 run.py --port 8787            # 终端 A（服务 + 干净种子；--reset 可强制重置）
-python -X utf8 -m unittest discover -s tests -p "test_*.py"   # 426 tests（约 30s）
+python -X utf8 run.py --port 8787            # 终端 A（服务 + 干净种子；--reset 可强制重置；V3.1 起为 3.1.0）
+python -X utf8 -m unittest discover -s tests -p "test_*.py"   # 477 tests（V3.0 时为 426；约 30s）
 python -X utf8 tests\_v3_smoke.py            # 独立冒烟 52 项（自起临时服务）
-node tests\_v3_e2e.js                        # 浏览器 E2E 147 项（需 8787 与 Playwright/Chromium）
+node tests\_v3_e2e.js                        # V3 浏览器 E2E 147 项（需 8787 与 Playwright/Chromium）
+node tests\_v31_e2e.js                       # V3.1 缓存 E2E 55 项（当前 3.1.0）
 ```
 
-更多：`README.md` §14、`docs/V3-BRIEF.md` §14、`docs/DESIGN.md` §14、`docs/API-V3.md`。
+更多：`README.md` §14.2、`docs/V3-BRIEF.md` §14、`docs/DESIGN.md` §14、`docs/API-V3.md`。
+
+## 9. V3.1 缓存命中验证（2026-12-26 12:20–13:30）
+
+> 本节为 V3.1（`prompt_cache` / `zc-cache-v1`）增量验证；§1–§8 是 V3.0 的历史留档（426 tests / 147 E2E）。V3.1 后全量为 **477 tests**、V3.1 E2E **55/55**、V3 E2E 147/147 保持通过，V3 独立冒烟 52/52 不受影响。
+
+- 环境：Python 3.14.7；服务 `http://127.0.0.1:8787`（V3.1.0，干净种子，`--reset` 后）；Chromium/Playwright（桌面 1440×900、移动 390×844）。
+- 自动化：`python -m unittest discover -s tests -p "test_*.py"` → **477 OK**（约 30 秒）；其中新增 `tests/test_v3_cache_exec.py` 45 项、`tests/test_v3_cache_api.py` 6 项；旧测试适配见 `tests/test_v2_core.py`（token 断言）与 `tests/test_v3_billing.py`（usage 新键）。
+- 缓存 HTTP 覆盖（`test_v3_cache_api.py`）：meta/health 契约；种子摘要与前缀逐字一致/键规则/`expected.prefix_chars`；切档保留 13/13 对齐与 key；改共享字段后对齐断开；单节点重生成保持前缀；demo 执行命中字段。
+- 浏览器 E2E（`tests/_v31_e2e.js`，真 8787 + 3.1.0）：**55/55 PASS**（37.8s；0 console error / 0 pageerror / 0 network anomaly；7 张 `v31-cache-*`）；覆盖流水线缓存带/13 行 chip/阅读器 pill/原文 `ZC-CACHE`、13 条前 1,200 字符逐字相同、`prefix_chars=1,480`、画布 26 节点小标 + 检查器缓存卡、demo 执行（1,181/24.3%/省 1 积分）、Bridge（1,181/24.1%/省 1 积分）、V2 回归、390 无横向溢出、收尾 reset（demo 2 项目 / 主 13 fresh / 13/13 对齐 / 无 open 变更 / 社区 2 / RUN 3 / 余额 3280 / 执行与 Key 清空）。报告：`tests/_out_v3/v31-report.json`、摘要 `tests/_out_v3/v31-summary.md`。
+- 干净种子实测：主项目前缀 1,181 tokens / 1,480 字符、key `zc1:ZC-2601:bbfa82e76f`、对齐 13/13、总 60,732、saved 14,172（23.34%）、prefix_share 25.28%；次项目前缀 1,126、对齐 5/5、总 23,266、saved 4,504（19.36%）；单条 4,246–4,930。
+- 边界：真实厂商缓存命中与真实计费未在无 Key 环境验证；demo 命中为本地模拟（credits=0）；BYOK/platform 仅按供应商 usage 解析；详见 `docs/CACHE.md` §10 与 README §11 V3.1 限制。
+- 最终复验（13:09–13:26）：V3.1 E2E 重跑 **55/55**（13:09–13:10，37.8s，`v31-report.json`）；V3 全量 E2E 在 V3.1 版式下重跑 **147/147**（13:21:52→13:25:43，0 console/pageerror/net，46 张 `v3-*`，`tests/_out_v3/e2e-run2.log`）；两者收尾均 reset 回干净种子。V3 E2E 唯一适配：窄屏顶栏隐藏成员/执行按钮后，移动端成员入口改为「用户菜单 → 项目成员」，脚本 `_v3_e2e.js` 同步更新；产品能力不变。
+- 相关：`docs/CACHE.md`、`docs/DESIGN.md` §15、`README.md` §14.1 / §15、`docs/API-V3.md` §4.11 / §5.6。

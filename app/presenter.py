@@ -11,7 +11,8 @@ from typing import Any
 from . import agent_tools
 from . import ai as ai_module
 from . import compiler as compiler_module
-from . import errors, registry, runtime, services, validator
+from . import errors, prompt_cache, registry, runtime, services, validator
+from .content.common import build_cache_prefix
 from .engine import diagrams as diagrams_engine
 from .store import now_iso
 
@@ -107,6 +108,19 @@ def meta(*, auth_info: dict[str, Any] | None = None, self_user: dict[str, Any] |
         "ai_execution": True,
         "community": True,
         "billing": True,
+        "prompt_cache": True,
+    }
+    payload["cache"] = {
+        "layout": prompt_cache.CACHE_LAYOUT,
+        "heading": prompt_cache.CACHE_PREFIX_HEADING,
+        "marker": "<!-- ZC-CACHE key=... prefix_tokens=... hash=... -->",
+        "shared_fields": list(prompt_cache.SHARED_FIELDS),
+        "shared_field_labels": [
+            registry.FIELD_LABELS.get(field, field) for field in prompt_cache.SHARED_FIELDS
+        ],
+        "agents": len(registry.AGENT_ORDER),
+        "notice": "同项目共享快照不变时，13 条提示词共用逐字相同的文首前缀；切档与重生成仍可复用，易变信息后置",
+        "savings_note": "第 1 条完整 prefill，后续每条可复用前缀；实际命中以模型返回的缓存 token 为准",
     }
     return payload
 
@@ -258,6 +272,11 @@ def _stale_reasons(
             or int(prompt.get("budget") or 0) != int(settings.get("token_budget") or 0)
         ):
             reasons.append("生成偏好已变化")
+
+    # 2b) 提示词版式升级（V3.1：新增共享缓存前缀；旧版提示词需重生成一次）
+    gen_cache = meta.get("cache") if isinstance(meta, dict) else None
+    if not isinstance(gen_cache, dict) or gen_cache.get("layout") != prompt_cache.CACHE_LAYOUT:
+        reasons.append("提示词版式已升级（新增共享缓存前缀），建议重新生成")
 
     # 3) 上游版本变化
     try:
@@ -558,6 +577,24 @@ def list_projects(store, viewer: dict[str, Any] | None = None) -> dict[str, Any]
 # ---------------------------------------------------------------------------
 # 项目详情
 # ---------------------------------------------------------------------------
+def _prompt_cache_info(prompt: dict[str, Any]) -> dict[str, Any] | None:
+    """取提示词生成时记录的共享缓存前缀信息（旧版提示词返回 None）。"""
+    meta = prompt.get("generation_meta") or {}
+    cache = (meta.get("cache") if isinstance(meta, dict) else None) or prompt.get("cache")
+    if not isinstance(cache, dict) or not cache.get("key"):
+        return None
+    return {
+        "layout": cache.get("layout", prompt_cache.CACHE_LAYOUT),
+        "key": cache.get("key"),
+        "prefix_hash": cache.get("prefix_hash"),
+        "prefix_tokens": int(cache.get("prefix_tokens") or 0),
+        "prefix_chars": int(cache.get("prefix_chars") or 0),
+        "cacheable": bool(cache.get("cacheable", True)),
+        "shared_fields": list(cache.get("shared_fields") or prompt_cache.SHARED_FIELDS),
+        "detail": cache.get("detail"),
+    }
+
+
 def _prompt_public(prompt: dict[str, Any], *, stale: bool, stale_reasons: list[str], is_current: bool = True) -> dict[str, Any]:
     return {
         "version": prompt.get("version"),
@@ -575,6 +612,7 @@ def _prompt_public(prompt: dict[str, Any], *, stale: bool, stale_reasons: list[s
         "fingerprint": prompt.get("fingerprint", ""),
         "change_id": prompt.get("change_id"),
         "is_current": bool(is_current),
+        "cache": _prompt_cache_info(prompt),
     }
 
 
@@ -606,6 +644,82 @@ def _agent_detail(
         }
     )
     return out
+
+
+def _cache_view(store, raw: dict[str, Any], prepared: dict[str, Any], analysis: dict[str, Any], comp) -> dict[str, Any]:
+    """项目级缓存命中摘要：期望前缀 + 13 条提示词的复用情况。
+
+    - 期望前缀：按当前项目共享字段实时渲染（与生成时同一确定性函数；切档不影响前缀）；
+    - aligned：已生成提示词中，文首前缀与当前期望键一致的条数（可直接复用）；
+    - saved_tokens / saved_ratio：按缓存前缀口径估算的“第 2 条起可复用”输入 token；
+    - prompts：逐条列出键、前缀 token、是否对齐、是否 stale，供画布/流水线展示。
+    """
+    detail = prepared["settings"]["detail_level"]
+    expected: dict[str, Any] | None = None
+    try:
+        ctx, _ = comp.build_context(raw, "privacy", version=1, prepared=prepared)
+        expected_text, expected = build_cache_prefix(ctx)
+        expected = dict(expected, prefix_chars=len(expected_text))
+    except Exception:  # noqa: BLE001 - 缓存摘要失败不影响详情读取
+        expected = None
+
+    expected_key = expected.get("key", "") if expected else ""
+    prompts: list[dict[str, Any]] = []
+    total_tokens = 0
+    generated = 0
+    aligned = 0
+    for key in registry.AGENT_ORDER:
+        agent = registry.AGENTS[key]
+        state = analysis["states"].get(key) or {}
+        prompt = state.get("prompt")
+        parsed = prompt_cache.parse_cache_prefix(prompt.get("text", "")) if prompt else None
+        matches = bool(expected_key and parsed and parsed.get("at_start") and parsed.get("key") == expected_key)
+        item = {
+            "agent_key": key,
+            "agent_id": agent.get("id", ""),
+            "agent_name": agent.get("name", key),
+            "generated": bool(prompt),
+            "key": parsed.get("key") if parsed else None,
+            "prefix_hash": parsed.get("prefix_hash") if parsed else None,
+            "prefix_tokens": int(parsed.get("prefix_tokens") or 0) if parsed else 0,
+            "prefix_chars": int(parsed.get("prefix_chars") or 0) if parsed else 0,
+            "matches": matches,
+            "stale": bool(state.get("stale")),
+            "version": prompt.get("version") if prompt else None,
+        }
+        prompts.append(item)
+        if prompt:
+            generated += 1
+            total_tokens += int(prompt.get("tokens") or 0)
+            if matches:
+                aligned += 1
+
+    summary = prompt_cache.cache_summary(
+        key=expected_key,
+        prefix_hash=expected.get("prefix_hash", "") if expected else "",
+        prefix_tokens=int(expected.get("prefix_tokens") or 0) if expected else 0,
+        total_tokens=total_tokens,
+        agents=len(registry.AGENT_ORDER),
+        detail=detail,
+        ready=generated,
+        aligned=aligned,
+        shared_fields=list(prompt_cache.SHARED_FIELDS),
+    )
+    summary.update(
+        {
+            "aligned": aligned,
+            "prompts": prompts,
+            "expected": {
+                "key": expected_key,
+                "prefix_hash": expected.get("prefix_hash", "") if expected else "",
+                "prefix_tokens": int(expected.get("prefix_tokens") or 0) if expected else 0,
+                "prefix_chars": int(expected.get("prefix_chars") or 0) if expected else 0,
+            },
+            "active": bool(generated),
+            "notice": "前缀逐字相同才能命中缓存；共享字段或脱敏摘要变化会换新键；切换档位只重算正文，共享前缀继续复用",
+        }
+    )
+    return summary
 
 
 def project_detail(store, project_id: str, viewer: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -661,9 +775,11 @@ def project_detail(store, project_id: str, viewer: dict[str, Any] | None = None)
 
     events = analysis["events"]
     feedback_summary = prepared["feedback_summary"]
+    cache_view = _cache_view(store, raw, prepared, analysis, compiler_module.Compiler(store))
     return {
         "project": project,
         "stages": stages,
+        "cache": cache_view,
         "progress": analysis["progress"],
         "evm": prepared["evm"],
         "changes": {
@@ -762,6 +878,7 @@ def prompt_record(store, project_id: str, agent_key: str, version: int | None = 
         "change_id": prompt.get("change_id"),
         "history_count": len(history),
         "is_current": is_current,
+        "cache": _prompt_cache_info(prompt),
     }
 
 
@@ -1052,7 +1169,7 @@ def health(store) -> dict[str, Any]:
         "v2": True,
         "version_3": True,
         "v3": True,
-        "features": {"auth": True, "community": True, "billing": True, "intake": True, "ai_execution": True},
+        "features": {"auth": True, "community": True, "billing": True, "intake": True, "ai_execution": True, "prompt_cache": True},
         "assistant": {
             "name": "工坊 Agent",
             "engine": "llm" if ai_info.get("enabled") else "deterministic",

@@ -440,7 +440,7 @@ V3 把 V2 的「本地单用户 + 确定性生成」扩展成「多用户 + 社�
 
 - 后端：`tests/test_v3_auth.py`（70）、`test_v3_billing.py`（123）、`test_v3_community.py`（40）、`test_v3_intake.py`（35，含真实 PDF/DOCX/加密文档与超限用例）、`test_v3_exec.py`（49，含 MCP 工具调用与 Bridge 任务流）—— 全量 `unittest discover` 共 **426 tests OK**（29.9 秒，2026-12-26 08:05 最终运行，输出 `tests/_out_all.txt`）。
 - HTTP 集成：独立 `tests/_v3_smoke.py`（临时库/临时端口 + 真实 MCP 子进程，52 项，输出 `tests/_out_v3_smoke.txt`）：认证、CSRF、角色/成员、文档导入（txt/md/docx/pdf）、社区发布/star/fork/私有可见性与 PATCH/DELETE、钱包充值/支付/流水、API Key/Provider Key、AI 执行（demo/BYOK/平台）、Bridge 任务认领/提交、MCP 冒烟、管理后台与重置；浏览器全流程由 `tests/_v3_e2e.js` 覆盖。
-- 浏览器 E2E：`tests/_v3_e2e.js` 在真实 8787 + V3 干净种子上完成 13 段全流程，**147/147 PASS**、0 console error / 0 pageerror / 0 network anomaly、46 张截图（`tests/_out_v3/e2e-report.json`）；收尾 reset 后复核 demo 2 项目 / 主 13 fresh / 社区 2 公开 / RUN 3 / 余额 3280。详见 README §14.1 与 `docs/V3-BRIEF.md` §14。
+- 浏览器 E2E：`tests/_v3_e2e.js` 在真实 8787 + V3 干净种子上完成 13 段全流程，**147/147 PASS**、0 console error / 0 pageerror / 0 network anomaly、46 张截图（`tests/_out_v3/e2e-report.json`）；收尾 reset 后复核 demo 2 项目 / 主 13 fresh / 社区 2 公开 / RUN 3 / 余额 3280。详见 README §14.2 与 `docs/V3-BRIEF.md` §14。
 - 旧 V2 109 项测试全部保留并适配登录；`test_content_b` 等会读真实种子的用例仅在干净种子下稳定（执行前先重置）。
 
 ### 14.7 取舍与后续
@@ -450,3 +450,59 @@ V3 把 V2 的「本地单用户 + 确定性生成」扩展成「多用户 + 社�
 - 社区没有评论/关注/通知/相似推荐；Star/Fork 是核心。两栏详情把提示词全文与成果节选并排，README 做介绍；附件与成果节选冻结在发布时，避免后续项目变更让分享失真。
 - 管理后台是「运维视角」的只读统计 + 账号状态/角色 + 内容下架，不做复杂 RBAC 配置器或财务对账；后续可加审计导出、举报队列、配额与套餐管理。
 - MCP 仅标准库实现 stdio 传输；SSE/HTTP 传输与 OAuth 授权留作后续；Bridge API 已足够让任意语言/Agent 接入。
+
+---
+
+## 15. V3.1 工程记录：提示词缓存命中（`zc-cache-v1`）
+
+> 需求（2026-12-26 08:36，用户原话）：「提示词考虑缓存命中」。口径与接口见 `docs/CACHE.md`；验收留档见 README §14.1 与 `docs/V3-VERIFY.md` §9。
+
+### 15.1 判断与取舍
+
+- 13 条提示词共享同一份项目档案，原版每条都把「项目背景/范围/实体/全局规则/验收/禁止项」整段重写，且**文首是生成时间、版本、上下文哈希**——任何一次重生成/切档都会改变开头字节，无法形成可复用前缀；执行记录也只有总 token、看不出缓存命中与节省。
+- 设计原则：**不改变事实、约束、章节与质检**，只重排信息稳定性——「共享且稳定 → 文首逐字一致；Agent 独有 → 中间；每次易变 → 尾部」。缓存优化不是“把提示词写短”（实际前缀约 1.2k tokens 是固定成本，靠第 2 条起复用摊薄）。
+- 关键取舍：
+  1. **档位不进前缀**：`detail_level` 只影响正文与运行信息。切档时旧提示词正文过时需重算，但共享前缀仍逐字相同，前缀缓存继续可复用；若把档位写进前缀，切档会让 13 条前缀整体失效。
+  2. **共享字段取 13 Agent 字段交集（7 个）**：`name/project_type/course_profile/description/scope/entities/extra_requirements`，全部脱敏后入前缀；`raw_notes`（可能含 PII）只留在需要它的 Agent 正文，不进共享前缀；`target_users/tech/EVM/团队` 等 Agent 私有信息不进（否则既泄题又破坏逐字一致）。
+  3. **前缀哈希不含标记自身**：`prefix_hash` 只覆盖共享快照 + 全局规则的渲染文本；`prefix_tokens` 通过最多 8 轮迭代到固定点后写进 `ZC-CACHE` 注释；key = `zc1:<code>:<prefix_hash 前 10 位>`，由 `prompt_cache.cache_key` 单一实现。
+  4. **对齐判定用键 + 文首 + 前缀解析**：`aligned` 只统计文首标记合法、key 等于当前期望键且前缀可解析的提示词；改共享字段后旧提示词 key 变旧 → `aligned=0`、`saved_* = 0`，重算后恢复 13/13。
+  5. **旧提示词向后兼容**：V3.0 文本无合法前缀 → 仍可读/导出/执行，但缓存对齐为 0；`stale_reasons` 加“提示词版式已升级（新增共享缓存前缀），建议重新生成”；不自动重写历史版本。
+
+### 15.2 版式与实现位置
+
+```text
+<!-- ZC-CACHE key=zc1:ZC-2601:bbfa82e76f prefix_tokens=1181 hash=bbfa82e76f157647 -->
+## 共享缓存前缀
+（适用 13 道工序 · 项目快照 7 字段 + 脱敏说明 + 全局强制约束 + 全局验收基线 + 全局禁止事项）
+<!-- /ZC-CACHE -->
+
+## A01 脱敏预检 Agent 提示词 · 拾光集市 · 校园二手交易平台
+…角色 / 第 1–10 节（本 Agent 独有：上下文、上游、任务、交付、质量门禁、输出格式、附加验收与禁止…）…
+## 运行信息（文末，易变）
+- 版本 v2 ｜ 生成 … ｜ 标准档 ｜ 预算 ≤ 5000 tokens ｜ 元数据 v3 ｜ 缓存键 `zc1:…` ｜ 前缀 1181 tokens
+- <!-- ZC-BIND project=… code=… prompt=… version=… context=… upstream=… detail=… cache=… -->
+```
+
+- `app/prompt_cache.py`：`CACHE_LAYOUT/CACHE_START_PREFIX/CACHE_END/SHARED_FIELDS`、`cache_key`、`parse_cache_prefix`、`extract_cache_prefix`、`starts_with_cache_prefix`、`cache_hit_rate`、`cache_savings`、`cache_summary`、`prompt_cache_info`、`project_cache_summary`、`cache_alignment` 等；纯函数，无 DB/网络依赖。`prompt_cache_info` 兼容旧调用；`cache_summary` 支持 `aligned` 参数（对齐数 = 可复用提示词条数，`prompts_ready` 仍为已生成数）。
+- `app/content/common.py`：`build_cache_prefix(ctx)` 渲染并迭代 token；`compose(ctx, spec)` 改为「前缀 → 标题/角色 → 1–10 节（第 2/6/8/9 节只列本环节补充项并指向前缀）→ 运行信息 → `ZC-BIND`」；全局约束/验收/禁止项只在前缀出现一次；保留 `_context_section`/`_upstream_section` 等每 Agent 差异；gzip/预算不变。
+- `app/compiler.py`：`_hash_payload` schema 升 `zc-ctx-v2`；生成后从文本解析 `cache`（`cacheable/key/prefix_hash/prefix_tokens/prefix_chars/shared_fields/detail`）写入编译结果与 `generation_meta`；`build_context` 保持 v2 语义。
+- `app/validator.py`：角色检查放宽（名称/ID 可在前缀+标题+角色段内命中，不再只看前 600 字符）；新增 `cache_prefix` 检查（文首、标记闭合、key 合法、`prefix_tokens > 0`），`CHECK_LABELS` 变 17 项。
+- `app/orchestrator.py`：`generation_meta` 增 `cache`；`_generation_item` 透传；其余闭环/版本/哈希逻辑未动。
+- `app/presenter.py`：`meta.cache`、`health.features.prompt_cache`；`project_detail.cache`（`key/prefix_hash/prefix_tokens/prompts_ready/aligned/total_tokens/prefix_share/saved_tokens/saved_ratio/prompts[]/expected{key,prefix_hash,prefix_tokens,prefix_chars}/active/notice`）；`prompt.cache`；`_cache_view` 期望前缀用 `build_cache_prefix` 并补 `prefix_chars`（12:12 修复）。
+- `app/seed.py`：重置时不再写静态提示词文本，改由 `orchestrator.generate_all` 按当前版式现场生成（一次 13 步运行）；种子时间线/版本（A01/A02 v2，A03–A13 v3）与缓存对齐由此自然成立。
+- 执行/计费（cache-exec 协作）：`app/llm.py` `cache_usage_tokens`、`_extract_usage` 增 `cached_tokens/cache_miss_tokens`；`app/billing.py` `CACHE_HIT_DISCOUNT=0.1`、`usage_cost_credits`/`usage_cache_savings`/`charge_usage(usage=)`；`app/store.py` `ai_executions.cached_tokens` 原地迁移；`app/executor.py` demo 按真实前缀模拟命中、BYOK/platform 按厂商 usage、Bridge 回填与视图字段；`tools/mcp_server.py` 透传；`tests/test_v3_cache_exec.py` 45 项。
+- 前端（frontend-artisan）：`web/assets/cacheui.js`（展示纯函数与降级）、`pipeline.js` 缓存带/行 chip/阅读器 pill、`canvas.js` 节点小标+检查器缓存卡、`execute.js`/`account.js` 执行与 Bridge 徽章、`styles.css` 响应式；`tests/_v31_e2e.js` 55 项、7 张 `v31-cache-*`。
+
+### 15.3 预算收敛与问题记录
+
+- 首轮版式实测：13×3 档多项目出现 19 个预算问题（标准/精简超 5000/3200），主因前缀重复了过多全局条目与快照提示、正文仍带旧提示。经三轮收敛（快照 ≤1200 字符、全局约束/验收/禁止压到短条目、正文第 2/6/8/9 节只留补充项、运行信息缩短、调换尾注）后：`test_content_a` 0 问题；主项目标准档 4,246–4,930；精简档三例 3,068/3,057/3,163，数据库约 3,16x；详尽档 ≤6,400；`test_content_b` 7/7；A13 由 4,996 降至 4,930（余量 70）。完整基准见 `docs/CACHE.md` §8。
+- 变更/反馈联动未破坏：A12 哈希仍含 change 签名、A13 含 feedback 签名与历史；预标记闭环算法未改；A13 在反馈/建议变化时仍会重生成并保持前缀对齐。
+- 生成后 `cache` 字段：prompt 记录、版本历史、执行/任务视图都带缓存信息；旧库迁移只加列不清库。
+- 修复：① `presenter._cache_view` 期望 `prefix_chars=0`（构建函数未返回该键）→ 用前缀文本长度补齐，并在 `test_v3_cache_api` 加断言；② 旧截图 notice 文案未更新 → 重启 8787 + `--reset` 切新种子后重拍；③ `test_v2_core` 两处 token 断言更新（4960→4893、4558→4492）；④ `test_v3_billing` 4 处 usage 全等断言补新键（`cached_tokens/cache_miss_tokens`）。
+- 测试：`unittest discover` **477 OK**；`test_v3_cache_exec` 45、`test_v3_cache_api` 6、`test_v2_core` 5、`test_content_a` 6、`test_content_b` 7；`tests/_v31_e2e.js` **55/55**（37.8s，0 console/pageerror/net）；独立冒烟 52 项不受影响。
+
+### 15.4 边界与后续
+
+- 真实命中由厂商决定；本项目保证“前缀逐字相同 + 键稳定 + 可核对”，并如实解析 DeepSeek/OpenAI 等缓存 usage；demo 命中为本地模拟，BYOK/platform 不伪造；折扣是平台演示口径非厂商真实价目。
+- 未做：Anthropic 显式 `cache_control`、跨项目/团队前缀池、按模型自动切换版式、真实厂商 tokenizer/价目表、缓存趋势看板、提示词历史回滚。
+- 相关文档：`docs/CACHE.md`（面向实现与验收的完整契约）、`docs/API-V3.md` §4.11/§5.6、`docs/V3-VERIFY.md` §9、README §15。

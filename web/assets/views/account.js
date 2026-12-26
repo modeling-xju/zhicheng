@@ -19,6 +19,7 @@ import {
   openExecutionResult, executionStatusView, executionMetaLine, resultBlockHtml, statusClass,
 } from '../execute.js';
 import { emitProjectChanged, emitRunsChanged } from '../events.js';
+import { execCacheBadge, execCacheNote } from '../cacheui.js';
 
 const TABS = ACCOUNT_TABS;
 const TAB_KEYS = TABS.map((t) => t.key);
@@ -834,6 +835,7 @@ function renderExecutions(ctx, data) {
                 <span class="v3-badge v3-badge--${st.tone}">${icon(st.icon, 11)} ${esc(st.label)}</span>
                 ${meta ? `<span class="exe-row__meta">${esc(meta)}</span>` : ''}
                 ${ex.prompt_version ? `<span class="pill pill--soft">v${esc(ex.prompt_version)}</span>` : ''}
+                ${execCacheBadge(ex, { compact: true })}
               </div>
               <p class="exe-row__excerpt">${esc(clip(ex.output_excerpt || ex.output || ex.error || '（无正文）', 130))}</p>
               <div class="exe-row__sub">
@@ -1489,6 +1491,7 @@ export function mount(ctx, root, data) {
   async function openTaskModal(task, claim = false) {
     const st = taskStatusMeta(task.status);
     const fillable = ['pending', 'claimed'].includes(String(task.status));
+    const texec = task.execution || task.execution_view || null;
     const meta = [
       task.project_name ? `${task.project_name}` : '',
       task.agent_key ? String(task.agent_key).toUpperCase() : '',
@@ -1500,6 +1503,7 @@ export function mount(ctx, root, data) {
         <div class="task-modal__title"><span class="exe-row__glyph" aria-hidden="true">${esc((task.agent_name || task.agent_key || 'A').slice(0, 1))}</span><div><b>${esc(task.agent_name || task.agent_key || 'AI 任务')}</b><small>${esc(meta)}</small></div></div>
         <span class="v3-badge v3-badge--${st.tone}">${icon(st.icon, 11)} ${esc(st.label)}</span>
       </div>
+      ${texec ? `<div class="task-modal__cache" data-task-cache>${execCacheBadge(texec)}<span class="task-modal__cache-note">${icon('info', 12)} ${esc(execCacheNote(texec))}</span></div>` : ''}
       ${task.instruction ? `<p class="task-modal__instruction">${icon('quote', 13)} 补充要求：${esc(task.instruction)}</p>` : ''}
       <div class="task-modal__id"><span>任务 ID</span><code>${esc(task.id)}</code><button type="button" class="btn btn--quiet btn--sm" data-task-copy-id>${icon('copy', 13)}<span>复制</span></button></div>
       ${task.prompt_text ? `<section class="task-modal__prompt">

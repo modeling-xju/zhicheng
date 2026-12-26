@@ -15,6 +15,7 @@ import {
 } from './v3ui.js';
 import { openPublishModal } from './publish.js';
 import { emitProjectChanged, emitRunsChanged } from './events.js';
+import { execCacheBadge, execCacheNote, execCache, fmtInt } from './cacheui.js';
 
 const POLL_MS = 900;
 const POLL_MAX = 120000;
@@ -66,6 +67,7 @@ function copyTextOf(ex) {
 export function resultBlockHtml(ex, { projectName = '', showHistoryLink = false } = {}) {
   const st = executionStatusView(ex?.status);
   const meta = executionMetaLine(ex);
+  const cache = execCache(ex);
   const tokens = [];
   if (ex?.input_tokens != null || ex?.output_tokens != null) tokens.push(`tokens ${Number(ex.input_tokens || 0)} in / ${Number(ex.output_tokens || 0)} out`);
   if (ex?.credits != null) tokens.push(`扣费 ${fmtCredits(ex.credits)} 积分`);
@@ -82,6 +84,7 @@ export function resultBlockHtml(ex, { projectName = '', showHistoryLink = false 
           ${ex?.created_at ? `<span>${esc(fullTime(ex.finished_at || ex.created_at))}</span>` : ''}
           ${projectName ? `<span>${esc(projectName)}</span>` : ''}
         </p>
+        ${cache ? `<div class="exe-result__cache" data-exe-cache="${esc(ex?.id || '')}">${execCacheBadge(ex)}<span class="exe-result__cache-note">${icon('info', 12)} ${esc(execCacheNote(ex))}</span></div>` : ''}
       </div>
     </header>
     ${ex?.error ? `<div class="exe-result__error">${icon('alert-circle', 15)}<div><b>执行失败</b><span>${esc(ex.error)}</span></div></div>` : ''}
@@ -93,7 +96,7 @@ export function resultBlockHtml(ex, { projectName = '', showHistoryLink = false 
         <button type="button" class="btn btn--primary btn--sm" data-action="exe-publish">${icon('upload', 14)}<span>发布到社区 / 添加成果</span></button>` : ''}
         ${showHistoryLink ? `<a class="btn btn--quiet btn--sm" href="#/account?tab=executions">${icon('history', 14)}<span>查看全部执行记录</span></a>` : ''}
       </div>
-      <p class="exe-result__note">${icon('info', 12)} ${ex?.source === 'demo' || ex?.provider === 'demo' ? '演示引擎生成，未调用真实模型、不扣积分。' : '执行结果已记入「执行记录」，可随时回来复制、下载或发布为成果。'}</p>
+      <p class="exe-result__note">${icon('info', 12)} ${ex?.source === 'demo' || ex?.provider === 'demo' ? (cache ? '演示引擎按真实前缀标记模拟命中，未调用模型、不扣积分。' : '演示引擎生成，未调用真实模型、不扣积分。') : '执行结果已记入「执行记录」，可随时回来复制、下载或发布为成果。'}</p>
     </footer>` : ''}
   </section>`;
 }
@@ -304,13 +307,15 @@ export async function openExecuteModal({ ctx, projectId, agentKey, agentName = '
       function renderForm() {
         const s = state;
         const excerpt = s.text ? clip(s.text.replace(/\s+/g, ' '), 220) : '';
+        const pc = s.prompt?.cache || null;
+        const cacheHint = pc && Number(pc.prefix_tokens || 0) > 0 ? ` · 共享前缀 ${fmtInt(pc.prefix_tokens)} tok` : '';
         body.innerHTML = `<form class="exe-form" data-exe-form novalidate>
           <section class="exe-target">
             <span class="exe-target__glyph" aria-hidden="true">${esc(s.glyph)}</span>
             <div class="exe-target__text">
               <span class="kicker kicker--muted">TARGET PROMPT</span>
               <h3 class="exe-target__name">${esc(s.nm)} <span class="exe-target__ver">v${esc(s.version)}</span></h3>
-              <p class="exe-target__meta">${esc(s.projectName)} · ${s.tokens ? `${esc(s.tokens)} tokens · ` : ''}${s.text ? `${s.text.length.toLocaleString('zh-CN')} 字符` : '未读取到正文'}</p>
+              <p class="exe-target__meta">${esc(s.projectName)} · ${s.tokens ? `${esc(s.tokens)} tokens · ` : ''}${s.text ? `${s.text.length.toLocaleString('zh-CN')} 字符` : '未读取到正文'}${esc(cacheHint)}</p>
             </div>
             <span class="pill pill--soft">${icon('spine', 11)} ${esc(String(agentKey).toUpperCase())}</span>
           </section>

@@ -1,21 +1,33 @@
-"""提示词编译器公共骨架。
+"""提示词编译器公共骨架（V3.1 缓存命中版）。
 
-13 个 Agent 的提示词共用同一套“可追溯、可脱敏、可验收”的骨架，避免各写各的：
-    1 角色 → 2 项目上下文 → 3 上游依据 → 4 本阶段任务 → 5 评分点与门禁
-    → 6 强制约束 → 7 输出格式 → 8 验收清单 → 9 禁止事项 → 10 下一步衔接
-    →（详尽版）附录 A 示例 / 附录 B 扩展检查
+13 个 Agent 的提示词共用同一套“可追溯、可脱敏、可验收、可缓存”的骨架：
+
+    <!-- ZC-CACHE ... -->## 共享缓存前缀（共享快照 + 全局约束/验收/禁止）
+    → # A01 … 标题 → 1 角色 → 2 项目上下文（本环节补充） → 3 上游依据 → 4 本阶段任务
+    → 5 评分点与门禁 → 6 强制约束（附加） → 7 输出格式 → 8 验收清单（附加）
+    → 9 禁止事项（补充） → 10 下一步衔接 →（详尽版）附录 A 示例 / 附录 B 扩展检查
+    → 运行信息（易变：版本/时间/指纹/缓存键/预算）→ ZC-BIND
+
+提示词对 LLM 前缀缓存（Prompt Caching）友好：
+- 同一项目、共享快照不变时，13 条提示词的文首「共享缓存前缀」逐字相同，且与 Agent、档位、版本号、
+  生成时间、上游版本、反馈/变更状态无关；重生成/迭代时复用缓存。
+- 易变元数据统一放在文末「运行信息」与 ZC-BIND 注释中，不污染前缀。
+- 共享快照只包含 13 个 Agent 共同读取的 7 个项目字段（见 prompt_cache.SHARED_FIELDS）。
+- 前缀哈希只覆盖共享快照与共用规则渲染后的文本；仅非共享字段（目标用户、技术栈、EVM、
+  团队、raw_notes 等）变化时，前缀与缓存键保持不变。
 
 每个 Agent 的 builder 只需专注本阶段的专业内容（tasks / output / acceptance /
-examples 等），上下文、脱敏、评分点、约束、追溯、指纹由本模块统一生成。
+examples 等），共享前缀、上下文、脱敏、评分点、约束、追溯、指纹由本模块统一生成。
 """
 
 from __future__ import annotations
 
+import hashlib
 import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from .. import registry
+from .. import prompt_cache, registry
 
 # ---------------------------------------------------------------------------
 # 上下文对象
@@ -145,34 +157,41 @@ def _title(ctx: BuildContext) -> str:
     return f"# {ctx.agent['id']} {ctx.agent['name']}提示词 · {ctx.project.get('name', '未命名项目')}"
 
 
-def _header(ctx: BuildContext) -> str:
-    lines = [
-        _title(ctx),
-        "",
-        f"> **智程提示词工坊** ｜ {ctx.agent['id']} {ctx.agent['name']} ｜ 阶段 {ctx.stage['no']}「{ctx.stage['label']}」· {ctx.stage['verb']}",
-        f"> 项目：{ctx.project.get('name', '—')}（{ctx.project.get('code', '—')}）｜ 上下文指纹：`{ctx.fingerprint}` ｜ 提示词版本：v{ctx.version}",
-        f"> 生成时间：{ctx.now or '—'} ｜ 详细度：{ctx.detail_label} ｜ 预算：≤ {ctx.effective_budget} tokens ｜ 元数据版本：v{ctx.metadata_version}",
-        "> 用法：整段复制给 AI；先完成上游，或在「上游依据」中粘贴上游产物。若上下文指纹与项目不符，请停止并提示串项。",
+def _masking_line(ctx: BuildContext) -> str:
+    masking = ctx.masking or {}
+    if masking.get("has_sensitive"):
+        types = "、".join(f"{k}×{v}" for k, v in masking.get("types", {}).items())
+        return f"已自动脱敏 {masking.get('count', 0)} 处（{types or '敏感信息'}），原文未进入本提示词；不得尝试还原。"
+    return "未检出敏感信息；仍须只使用虚构或已脱敏数据。"
+
+
+def _shared_snapshot_rows(ctx: BuildContext) -> list[tuple[str, str]]:
+    """13 个 Agent 共同读取的项目快照（进共享缓存前缀；顺序固定）。
+
+    只能放入每个 Agent 的 fields 都包含的字段（见 prompt_cache.SHARED_FIELDS）；
+    任何 Agent 专属字段（target_users / stacks / EVM / team / raw_notes 等）不得进入。
+    """
+    project = ctx.project
+    return [
+        ("项目名称", _cell(project.get("name", "—"))),
+        ("项目类型", _cell(ctx.labels.get("project_type", "—"))),
+        ("课程/标准", _cell(ctx.labels.get("course_profile", "—"))),
+        ("项目背景", _cell(project.get("description", ""), 520)),
+        ("核心范围", _cell(project.get("scope", ""), 360)),
+        ("业务实体", _cell(project.get("entities", ""), 220)),
+        ("额外要求", _cell(project.get("extra_requirements", ""), 360)),
+        ("脱敏说明", _masking_line(ctx)),
     ]
-    return "\n".join(lines)
 
 
 def _context_section(ctx: BuildContext, extra_rows: list[tuple[str, str]] | None = None) -> str:
+    """第 2 节只放本 Agent 额外读取的字段；共享快照/脱敏说明在文首缓存前缀。"""
     agent_fields = set(ctx.agent["fields"])
     project = ctx.project
     rows: list[tuple[str, str]] = []
 
-    rows.append(("项目名称", _cell(project.get("name", "—"))))
-    rows.append(("项目类型", _cell(ctx.labels.get("project_type", "—"))))
-    rows.append(("课程 / 标准", _cell(ctx.labels.get("course_profile", "—"))))
-    rows.append(("项目背景", _cell(project.get("description", ""), 520)))
-
     if "target_users" in agent_fields:
         rows.append(("目标用户 / 干系人", _cell(project.get("target_users", ""), 260)))
-    if "scope" in agent_fields:
-        rows.append(("核心范围 / 模块", _cell(project.get("scope", ""), 360)))
-    if "entities" in agent_fields:
-        rows.append(("核心业务实体", _cell(project.get("entities", ""), 220)))
 
     stack_bits = []
     if "frontend_stack" in agent_fields:
@@ -224,25 +243,20 @@ def _context_section(ctx: BuildContext, extra_rows: list[tuple[str, str]] | None
     if "raw_notes" in agent_fields and raw_fields:
         rows.append(("补充信息（已脱敏）", _cell(raw_fields, 420)))
 
-    if "extra_requirements" in agent_fields:
-        rows.append(("额外要求", _cell(project.get("extra_requirements", ""), 360)))
-
-    masking = ctx.masking or {}
-    if masking.get("has_sensitive"):
-        types = "、".join(f"{k}×{v}" for k, v in masking.get("types", {}).items())
-        rows.append(("脱敏说明", f"已自动脱敏 {masking.get('count', 0)} 处（{types or '敏感信息'}），原文未进入本提示词；不得尝试还原。"))
-    else:
-        rows.append(("脱敏说明", "未检出敏感信息；仍须只使用虚构或已脱敏数据。"))
-
     if extra_rows:
         for label, value in extra_rows:
             rows.append((label, _cell(value)))
 
-    lines = ["## 2. 项目上下文（已脱敏）", "", "| 项 | 内容 |", "| --- | --- |"]
+    if not rows:
+        return (
+            "## 2. 项目上下文（本环节补充，已脱敏）\n\n"
+            "> 本环节不额外读取项目字段；共享快照见文首共享缓存前缀。"
+        )
+    lines = ["## 2. 项目上下文（本环节补充，已脱敏）", "", "| 项 | 内容 |", "| --- | --- |"]
     for label, value in rows:
         lines.append(f"| {label} | {value} |")
     lines.append("")
-    lines.append("> 以上为唯一事实来源。缺失信息先列为 `[假设]` 并在末尾待确认；不要把常识补成“已确认事实”。")
+    lines.append("> 以上为本环节额外读取的字段，同为唯一事实来源；缺失信息先列 `[假设]` 并在末尾待确认。")
     return "\n".join(lines)
 
 
@@ -322,43 +336,43 @@ def _rubric_section(ctx: BuildContext, notes: dict[str, str] | None = None) -> s
 
 
 _GLOBAL_CONSTRAINTS_STANDARD = [
-    "**唯一事实来源**：只使用本提示词的项目上下文与上游产物；不臆造业务规则、数据、接口、测试结果或合规结论；缺失信息用 `[假设]` 标注并列入待确认问题。",
-    "**数据安全**：示例只使用虚构或已脱敏数据；严禁输出真实手机号、学号、身份证号、邮箱、密钥、Token 或生产连接串；需要示例时用 `138****8000`、`example.edu.cn` 等占位值。",
-    "**合规底线**：遵守等保 2.0 与《个人信息保护法》最小必要原则；敏感字段不进入日志、提示词、测试夹具与导出文件；权限遵循最小授权。",
-    "**可回滚与可验收**：关键设计必须可回滚、可迁移、可验收；写明决策理由、替代方案与风险，禁止只给不可执行的口号。",
-    "**技术栈锁定**：严格对齐项目声明的框架、数据库与部署方式；确需新增依赖/外部服务时，单列“新增依赖与理由”，不得静默替换。",
-    "**ID 与追溯**：所有产物使用稳定 ID，建立“上游 ID → 本阶段 ID”映射；下游交接必须能回指到需求/验收项。",
-    "**课程与文档导向**：输出中文 Markdown，结构清晰、表格可复制，能直接进入课程文档或 AI 对话；评分点与门禁要求必须在产物中可定位。",
-    "**边界与交接**：只完成当前阶段；下游工作只给交接摘要与约束，不越界写完整实现；涉及范围、预算、合规的重大变更提示走变更流程。",
+    "**唯一事实来源**：只用本提示词的项目上下文与上游产物；不臆造业务规则、数据、接口、测试结果或合规结论；缺失信息标 `[假设]` 并列入待确认。",
+    "**数据安全**：示例只用虚构/脱敏数据；严禁真实手机号、学号、身份证、邮箱、密钥、Token、生产连接串；示例用 `138****8000`、`example.edu.cn` 等占位值。",
+    "**合规底线**：遵守等保 2.0 与《个人信息保护法》最小必要、最小授权；敏感字段不进日志、提示词、测试夹具与导出。",
+    "**可回滚可验收**：关键设计可回滚、可迁移、可验收；写明决策理由、替代方案与风险，禁止只给不可执行的口号。",
+    "**技术栈锁定**：对齐项目声明的框架、数据库与部署；新增依赖/外部服务须单列“新增依赖与理由”，不得静默替换。",
+    "**ID 与追溯**：产物用稳定 ID，建立“上游 ID → 本阶段 ID”映射，下游交接回指需求/验收项。",
+    "**课程与文档**：中文 Markdown、结构清晰、表格可复制，能直接进入课程文档或 AI 对话；评分点与门禁可定位。",
+    "**边界与交接**：只完成当前阶段；下游只给交接摘要与约束，不越界写实现；重大范围/预算/合规变更走变更流程。",
 ]
 
 _GLOBAL_CONSTRAINTS_CONCISE = [
-    "**唯一事实来源**：只用本项目上下文与上游产物；缺失信息标 `[假设]`，不臆造事实。",
+    "**唯一事实来源**：只用上下文与上游；缺失标 `[假设]`，不臆造。",
     "**数据安全**：只用虚构/脱敏数据；禁止真实手机号、学号、身份证、邮箱、密钥与生产连接串。",
     "**合规可回滚**：遵守等保 2.0 与最小必要；敏感字段不进日志与提示词；设计可回滚、可验收。",
     "**技术栈锁定**：严格对齐声明技术栈与课程评分点；新增依赖须单列理由。",
-    "**ID 与追溯**：所有产物带稳定 ID 并回指上游；输出中文 Markdown，直接可粘贴使用。",
+    "**ID 与追溯**：产物带稳定 ID 并回指上游；输出中文 Markdown，可直接粘贴。",
 ]
 
 _GLOBAL_FORBIDDEN_STANDARD = [
-    "不得输出真实敏感信息、密钥或可还原的脱敏原文；不得伪造测试通过、评分证据、参考文献或合规结论。",
-    "不得忽略、改写或编造项目上下文中的 EVM 数字、技术栈、范围、实体与课程评分点。",
-    "不得引入未经声明的外部服务、框架或数据库；不得把上游未提供的信息当成已确认事实。",
-    "不得给出破坏性、不可回滚的操作（如直接 `DROP` 生产表、`git push --force` 主分支、无备份迁移）。",
-    "不得只给泛泛而谈的建议；每条结论必须落到本项目的字段、ID、表、接口、文件或示例。",
+    "不得输出真实敏感信息、密钥或可还原原文；不得伪造测试通过、评分证据、参考文献或合规结论。",
+    "不得忽略、改写或编造项目上下文的 EVM、技术栈、范围、实体与评分点。",
+    "不得引入未声明依赖/外部服务；不得把上游未提供的信息当已确认事实。",
+    "不得做破坏性、不可回滚操作（如直接 `DROP` 生产表、`git push --force` 主分支、无备份迁移）。",
+    "不得只给泛泛建议；每条结论须落到本项目的字段、ID、表、接口、文件或示例。",
 ]
 
 _GLOBAL_FORBIDDEN_CONCISE = [
-    "不得输出真实敏感信息、密钥或原文；不得伪造测试结果、评分证据或合规结论。",
-    "不得改写 EVM 数字、技术栈、范围与评分点；不得编造未提供的事实或依赖。",
-    "不得给出不可回滚的破坏性操作；不得只给空泛建议。",
+    "不得输出真实敏感信息、密钥或原文；不得伪造测试、评分证据或合规结论。",
+    "不得改写 EVM、技术栈、范围与评分点；不得编造事实或依赖。",
+    "不得给出不可回滚操作；不得只给空泛建议。",
 ]
 
 _GLOBAL_ACCEPTANCE = [
-    "已按「输出格式」逐节交付，表格、清单与代码块完整，没有未替换占位符。",
-    "所有数字、ID、技术栈都能回溯到项目上下文或上游；未出现真实敏感信息。",
-    "第 5 节的课程评分点与工程门禁均有对应落点，并在产物中用代码标注。",
-    "文末附「交接摘要」：3–5 条关键结论、交给下游的 ID/产物清单、待确认假设。",
+    "已按「输出格式」逐节交付，表格/清单/代码块完整，无未替换占位符。",
+    "所有数字、ID、技术栈可回溯到项目上下文或上游；无真实敏感信息。",
+    "第 5 节课程评分点与工程门禁均有落点，并在产物中用代码标注。",
+    "文末附「交接摘要」：3–5 条关键结论、下游 ID/产物清单、待确认假设。",
 ]
 
 _GLOBAL_ACCEPTANCE_CONCISE = [
@@ -367,33 +381,99 @@ _GLOBAL_ACCEPTANCE_CONCISE = [
 ]
 
 
-def _constraints_section(ctx: BuildContext, extra: list[str] | None) -> str:
-    lines = ["## 6. 强制约束", ""]
+def _cache_core(ctx: BuildContext) -> str:
+    """共享缓存前缀的正文（不含 ZC-CACHE 标记，标记里的 prefix_tokens 不参与哈希）。"""
+    lines = [
+        prompt_cache.CACHE_PREFIX_HEADING,
+        "",
+        "### 项目快照（已脱敏）",
+        "",
+    ]
+    for label, value in _shared_snapshot_rows(ctx):
+        lines.append(f"- {label}：{value}")
+    lines.extend([
+        "",
+        "> 唯一事实来源；缺失信息标 `[假设]` 待确认，勿把常识当事实。",
+        "",
+        "### 全局强制约束",
+        "",
+    ])
     base = _GLOBAL_CONSTRAINTS_CONCISE if ctx.detail == "concise" else _GLOBAL_CONSTRAINTS_STANDARD
-    for item in base:
-        lines.append(f"- {item}")
+    lines.extend(f"- {item}" for item in base)
+    lines.extend(["", "### 全局验收基线", ""])
+    accept = _GLOBAL_ACCEPTANCE_CONCISE if ctx.detail == "concise" else _GLOBAL_ACCEPTANCE
+    lines.extend(f"- [ ] {item}" for item in accept)
+    lines.extend(["", "### 全局禁止事项", ""])
+    forbidden = _GLOBAL_FORBIDDEN_CONCISE if ctx.detail == "concise" else _GLOBAL_FORBIDDEN_STANDARD
+    lines.extend(f"- {item}" for item in forbidden)
+    lines.extend(["", "> 第 2/6/8/9 节只列本环节补充项；全局规则见本前缀。"])
+    return "\n".join(lines)
+
+
+def build_cache_prefix(ctx: BuildContext) -> tuple[str, dict]:
+    """渲染共享缓存前缀，返回 (前缀文本, 缓存信息)。
+
+    - prefix_hash 只覆盖共享快照 + 全局规则的渲染文本（不含 Agent/版本/时间/上游/反馈/变更）。
+    - 标记里的 prefix_tokens 通过迭代估算稳定；标记本身不参与哈希，避免自引用。
+    - 仅非共享字段变化（目标用户、技术栈、EVM、团队、raw_notes 等）时，缓存键不变。
+    """
+    core = _cache_core(ctx)
+    prefix_hash = hashlib.sha256(core.encode("utf-8")).hexdigest()[:16]
+    key = prompt_cache.cache_key(ctx.project.get("code", "ZC-0000"), prefix_hash)
+    text = ""
+    prefix_tokens = 0
+    for _ in range(8):
+        marker = (
+            f"{prompt_cache.CACHE_START_PREFIX}key={key} "
+            f"prefix_tokens={prefix_tokens} hash={prefix_hash} -->"
+        )
+        text = f"{marker}\n{core}\n{prompt_cache.CACHE_END}"
+        tokens = estimate_tokens(text)
+        if tokens == prefix_tokens:
+            break
+        prefix_tokens = tokens
+    info = {
+        "layout": prompt_cache.CACHE_LAYOUT,
+        "key": key,
+        "prefix_hash": prefix_hash,
+        "prefix_tokens": prefix_tokens,
+        "cacheable": True,
+        "shared_fields": list(prompt_cache.SHARED_FIELDS),
+        "detail": ctx.detail,
+    }
+    return text, info
+
+
+def _constraints_section(ctx: BuildContext, extra: list[str] | None) -> str:
+    lines = ["## 6. 强制约束"]
     if extra:
-        lines.append("")
-        lines.append("**本环节附加约束**")
-        for item in extra:
-            lines.append(f"- {item}")
+        lines.extend(["", "**本环节附加约束**"])
+        lines.extend(f"- {item}" for item in extra)
     feedback_checks = [str(item).strip() for item in (ctx.settings.get("extra_checks") or []) if str(item).strip()]
     if feedback_checks:
-        lines.append("")
-        lines.append("**反馈迭代追加检查（来自历史效果复盘，必须逐条落实并在交付中回应）**")
-        for item in feedback_checks:
-            lines.append(f"- {item}")
+        lines.extend(["", "**反馈迭代追加检查（来自历史效果复盘，必须逐条落实并在交付中回应）**"])
+        lines.extend(f"- {item}" for item in feedback_checks)
+    if not extra and not feedback_checks:
+        lines.extend(["", "本环节无附加约束；全局约束见文首共享缓存前缀。"])
     return "\n".join(lines)
 
 
 def _forbidden_section(ctx: BuildContext, extra: list[str] | None) -> str:
-    lines = ["## 9. 禁止事项", ""]
-    base = _GLOBAL_FORBIDDEN_CONCISE if ctx.detail == "concise" else _GLOBAL_FORBIDDEN_STANDARD
-    for item in base:
-        lines.append(f"- {item}")
+    lines = ["## 9. 禁止事项"]
     if extra:
-        for item in extra:
-            lines.append(f"- {item}")
+        lines.append("")
+        lines.extend(f"- {item}" for item in extra)
+    else:
+        lines.extend(["", "本环节无额外禁止项；全局禁止事项见文首共享缓存前缀。"])
+    return "\n".join(lines)
+
+
+def _acceptance_section(ctx: BuildContext, acceptance: list[str]) -> str:
+    lines = ["## 8. 验收清单（完成后逐项自检）", ""]
+    if acceptance:
+        lines.append(_checkbox_list(acceptance))
+    else:
+        lines.append("本环节无额外验收项；全局验收基线见文首共享缓存前缀。")
     return "\n".join(lines)
 
 
@@ -420,10 +500,22 @@ def _next_section(ctx: BuildContext, next_note: str = "") -> str:
 # ---------------------------------------------------------------------------
 
 
+def _running_info(ctx: BuildContext, cache_info: dict) -> str:
+    """文末易变元信息：不进入共享缓存前缀，避免版本/时间/指纹破坏缓存。"""
+    lines = [
+        "## 运行信息（不参与缓存）",
+        "",
+        f"- 版本 v{ctx.version} ｜ 生成 {ctx.now or '—'} ｜ {ctx.detail_label}档 ｜ 预算 ≤{ctx.effective_budget} tokens ｜ 元数据 v{ctx.metadata_version} ｜ 缓存键 `{cache_info['key']}` ｜ 前缀 {cache_info['prefix_tokens']} tokens",
+        f"- 指纹 `{ctx.fingerprint}`；用法：整段复制；先上游或粘贴上游产物；指纹不符请停止。",
+    ]
+    return "\n".join(lines)
+
+
 def compose(ctx: BuildContext, spec: dict) -> tuple[str, dict]:
     """根据 builder 返回的 spec 渲染完整提示词。
 
-    返回 (提示词全文, 元信息)，元信息含 chosen_detail、notes 等，供校验与调试。
+    版式：共享缓存前缀 → Agent 标题 → 1–10 节 → 附录 → 运行信息 → ZC-BIND。
+    返回 (提示词全文, 元信息)，元信息含 tokens、sections 与 cache（缓存键/前缀/哈希）等。
     """
     detail = ctx.detail
     role_text = spec.get("role") or _default_role(ctx)
@@ -441,10 +533,10 @@ def compose(ctx: BuildContext, spec: dict) -> tuple[str, dict]:
         acceptance = list(spec.get("concise_acceptance") or acceptance)
     elif detail == "detailed":
         acceptance = list(spec.get("detailed_acceptance") or acceptance)
-    acceptance.extend(_GLOBAL_ACCEPTANCE_CONCISE if detail == "concise" else _GLOBAL_ACCEPTANCE)
+    # 全局验收基线在共享缓存前缀中，本环节只渲染 spec 自己的验收项。
 
-    sections: list[str] = []
-    sections.append(_header(ctx))
+    cache_prefix, cache_info = build_cache_prefix(ctx)
+    sections: list[str] = [cache_prefix, _title(ctx)]
     sections.append(f"## 1. 角色\n\n{role_text.strip()}")
     sections.append(_context_section(ctx, spec.get("context_extra")))
     sections.append(_upstream_section(ctx, spec.get("upstream_extra", "")))
@@ -457,7 +549,7 @@ def compose(ctx: BuildContext, spec: dict) -> tuple[str, dict]:
     output_body = f"## 7. 输出格式\n\n{output.strip()}\n\n> **收尾强制**：在正文最后增加「交接摘要」小节（3–5 条关键结论 + 交给下游的 ID/产物清单 + 待确认假设）。"
     sections.append(output_body)
 
-    sections.append(f"## 8. 验收清单（完成后逐项自检）\n\n{_checkbox_list(acceptance)}")
+    sections.append(_acceptance_section(ctx, acceptance))
 
     forbidden = [f for f in (spec.get("forbidden") or []) if f]
     sections.append(_forbidden_section(ctx, forbidden))
@@ -475,7 +567,8 @@ def compose(ctx: BuildContext, spec: dict) -> tuple[str, dict]:
                 extended_text = str(extended).strip()
             sections.append(f"## 附录 B：扩展检查（详尽版）\n\n请在交付前额外核对：\n\n{extended_text}")
 
-    body = "\n\n---\n\n".join(sections)
+    sections.append(_running_info(ctx, cache_info))
+    body = "\n\n".join(sections)
     marker = (
         f"\n\n<!-- ZC-BIND project={ctx.project_id} code={ctx.project.get('code', '')} "
         f"agent={ctx.agent['key']} ctx={ctx.context_hash} meta=v{ctx.metadata_version} prompt=v{ctx.version} -->\n"
@@ -485,6 +578,7 @@ def compose(ctx: BuildContext, spec: dict) -> tuple[str, dict]:
         "detail": detail,
         "tokens": estimate_tokens(text),
         "sections": len(sections) + 1,
+        "cache": cache_info,
     }
     return text, meta
 

@@ -283,6 +283,8 @@ export function normalizeMeta(raw) {
     auth: data.auth && typeof data.auth === 'object' ? data.auth : null,
     self: data.self ?? null,
     features: data.features || data.auth?.features || { doc_intake: true, ai_execution: true, community: true, billing: true },
+    // v3.1：提示词缓存命中元信息（共享前缀 / 计费说明）
+    cache: data.cache && typeof data.cache === 'object' ? data.cache : null,
     raw: data,
   };
 }

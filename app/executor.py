@@ -27,7 +27,7 @@ import traceback
 from datetime import datetime, timedelta
 from typing import Any
 
-from . import billing, errors, llm, rbac, registry
+from . import billing, errors, llm, prompt_cache, rbac, registry
 from .errors import ApiError
 from .store import Store, new_id, now_iso
 
@@ -86,6 +86,7 @@ _EXEC_COLUMNS = (
     "error",
     "input_tokens",
     "output_tokens",
+    "cached_tokens",
     "credits",
     "provider_key_id",
     "api_key_id",
@@ -243,6 +244,45 @@ def _nonneg_int(value: Any) -> int:
     return 0
 
 
+def _prompt_cache_prefix_tokens(prompt_text: str) -> int:
+    """提示词文首共享缓存前缀声明的 token 数；无合法前缀标记时返回 0。
+
+    仅认 ``prompt_cache.starts_with_cache_prefix`` 认可的完整标记（文首 + 闭合）；
+    旧提示词或 prompt override 正文无标记时返回 0，不做任何猜测。
+    """
+    text = prompt_text or ""
+    try:
+        if not prompt_cache.starts_with_cache_prefix(text):
+            return 0
+        info = prompt_cache.parse_cache_prefix(text)
+    except Exception:  # pragma: no cover - 防御：解析异常不应影响执行
+        return 0
+    if not isinstance(info, dict):
+        return 0
+    return max(0, int(info.get("prefix_tokens") or 0))
+
+
+def _cache_view_fields(input_tokens: int, output_tokens: int, cached_tokens: int) -> dict:
+    """执行视图的缓存命中派生字段（cached_tokens / cache_hit / rate / savings）。"""
+    prompt = max(0, int(input_tokens or 0))
+    completion = max(0, int(output_tokens or 0))
+    cached = max(0, int(cached_tokens or 0))
+    if prompt > 0:
+        cached = min(cached, prompt)
+    return {
+        "cached_tokens": cached,
+        "cache_hit": cached > 0,
+        "cache_hit_rate": prompt_cache.cache_hit_rate(cached, prompt),
+        "cache_savings_credits": billing.usage_cache_savings(
+            {
+                "prompt_tokens": prompt,
+                "completion_tokens": completion,
+                "cached_tokens": cached,
+            }
+        ),
+    }
+
+
 def _limit(value: Any, default: int, low: int = 1, high: int = 50) -> int:
     number = _nonneg_int(value)
     if isinstance(value, int) and not isinstance(value, bool) and value > 0:
@@ -280,6 +320,11 @@ def _execution_view(
     error_raw = str(row.get("error") or "")
     error_code, _error_message = _split_error(error_raw)
     name = project_name if project_name is not None else _project_name(store, row.get("project_id") or "")
+    input_tokens = max(0, int(row.get("input_tokens") or 0))
+    output_tokens = max(0, int(row.get("output_tokens") or 0))
+    cache_fields = _cache_view_fields(
+        input_tokens, output_tokens, int(row.get("cached_tokens") or 0)
+    )
     view: dict[str, Any] = {
         "id": row.get("id", ""),
         "project_id": row.get("project_id") or "",
@@ -296,8 +341,9 @@ def _execution_view(
         "output_excerpt": _excerpt(output, _OUTPUT_EXCERPT),
         "error": error_raw,
         "error_code": error_code,
-        "input_tokens": int(row.get("input_tokens") or 0),
-        "output_tokens": int(row.get("output_tokens") or 0),
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+        **cache_fields,
         "credits": int(row.get("credits") or 0),
         "prompt_chars": len(prompt_text),
         "prompt_excerpt": _excerpt(prompt_text, _PROMPT_EXCERPT),
@@ -322,6 +368,7 @@ def _finish_execution(
     error: str | None,
     input_tokens: int | None = None,
     output_tokens: int | None = None,
+    cached_tokens: int | None = None,
     credits: int | None = None,
     provider: str | None = None,
     model: str | None = None,
@@ -344,6 +391,8 @@ def _finish_execution(
         fields["input_tokens"] = max(0, int(input_tokens))
     if output_tokens is not None:
         fields["output_tokens"] = max(0, int(output_tokens))
+    if cached_tokens is not None:
+        fields["cached_tokens"] = max(0, int(cached_tokens))
     if credits is not None:
         fields["credits"] = max(0, int(credits))
     if provider is not None:
@@ -446,6 +495,7 @@ def _fail_run(
     output: str | None = None,
     input_tokens: int | None = None,
     output_tokens: int | None = None,
+    cached_tokens: int | None = None,
     provider: str | None = None,
     model: str | None = None,
     source: str | None = None,
@@ -459,6 +509,7 @@ def _fail_run(
         error=text[: max(_MAX_ERROR, 2000)],
         input_tokens=input_tokens,
         output_tokens=output_tokens,
+        cached_tokens=cached_tokens,
         credits=0,
         provider=provider,
         model=model,
@@ -594,6 +645,7 @@ def create_execution(
         "error": None,
         "input_tokens": 0,
         "output_tokens": 0,
+        "cached_tokens": 0,
         "credits": 0,
         "provider_key_id": _clean_str(credential.get("provider_key_id")),
         "api_key_id": _user_api_key_id(user),
@@ -677,6 +729,7 @@ def run_execution(store: Store, execution_id: str) -> dict:
             output="",
             input_tokens=0,
             output_tokens=0,
+            cached_tokens=0,
             source=stored_source,
         )
         return _execution_view(store, _get_execution_row(store, eid) or row)
@@ -711,12 +764,24 @@ def run_execution(store: Store, execution_id: str) -> dict:
             return fail("EXECUTION_FAILED", "模型返回了无法识别的结果")
         content = str(result.get("content") or "")
         usage = result.get("usage") if isinstance(result.get("usage"), dict) else {}
+        usage = dict(usage)  # 复制一份，避免改动调用方/测试共享的 usage 对象
         input_tokens = max(0, int(usage.get("prompt_tokens") or 0))
         output_tokens = max(0, int(usage.get("completion_tokens") or 0))
         provider = _clean_str(result.get("provider")) or _clean_str(credential.get("provider"))
         model = _clean_str(result.get("model")) or _clean_str(credential.get("model"))
         source = _clean_str(result.get("source")) or _clean_str(credential.get("source")) or stored_source
         is_billing = bool(result.get("billing", credential.get("billing", False)))
+        if source == "demo":
+            # 演示引擎未调用真实模型：按提示词文首共享前缀标记演示“前缀缓存命中”，
+            # 命中量不超过本次 prompt_tokens；无标记（旧提示词/覆盖 prompt）则为 0。
+            prefix_tokens = _prompt_cache_prefix_tokens(prompt_text)
+            cached_tokens = min(prefix_tokens, input_tokens)
+        else:
+            # BYOK / 平台：只采用 provider 返回的真实缓存用量（缺省 0），不伪造。
+            cached_usage, _miss = llm.cache_usage_tokens(usage, prompt_tokens=input_tokens)
+            cached_tokens = max(0, min(input_tokens, cached_usage))
+        usage["cached_tokens"] = cached_tokens
+        usage["cache_miss_tokens"] = max(0, input_tokens - cached_tokens)
     except ApiError as exc:
         return fail(exc.code, exc.message)
     except Exception:  # pragma: no cover - 防御
@@ -727,6 +792,7 @@ def run_execution(store: Store, execution_id: str) -> dict:
     credits = 0
     if is_billing and source == "platform":
         try:
+            # 缓存折扣：缓存命中的输入 token 按 10% 计价（cached_tokens=0 时与旧公式一致）
             credits_due = int(billing.credit_usage_for_tokens(usage))
             credits_due = max(1, credits_due)
             charge = billing.charge_usage(
@@ -737,6 +803,7 @@ def run_execution(store: Store, execution_id: str) -> dict:
                 ref_type="execution",
                 ref_id=eid,
                 allow_partial=True,
+                usage=usage,
             )
             if isinstance(charge, dict) and charge.get("charged") is not None:
                 credits = max(0, int(charge.get("charged") or 0))
@@ -753,6 +820,7 @@ def run_execution(store: Store, execution_id: str) -> dict:
                 output=content,
                 input_tokens=input_tokens,
                 output_tokens=output_tokens,
+                cached_tokens=cached_tokens,
                 provider=provider,
                 model=model,
                 source=source,
@@ -770,6 +838,7 @@ def run_execution(store: Store, execution_id: str) -> dict:
                 output=content,
                 input_tokens=input_tokens,
                 output_tokens=output_tokens,
+                cached_tokens=cached_tokens,
                 provider=provider,
                 model=model,
                 source=source,
@@ -784,6 +853,7 @@ def run_execution(store: Store, execution_id: str) -> dict:
         error=None,
         input_tokens=input_tokens,
         output_tokens=output_tokens,
+        cached_tokens=cached_tokens,
         credits=credits,
         provider=provider,
         model=model,
@@ -1192,7 +1262,14 @@ def get_task(store: Store, user: dict, tid: str) -> dict:
         raise ApiError("NOT_FOUND", "任务不存在", 404)
     if not _can_access_task(store, user, row):
         raise ApiError("FORBIDDEN", "无权查看该任务", 403)
-    return _task_view(store, row, include_prompt=True, include_output=True)
+    view = _task_view(store, row, include_prompt=True, include_output=True)
+    # 任务详情内嵌 execution 时复用执行视图（含 cached_tokens / cache_hit / rate / savings）
+    execution_id = _clean_str(row.get("execution_id"))
+    if execution_id:
+        execution_row = _get_execution_row(store, execution_id)
+        if execution_row is not None:
+            view["execution"] = _execution_view(store, execution_row)
+    return view
 
 
 def claim_task(store: Store, user: dict, tid: str) -> dict:
@@ -1237,13 +1314,54 @@ def claim_task(store: Store, user: dict, tid: str) -> dict:
     return _task_view(store, row, include_prompt=True, include_output=True)
 
 
+def _bridge_usage_tokens(body: dict) -> tuple[int, int, int]:
+    """解析 Bridge 回填的 ``(input_tokens, output_tokens, cached_tokens)``。
+
+    兼容：``input_tokens``/``output_tokens``（既有字段）、``prompt_tokens``/
+    ``completion_tokens``（别名）、``usage`` 字典（可含 ``cached_tokens`` 或
+    provider 原始缓存字段如 ``prompt_cache_hit_tokens``）。``cached_tokens`` 在
+    输入 token 已知时按输入 clamp；输入未知（0）时保留原值供视图展示。
+    """
+    usage = body.get("usage") if isinstance(body.get("usage"), dict) else {}
+
+    def _pick(*keys):
+        for key in keys:
+            value = body.get(key)
+            if value is not None:
+                return value
+        return None
+
+    input_raw = _pick("input_tokens", "prompt_tokens")
+    if input_raw is None:
+        input_raw = usage.get("prompt_tokens")
+    output_raw = _pick("output_tokens", "completion_tokens")
+    if output_raw is None:
+        output_raw = usage.get("completion_tokens")
+    input_tokens = _nonneg_int(input_raw)
+    output_tokens = _nonneg_int(output_raw)
+
+    cached_raw = body.get("cached_tokens")
+    if cached_raw is None:
+        cached_raw = usage.get("cached_tokens")
+    if cached_raw is None and usage:
+        cached_tokens, _miss = llm.cache_usage_tokens(usage, prompt_tokens=input_tokens)
+    else:
+        cached_tokens = _nonneg_int(cached_raw)
+    if input_tokens > 0:
+        cached_tokens = min(cached_tokens, input_tokens)
+    return input_tokens, output_tokens, cached_tokens
+
+
 def submit_task_result(
     store: Store, user: dict, tid: str, body: dict | None = None
 ) -> dict:
     """``POST /api/ai/tasks/{id}/result``：回填结果并生成一条 ``source='bridge'`` 的执行记录。
 
     body：``{output|result_text, status?: "done"|"failed", error?, input_tokens?,
-    output_tokens?, model?, provider?}``；仅 ``pending``/``claimed`` 可提交。
+    output_tokens?, cached_tokens?, prompt_tokens?, completion_tokens?, usage?,
+    model?, provider?}``；``prompt_tokens``/``completion_tokens`` 为
+    ``input_tokens``/``output_tokens`` 的别名，``usage`` 可整体传入（含
+    ``cached_tokens`` 或 provider 原始缓存字段）。仅 ``pending``/``claimed`` 可提交。
     返回 ``{"task": task, "execution": execution}``。
     """
     body = _body_dict(body)
@@ -1295,8 +1413,7 @@ def submit_task_result(
             error_text = "外部 AI 执行失败（未提供错误信息）"
         error_text = error_text[:_MAX_ERROR]
 
-    input_tokens = _nonneg_int(body.get("input_tokens"))
-    output_tokens = _nonneg_int(body.get("output_tokens"))
+    input_tokens, output_tokens, cached_tokens = _bridge_usage_tokens(body)
     model = _clean_str(body.get("model"))[:_MAX_MODEL] or "external-ai"
     provider = _clean_str(body.get("provider"))[:_MAX_PROVIDER] or "external"
 
@@ -1347,6 +1464,7 @@ def submit_task_result(
             "error": error_text if result_status == _FAILED else None,
             "input_tokens": input_tokens,
             "output_tokens": output_tokens,
+            "cached_tokens": cached_tokens,
             "credits": 0,
             "provider_key_id": "",
             "api_key_id": api_key_id,

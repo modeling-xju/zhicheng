@@ -136,7 +136,7 @@ class V2CoreTests(unittest.TestCase):
         self.assertEqual(first["agent_id"], "A01")
         self.assertEqual(first["status"], "success")
         self.assertEqual(first["prompt_version"], 2)
-        self.assertEqual(first["tokens"], 4960)
+        self.assertEqual(first["tokens"], 4893)
         self.assertEqual(first["budget"], 5000)
         self.assertEqual(first["source"]["provider"], "deterministic")
         self.assertEqual([t["tool"] for t in first["tool_calls"]], ["project.read", "privacy.scan", "masking.safe", "quality.validate"])
@@ -344,7 +344,7 @@ class V2CoreTests(unittest.TestCase):
         prompt_res = gen_applied["action"]["result"]["prompt"]
         self.assertEqual(prompt_res["agent_key"], "backend")
         self.assertEqual(prompt_res["version"], 5)
-        self.assertEqual(prompt_res["tokens"], 4558)
+        self.assertEqual(prompt_res["tokens"], 4492)
         self.assertEqual(prompt_res["quality"]["status"], "pass")
         after_versions = sorted(v["version"] for v in self.store.list_prompt_versions(self.pid, "backend"))
         self.assertEqual(after_versions, [1, 2, 3, 4, 5])

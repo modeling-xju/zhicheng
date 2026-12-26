@@ -13,7 +13,7 @@ import re
 from datetime import datetime
 from typing import Any
 
-from . import registry
+from . import prompt_cache, registry
 from .engine import masking as masking_engine
 from .engine import mermaid as mermaid_engine
 
@@ -32,6 +32,7 @@ CHECK_LABELS = {
     "stack": "技术栈锁定",
     "course_alignment": "课程标准对齐",
     "placeholders": "无未替换占位符",
+    "cache_prefix": "共享缓存前缀",
     "diagram_syntax": "图纸语法",
     "ai": "AI 润色状态",
 }
@@ -125,13 +126,30 @@ def validate_prompt(
         )
     )
 
-    # 2. 角色与任务
-    role_ok = agent["name"] in text[:600] or agent["id"] in text[:300]
+    # 1b. 共享缓存前缀（提示词缓存命中契约）
+    cache_parsed = prompt_cache.parse_cache_prefix(text)
+    cache_ok = bool(
+        cache_parsed
+        and cache_parsed.get("at_start")
+        and int(cache_parsed.get("prefix_tokens") or 0) > 0
+        and prompt_cache.is_cache_key(str(cache_parsed.get("key") or ""))
+    )
+    if cache_ok:
+        cache_msg = (
+            f"文首共享缓存前缀完整（{cache_parsed['prefix_tokens']} tokens，"
+            f"键 {cache_parsed['key']}），同项目共享快照 13 条逐字复用"
+        )
+    else:
+        cache_msg = "文首缺少合法 ZC-CACHE 共享缓存前缀（或标记损坏/被移动），会降低 LLM 前缀缓存命中"
+    checks.append(_check("cache_prefix", "pass" if cache_ok else "fail", cache_msg))
+
+    # 2. 角色与任务（V3.1：角色声明在共享缓存前缀之后的标题与第 1 节）
+    role_ok = agent["name"] in text and agent["id"] in text
     checks.append(
         _check(
             "role",
             "pass" if role_ok else "fail",
-            f"开头已声明 {agent['id']} {agent['name']} 的角色与阶段任务" if role_ok else f"开头未出现 {agent['id']} / {agent['name']}",
+            f"标题与第 1 节已声明 {agent['id']} {agent['name']} 的角色与阶段任务" if role_ok else f"未出现 {agent['id']} / {agent['name']}",
         )
     )
 

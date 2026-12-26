@@ -179,6 +179,7 @@ function renderUserTrigger() {
       </div>
       <div class="user-menu__list">
         <a class="user-menu__item" href="#/overview" role="menuitem">${icon('grid', 15)}<span>我的项目</span><small>${esc((store.projects || []).length)} 个</small></a>
+        ${store.detail ? `<button type="button" class="user-menu__item" data-action="open-members" role="menuitem">${icon('users', 15)}<span>项目成员</span><small>邀请 / 角色</small></button>` : ''}
         <a class="user-menu__item" href="#/community/mine" role="menuitem">${icon('globe', 15)}<span>我的社区</span><small>分享 / Fork</small></a>
         <a class="user-menu__item" href="#/account" role="menuitem">${icon('wallet', 15)}<span>钱包与密钥</span><small>充值 / API Key</small></a>
         ${isAdmin() ? `<a class="user-menu__item" href="#/admin" role="menuitem">${icon('shield', 15)}<span>管理后台</span><small>运营</small></a>` : ''}

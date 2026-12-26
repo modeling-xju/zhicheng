@@ -19,6 +19,8 @@ import urllib.error
 import urllib.request
 from typing import Any
 
+from . import prompt_cache
+
 DEFAULT_BASE_URL = "https://api.deepseek.com"
 DEFAULT_MODEL = "deepseek-chat"
 DEFAULT_TIMEOUT = 60
@@ -124,6 +126,13 @@ def _validate_polished(original: str, candidate: str, project_name: str) -> str 
         return "AI 返回内容丢失项目名称"
     if "交接摘要" not in candidate:
         return "AI 返回内容丢失交接摘要"
+    # V3.1：共享缓存前缀必须逐字保留在文首，否则会破坏 13 条提示词的 LLM 前缀缓存命中
+    original_prefix = prompt_cache.extract_cache_prefix(original)
+    if original_prefix:
+        if not prompt_cache.starts_with_cache_prefix(candidate):
+            return "AI 丢失或移动了文首共享缓存前缀（会破坏缓存命中），已回退"
+        if prompt_cache.extract_cache_prefix(candidate) != original_prefix:
+            return "AI 改写了共享缓存前缀（会破坏缓存命中），已回退"
     # 保留原始绑定注释与稳定 ID 的关键行
     for line in original.splitlines():
         if "ZC-BIND" in line and line.strip() not in candidate:
@@ -239,11 +248,13 @@ def polish(
         "你是「智程提示词工坊」的提示词编辑。你的任务是对给定的中文提示词做轻度润色，"
         "使其更清晰、更可执行，并可在「验收清单/强制约束」中补充不改变原意的检查项。\n"
         "硬性规则：\n"
-        "1. 必须保留全部 10 个二级章节标题、交接摘要、ZC-BIND 绑定注释、稳定 ID（如 REQ-01、TRACE、SE-REQ、PM-SCOPE）、"
+        "1. 必须逐字保留文首的 ZC-CACHE 标记、整个「共享缓存前缀」以及 ZC-BIND 绑定注释与文末「运行信息」，"
+        "不得改写、移动、删除或润色这些部分；只润色共享缓存前缀之后的正文；\n"
+        "2. 必须保留全部 10 个二级章节标题、交接摘要、稳定 ID（如 REQ-01、TRACE、SE-REQ、PM-SCOPE）、"
         "评分点代码、门禁代码、技术栈标签、EVM 数字、脱敏掩码（如 138****8000）与原始事实，不得新增或篡改事实与数字；\n"
-        "2. 不得出现真实敏感信息，不得删除任何「禁止/必须」类硬约束；\n"
-        "3. 保持 Markdown 结构，可压缩啰嗦表达，但总长度不得低于原文 75%、不得超过原文 1.9 倍；\n"
-        "4. 只输出润色后的完整提示词正文，不要解释、不要代码围栏、不要前言后语。\n"
+        "3. 不得出现真实敏感信息，不得删除任何「禁止/必须」类硬约束；\n"
+        "4. 保持 Markdown 结构，可压缩啰嗦表达，但总长度不得低于原文 75%、不得超过原文 1.9 倍；\n"
+        "5. 只输出润色后的完整提示词正文，不要解释、不要代码围栏、不要前言后语。\n"
         f"当前 Agent：{agent.get('id')} {agent.get('name')}（{agent.get('stage_label', '')}）"
     )
     user = f"请润色下面这份提示词（保留全部硬约束与绑定标记）：\n\n{text}"

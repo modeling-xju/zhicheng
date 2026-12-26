@@ -1,19 +1,21 @@
 # 智程提示词工坊
 
-> **把「用 AI 做项目」的固定流程，变成一次填档案、十三道工序、一套可交付提示词；V3 再往前一步：有账号、有社区、有钱包、能让你的 AI 直接接活。**  
-> 软件工程 × 项目管理双标准 · 13 个专属 Agent · 串行流水线与变更/反馈双闭环 · V2 画布 / 运行账本 / 工坊 Agent · **V3：账号与角色、文档导入建档、社区（两栏对照 / Star / Fork）、钱包充值与密钥、AI 同步执行（BYOK / Bridge / MCP）** · 本地可运行原型
+> **把「用 AI 做项目」的固定流程，变成一次填档案、十三道工序、一套可交付提示词；V3 再往前一步：有账号、有社区、有钱包、能让你的 AI 直接接活；V3.1 让 13 条提示词共用一段可被模型缓存的前缀。**  
+> 软件工程 × 项目管理双标准 · 13 个专属 Agent · 串行流水线与变更/反馈双闭环 · V2 画布 / 运行账本 / 工坊 Agent · **V3：账号与角色、文档导入建档、社区（两栏对照 / Star / Fork）、钱包充值与密钥、AI 同步执行（BYOK / Bridge / MCP）** · **V3.1：提示词缓存命中（共享前缀 + 缓存键 + 执行命中统计与计费折扣）** · 本地可运行原型
 
-![社区 · V3](docs/screenshots/v3-community-1440.png)
+![提示词流水线 · V3.1 共享缓存前缀](docs/screenshots/v31-cache-pipeline-1440.png)
 
 **一句话**：你平时做项目要反复拼需求分析、数据库、前后端、图纸、日志、版本、安全、文档、挣值、复盘提示词；这个工坊把「立 · 绘 · 造 · 守 · 炼」五阶段固化成 13 个 Agent，输入一份项目档案，自动产出**互相引用、带上下文指纹、可追溯、可重算**的高质量提示词，并在需求变更、使用反馈之后只重算受影响的部分。
+
+**V3.1 新增（提示词缓存命中）**：13 条提示词改为「**共享缓存前缀 → 工序正文 → 易变尾注**」三段布局——同一项目共享快照逐字相同的文首前缀（种子主项目 1,181 tokens，13 条一致），附 `ZC-CACHE` 标记与缓存键 `zc1:<项目码>:<共享快照哈希>`；切档/重生成仍复用同一前缀，只有共享字段或脱敏摘要变化才换键。画布/流水线/检查器显示前缀 token、缓存键、对齐状态与预计节省；AI 执行读取 provider 真实 `cached_tokens`（DeepSeek/OpenAI/通用字段，demo 按真实前缀标记），执行记录展示命中率与理论节省，平台积分对缓存命中输入按 10% 计费（BYOK/demo 不扣）。详见 [`docs/CACHE.md`](docs/CACHE.md) 与 §6.16。
 
 **V3 新增**（在 V2 之上）：**账号与角色**（邮箱/手机验证码、密码、微信/QQ 扫码沙箱、admin/user、项目 owner/editor/viewer）；**文档导入建档**（txt/md/docx/pdf → 抽取 22 个字段回填表单）；**社区**（提示词 × 项目成果两栏对照、README、Star/Fork、公开/私有、管理员下架）；**钱包与密钥**（充值套餐、沙箱收银台二维码、积分流水、平台 API Key、BYOK Provider Key）；**AI 同步执行**（把提示词交给外部 AI：Bridge API + MCP 7 工具认领/回传，或平台内直接用平台积分 / 自己的 Key / 演示引擎执行）；**管理后台**。V2 的**项目画布、运行账本、工坊 Agent** 与 V1 的确定性 13 Agent 闭环全部保留。
 
 **V2 参考**：画布、运行账本、工坊 Agent 待确认动作卡吸收了 [n8n](https://github.com/n8n-io/n8n) 前端与 Agent 交互的做法——读了什么、吸收什么、刻意不搬什么，逐条记在 [`docs/N8N-NOTES.md`](docs/N8N-NOTES.md)（参考 commit `06cd6372`，只读，未复制代码）。
 
-- 本仓库 = **可运行原型 V3**（Python 标准库 + SQLite + 原生 ES Modules 前端；二维码为 vendored 纯 Python 库，PDF 导入用可选 `pypdf`）+ **可直接喂给 AI 的完整开发稿** [`docs/AI-PROMPT.md`](docs/AI-PROMPT.md) 及 V2/V3 增量契约。
-- 实测：**426 个自动化测试通过**（11 个测试文件：V1/V2 109 + V3 鉴权 70 / 计费 123 / 社区 40 / 导入 35 / 执行 49；HTTP 集成由独立冒烟 52 项与浏览器 E2E 覆盖）；V3 独立冒烟 52/52（临时库 + Bridge + MCP）；浏览器 E2E 与截图见 §14。
-- 不配任何 Key 也能完整运行：确定性规则引擎是底线；配置 `ZC_LLM_API_KEY` 可做可选润色；V3 里用户也可以配置自己的 Provider Key 或使用平台积分在平台内执行提示词。
+- 本仓库 = **可运行原型 V3.1**（Python 标准库 + SQLite + 原生 ES Modules 前端；二维码为 vendored 纯 Python 库，PDF 导入用可选 `pypdf`）+ **可直接喂给 AI 的完整开发稿** [`docs/AI-PROMPT.md`](docs/AI-PROMPT.md) 及 V2/V3/V3.1 增量契约。
+- 实测：**477 个自动化测试通过**（13 个测试文件：V1/V2 109 + V3 鉴权 70 / 计费 123 / 社区 40 / 导入 35 / 执行 49 / 缓存执行 45 + 缓存 HTTP 6，另 HTTP 集成由独立冒烟 52 项与浏览器 E2E 覆盖）；V3 独立冒烟 52/52（临时库 + Bridge + MCP）；V3.1 缓存 E2E 55/55、V3 全量 E2E 147/147，均 0 console/pageerror/net；浏览器 E2E 与截图见 §14。
+- 不配任何 Key 也能完整运行：确定性规则引擎是底线；配置 `ZC_LLM_API_KEY` 可做可选润色；V3 里用户也可以配置自己的 Provider Key 或使用平台积分在平台内执行提示词；V3.1 的缓存命中在 demo 引擎下按真实前缀标记模拟并可验证，BYOK/platform 只采信 provider 返回的真实 usage。
 - **沙箱边界（如实说明）**：真实微信/QQ OAuth、真实微信/QQ/支付宝/银行卡支付、真实短信/邮件发送都需要外部应用/商户凭据，本仓库提供**可完整演示的沙箱流程 + 生产适配器接口**，不声称在无凭据环境下完成过真实交易或真实 OAuth；公网部署前需补 HTTPS、KMS、风控等（见 §11）。
 
 ---
@@ -128,15 +130,27 @@ $env:ZC_PLATFORM_LLM_MODEL = "deepseek-chat"; $env:ZC_PLATFORM_LLM_PROVIDER = "d
 
 > 沙箱说明：验证码、扫码 OAuth、支付成功按钮都是**本地沙箱**；真实微信/QQ OAuth 与真实支付需要商户/应用凭据并切换 `ZC_AUTH_SANDBOX=0` / `ZC_PAY_SANDBOX=0`，接口与适配器位置见 §11 与 `docs/API-V3.md`。
 
+### 3.3 V3.1 新增路线：提示词缓存命中（约 2 分钟）
+
+1. **看前缀**：用 demo 登录，进入「提示词流水线」——顶部缓存带显示 **13 条提示词共用 1,181 token 前缀**、预计节省 14,172 tok（23.3%）、总 token 60,732、对齐 13/13、缓存键 `zc1:ZC-2601:bbfa82e76f`；列表每个 Agent 带「前缀 1,181 · 已对齐」chip；右侧阅读器顶部即「共享缓存前缀」。
+2. **看逐字一致**：任选两条（如 A01 脱敏预检 vs A10 安全质量）点开「原文」对比文首：从 `<!-- ZC-CACHE` 标记到 `<!-- /ZC-CACHE -->` 的整段前缀完全相同；前缀之后才是各 Agent 的职责、任务与验收；时间、版本、上游指纹等易变信息在末尾「运行信息 / 绑定标记」。
+3. **验证切档不换键**：在项目档案把详细档位从「标准」切到「精简」再生成——缓存键不变、前缀 token 与对齐保持，只有正文变短、总 token 下降（数据佐证：切档后前缀仍对齐 13/13，saved 不变，total 变小）。
+4. **看画布**：项目画布点任一节点，检查器新增「共享缓存前缀」卡：前缀 token/字符、缓存键、版本匹配、档位与布局 `zc-cache-v1`、对齐 13/13。
+5. **看执行命中**：对 A01 点「用 AI 执行」→ 演示引擎 → 完成后弹层显示「缓存命中 1,181 tok · 24.3% · 理论省 1 积分」；「执行记录」列出 `cached_tokens`、命中率与节省；切到「平台积分」时按缓存折扣计费（10% 计费），BYOK 用你自己的 Key 时只记录 provider 返回的真实命中，不伪造。
+6. **改字段验证换键**：改「项目背景与目标」保存 → 缓存键变化、现有提示词全部「待重算」；重算后新前缀对齐；未改共享字段时切档/重生成不会破坏对齐。
+7. **收尾**：左下角「重置演示数据」回到干净种子（13 条提示词对齐、0 开放变更、1 条演示执行可删）。
+
+> 缓存字段与计算口径见 [`docs/CACHE.md`](docs/CACHE.md)；接口字段见 `docs/API-V3.md` §4.11 / §4.12 与 §5。
+
 ---
 
 ## 4. 界面一览
 
 | 视图 | 作用 | 截图 |
 |---|---|---|
-| 工作台 | 项目概览、五阶段进度、EVM 风险、脱敏摘要、下一步 | ![工作台](docs/screenshots/v2-overview-1440.png) |
-| 项目画布（V2） | 5 阶段 × 13 Agent 拓扑；52 条依赖边；点节点高亮上下游 + 右侧检查器（上下文 / 提示词 / 6 类工具 / 4 个知识来源）；重算待办 | ![项目画布](docs/screenshots/v2-canvas-1440.png) |
-| 提示词流水线 | 13 Agent 串行生成；阅读器（阅读/原文）、复制、下载 `.md`、重生成、版本历史、质检与评分点 | ![流水线](docs/screenshots/v2-pipeline-1440.png) |
+| 工作台 | 项目概览、五阶段进度、EVM 风险、脱敏摘要、下一步 | ![工作台](docs/screenshots/v3-overview-after-login-1440.png) |
+| 项目画布（V2/V3.1） | 5 阶段 × 13 Agent 拓扑；52 条依赖边；点节点高亮上下游 + 右侧检查器（上下文 / 提示词 / 6 类工具 / 4 个知识来源 / **共享缓存前缀卡**）；重算待办 | ![项目画布](docs/screenshots/v31-cache-canvas-1440.png) |
+| 提示词流水线（V3.1） | 13 Agent 串行生成；**顶部缓存带（前缀 token / 缓存键 / 对齐 / 预计节省）+ 逐 Agent 前缀 chip + 阅读器前缀段**；阅读/原文、复制、下载 `.md`、重生成、版本历史、质检与评分点 | ![流水线](docs/screenshots/v31-cache-pipeline-1440.png) |
 | 图纸工坊 | 5 图实时 Mermaid + DrawIO 下载 + 全量复制 + 一致性核对 | ![图纸](docs/screenshots/v2-diagrams-1440.png) |
 | 挣值体检 | PV/EV/AC、SPI/CPI 仪表、EAC/ETC/VAC/TCPI、公式代入、人话解读 | ![挣值](docs/screenshots/v2-evm-1440.png) |
 | 变更感知 | 变更单、字段 diff、影响矩阵、逐项重算、闭环状态 | ![变更](docs/screenshots/v2-changes-1440.png) |
@@ -144,6 +158,8 @@ $env:ZC_PLATFORM_LLM_MODEL = "deepseek-chat"; $env:ZC_PLATFORM_LLM_PROVIDER = "d
 | 运行记录（V2） | 运行账本：kind/trigger/状态、生成/跳过/失败、步骤时间线、工具调用与耗时 | ![运行记录](docs/screenshots/v2-runs-expanded-1440.png) |
 | 项目档案 | 22 个字段、实时影响 chips、保存前预览、预算/风险快照、脱敏记录 | ![档案](docs/screenshots/v2-profile-1440.png) |
 | 工坊 Agent（V2，全局抽屉） | 会话、只读工具问答、待确认动作卡（改档案 / 写反馈）、工具调用折叠、快捷追问；确认前不改数据 | ![工坊 Agent](docs/screenshots/v2-assistant-pending-1440.png) |
+| 缓存执行命中（V3.1） | 执行弹层显示命中 token / 命中率 / 理论节省 / 实际积分；执行记录列出 `cached_tokens`、命中率与节省；Bridge 回传可带 `cached_tokens` | ![缓存执行](docs/screenshots/v31-cache-execution-1440.png) · ![执行记录](docs/screenshots/v31-cache-executions-1440.png) · ![Bridge](docs/screenshots/v31-cache-bridge-1440.png) |
+| 移动端缓存视图（V3.1） | 390 宽下缓存带、检查器缓存卡与报告折叠 | ![移动端流水线](docs/screenshots/v31-cache-pipeline-390.png) · ![移动端画布](docs/screenshots/v31-cache-canvas-390.png) |
 | 登录与注册（V3） | 密码 / 验证码 / 微信扫码 / QQ 扫码四种入口；邮箱或手机号登录；演示账号一键填入；沙箱二维码与模拟确认 | ![登录](docs/screenshots/v3-login-1440.png) |
 | 社区作品集（V3） | 公开 / 私有分享、搜索与标签、Star / Fork 排序；每张卡片展示「提示词 × 成果」双栏缩略 | ![社区](docs/screenshots/v3-community-1440.png) |
 | 社区详情 · 两栏对照（V3） | 左栏 13 条提示词（可点开全文），右栏 README + 项目成果（执行结果 / 链接 / 附件）；Star、Fork、编辑分享、撤回、刷新快照 | ![社区详情](docs/screenshots/v3-community-detail-1440.png) |
@@ -154,7 +170,7 @@ $env:ZC_PLATFORM_LLM_MODEL = "deepseek-chat"; $env:ZC_PLATFORM_LLM_PROVIDER = "d
 | 成员与角色（V3） | 项目成员列表、邀请、owner / editor / viewer；viewer 只读横幅与写操作拦截 | ![成员](docs/screenshots/v3-members-1440.png) · ![只读](docs/screenshots/v3-viewer-readonly-1440.png) |
 | 管理后台（V3） | 运营总览、用户角色/启停、订单流水、社区内容下架/恢复；仅 admin 可见 | ![管理后台](docs/screenshots/v3-admin-1440.png) |
 
-更多：`docs/screenshots/` 共 150 张。V3 相关 46 张 `v3-*` = 桌面 34 张 + 移动 390 12 张，覆盖登录/注册/扫码、社区/两栏详情/我的分享/私密分享/发布、钱包/支付/支付后、密钥/Provider/AI 设置、文档导入/导入建项、AI 执行弹层/结果/记录、Bridge、成员/只读、管理后台（总览/用户/订单/分享/无权限）与登录后工作台；V2 相关 38 张、V1 与联调过程 66 张保留作历史归档（部分 `v3-*` 拍于 E2E 联调态，收尾已 reset）。截图索引与 E2E 记录见 §14.1。
+更多：`docs/screenshots/` 共 157 张。V3/V3.1 相关 53 张 = 桌面 39 张 + 移动 390 14 张：V3.0 46 张 `v3-*` 覆盖登录/注册/扫码、社区/两栏详情/我的分享/私密分享/发布、钱包/支付/支付后、密钥/Provider/AI 设置、文档导入/导入建项、AI 执行弹层/结果/记录、Bridge、成员/只读、管理后台（总览/用户/订单/分享/无权限）与登录后工作台；V3.1 7 张 `v31-cache-*` 覆盖流水线/画布/检查器缓存卡、执行弹层/执行记录、Bridge 与 390 两图。V2 相关 38 张、V1 与联调过程 66 张保留作历史归档（部分 `v3-*` 拍于 E2E 联调态，收尾已 reset）。截图索引与 E2E 记录见 §14。
 
 ---
 
@@ -183,13 +199,14 @@ $env:ZC_PLATFORM_LLM_MODEL = "deepseek-chat"; $env:ZC_PLATFORM_LLM_PROVIDER = "d
 - **上下文指纹**（`ZC-BIND`）：`项目编号 / Agent / 指纹`，并写入 `generation_meta`（档案版本、上游版本、偏好、脱敏统计、变更/反馈签名）；换项目、改字段、换偏好、上游升版都会改变指纹 → 自动标记「待重算」，防止旧提示词串项。
 - **评分对齐**：软件工程综合评分点 7 个（需求/设计/实现/测试/维护/配置/文档），项目管理 11 个知识领域（整合、范围、进度、成本、质量、资源、沟通、风险、采购、干系人、EVM 专项），工程门禁 6 条（可执行、对齐、安全合规、可测试/可回滚、追溯、文档同步）与过程门禁 6 条（干系人、WBS、EVM、风险、变更、复盘）。
 - **V2 不改 Agent 数量与闭环算法**：13 条提示词仍由同一套确定性 Builder 产出；V2 是在外侧加了「画布 / 运行账本 / 工坊 Agent」三层交互。每个 Agent 在 `app/agent_tools.py` 里声明 6 类工具（读档案、读上游、脱敏、校验、知识、生成）与 4 个知识来源（课程评分点、规范/字段、上游交接、反馈偏好），用于画布检查器、运行步骤与助手回答——不是给用户的装饰标签。
+- **V3.1 不改 Agent 职责与闭环算法**：只把提示词版式改为「共享缓存前缀 + 工序正文 + 易变尾注」。13 条提示词共用同一段逐字前缀（项目快照 7 个共享字段、全局硬约束、禁止项、验收基准、档位说明），正文用「见共享前缀」指针引用，时间/版本/上游指纹/反馈签名等易变信息全部后置；档位切换只改正文与预算，不改前缀。前缀与对应的缓存键/对齐状态/预计节省写入 `generation_meta`，由 `app/prompt_cache.py` 解析校验，详见 §6.16 与 [`docs/CACHE.md`](docs/CACHE.md)。
 
-完整提示词样例（种子项目真实输出，可直接看/复制）：
+完整提示词样例（V3.1 种子项目真实输出，可直接看/复制；文首即共享缓存前缀；由 `python tests/_make_samples.py` 从干净种子重新生成）：
 
-- [A01 脱敏预检](docs/prompt-samples/A01-脱敏预检.md)（4960 tokens）
-- [A05 数据库设计](docs/prompt-samples/A05-数据库设计.md)（4957）
-- [A12 变更清单](docs/prompt-samples/A12-变更清单.md)（4635）
-- [A13 反馈迭代](docs/prompt-samples/A13-反馈迭代.md)（4996）
+- [A01 脱敏预检](docs/prompt-samples/A01-脱敏预检.md)（4893 tokens）
+- [A05 数据库设计](docs/prompt-samples/A05-数据库设计.md)（4890）
+- [A12 变更清单](docs/prompt-samples/A12-变更清单.md)（4569）
+- [A13 反馈迭代](docs/prompt-samples/A13-反馈迭代.md)（4930）
 
 ---
 
@@ -316,6 +333,14 @@ $env:ZC_PLATFORM_LLM_MODEL = "deepseek-chat"; $env:ZC_PLATFORM_LLM_PROVIDER = "d
 - 管理操作即时生效：禁用用户会清其会话；下架内容从公开列表/详情消失但保留数据可恢复；管理员不能读取用户 Provider Key 明文（任何接口都不回显）。本版管理动作未单列审计日志表，操作结果体现在用户状态/分享状态/订单状态与流水上；生产环境建议补管理员审计日志。
 - 运营小指标：充值收入（已支付订单）、积分消耗（平台模式执行流水）、社区 Star/Fork 与发布数、注册用户/项目数；种子初始为 3 用户、3 项目、2 分享、1 笔已支付订单。
 
+### 6.16 V3.1 提示词缓存命中：共享前缀 + 缓存键 + 执行计费
+
+- **为什么能命中**：13 条提示词原本各自把「项目背景、范围、实体、约束」整段重写一遍，且文首放生成时间与版本，任何一次重生成都会改变字节前缀。V3.1 把 13 条提示词重排为三段：**共享缓存前缀**（项目快照 7 个共享字段的脱敏值 + 全局硬约束/禁止项/验收基准/档位说明）→ **工序正文**（角色、任务、上游、评分点、验收、格式、下一步）→ **易变尾注**（生成时间、上下文指纹、前缀 key、`ZC-BIND`）。共享字段取 13 个 Agent 输入的交集：`name`、`project_type`、`course_profile`、`description`、`scope`、`entities`、`extra_requirements`（脱敏后值）。
+- **前缀 key 与对齐**：`key = zc1:<项目码>:<sha256(共享快照)>`；`prefix_tokens` 为前缀估算 token，`prefix_hash` 为前缀完整哈希（留痕与审计用）。**切档（精简/标准/精细）与重生成不会改变 key**；只有共享字段值或脱敏摘要变化才换 key。`presenter._cache_view` 逐 Agent 解析文首 `ZC-CACHE` 标记（要求 `at_start` 且 `parsed.key == 当前期望键`）判定 `aligned`，计算 `saved = prefix_tokens × (aligned - 1)`（单条已包含 1 次前缀，再生成同前缀才省）、`prefix_share = prefix_tokens × aligned / total_tokens`；避免“省了 13 条”式夸大。种子主项目：1,181 tokens × 13 对齐、总 60,732、预计节省 14,172（23.3%）。
+- **校验与失效**：`compiler` 在正文后解析 `<!-- ZC-CACHE key=... prefix_tokens=... prefix_chars=... --> ... <!-- /ZC-CACHE -->` 并写入 `generation_meta.cache`（key/prefix_hash/prefix_tokens/prefix_chars/layout=`zc-cache-v1`），`context_hash` 升级为 `zc-ctx-v2`；`validator` 新增「共享缓存前缀」检查（缺失/标记残缺直接 fail），角色检查放宽为「前 600 字符内名称 + 前 300 字符内编号」；版式升级的旧提示词会显示「提示词版式已升级（新增共享缓存前缀），建议重新生成」。
+- **执行命中与计费**：AI 执行读取 provider 真实 usage——DeepSeek `prompt_cache_hit_tokens`、OpenAI `prompt_tokens_details.cached_tokens`、通用 `cached_tokens` / `cache_read_input_tokens`（`llm.cache_usage_tokens`）；demo 引擎按“文首真实完整前缀标记”模拟 `cached_tokens=min(prefix, input)` 并标注「演示引擎模拟」；BYOK/platform 不伪造。`billing` 对命中缓存的输入按 10% 计费（`CACHE_HIT_DISCOUNT=0.1`，整数 0.1-token 运算避免浮点误差），`cache_savings_credits = 旧公式成本 − 折后成本`；`ai_executions.cached_tokens` 落库并兼容旧库 `ALTER TABLE`。执行视图新增 `cached_tokens / cache_hit / cache_hit_rate / cache_savings_credits`；Bridge `submit_task_result` 可带 `cached_tokens|prompt_tokens|completion_tokens|usage`，MCP `zc_submit_result` 透传。
+- **对既有能力的影响**：生成/变更/反馈/状态机不变；`prompt_res["tokens"]`、历史版本与导出内容改为新布局；`/api/meta.cache`、`/api/projects/{id}.cache`、`/api/projects/{id}.prompts[].cache`、`/api/projects/{id}/executions` 与 `runs` 步骤增加缓存视图；`GET /api/health` 的 `features.prompt_cache=true`。旧提示词无需迁移：重新生成即得新布局；`generation_meta` 版本缺失的旧行按旧版处理。
+
 ---
 
 ## 7. 架构与目录
@@ -329,12 +354,13 @@ zhicheng-prompt-workshop/
 │  ├─ runtime.py             V2 运行账本：RunRecorder（start/step/finish）、run 公开视图、kind/trigger/status
 │  ├─ assistant.py           V2 工坊 Agent：确定性意图规划、10 个工具、草案/确认状态机、可选 LLM 润色
 │  ├─ agent_tools.py         V2 工具与依赖边：52 条边、6 类 Agent 工具、4 个知识来源、step tool_calls
-│  ├─ presenter.py           展示层：脱敏视图、stale 判定、next_action、canvas/runs/assistant 读模型、V3 owner/role/published/meta
+│  ├─ presenter.py           展示层：脱敏视图、stale 判定、next_action、canvas/runs/assistant 读模型、V3 owner/role/published/meta、V3.1 缓存视图
 │  ├─ exporter.py            ZIP 交付包（提示词 + 图纸 + 报告 + 档案 + 历史）
-│  ├─ compiler.py            上下文组装、指纹、上游摘要、预算/指纹元数据
-│  ├─ validator.py           10 类质检、100 分制、warn/fail 语义
-│  ├─ ai.py                  V2 可选润色（失败回退；不配置则零外网）
-│  ├─ llm.py                 V3 多 Provider 适配：演示 / BYOK（OpenAI 兼容）/ 平台积分凭证
+│  ├─ compiler.py            上下文组装、共享前缀解析、指纹、上游摘要、预算/缓存元数据
+│  ├─ prompt_cache.py        V3.1 缓存契约：前缀构建/解析/ZC-CACHE 标记、key/prefix_hash、cache_summary、成本口径
+│  ├─ validator.py           11 类质检（含共享前缀完整性）、100 分制、warn/fail 语义
+│  ├─ ai.py                  V2 可选润色（保留缓存前缀与绑定标记；失败回退；不配置则零外网）
+│  ├─ llm.py                 V3 多 Provider 适配：演示 / BYOK（OpenAI 兼容）/ 平台积分凭证 + 真实缓存 usage 解析
 │  ├─ secure.py              V3 安全原语：PBKDF2 密码、HMAC-SHA256 CTR + Encrypt-then-MAC、令牌/密钥哈希、密钥掩码
 │  ├─ auth.py                V3 账号：邮箱/手机 + 密码、验证码、微信/QQ 扫码、会话、管理员用户管理
 │  ├─ rbac.py                V3 角色与项目成员：admin/user、owner/editor/viewer、作用域校验
@@ -346,7 +372,7 @@ zhicheng-prompt-workshop/
 │  ├─ store.py               SQLite：V3 表（users/sessions/showcases/orders/wallets/ai_*/...）+ 迁移
 │  ├─ services.py            校验、设置、影响面、字段 diff、反馈建议、摘要
 │  ├─ registry.py            单一事实源：Agent/阶段/评分点/门禁/字段/选项/模板/交接/影响
-│  ├─ seed.py                V3 种子：3 用户 / 3 项目 / 2 分享 / 订单 / 会员与密钥结构 + 重置
+│  ├─ seed.py                V3.1 种子：3 用户 / 3 项目 / 2 分享 / 订单 / 会员与密钥结构；提示词按新缓存版式现场生成 + 重置
 │  ├─ engine/                masking / evm / mermaid / drawio / diagrams
 │  ├─ content/               common + 13 个 Builder（initiation/design/build/assure/retro）
 │  ├─ vendor/qrcode/         vendored 纯 Python 二维码库（离线生成 SVG）
@@ -355,17 +381,17 @@ zhicheng-prompt-workshop/
 ├─ web/                      原生 ES Modules 前端（无构建）
 │  ├─ index.html
 │  ├─ assets/                app, api, auth, store, ui, form, icons, markdown, constants, newproject,
-│  │                         members, publish, execute, runflow, v3ui, view-utils, events,
+│  │                         members, publish, execute, runflow, v3ui, cacheui（V3.1 缓存 UI）, view-utils, events,
 │  │                         assistant（V2 抽屉）, views/*（overview/canvas/pipeline/diagrams/evm/changes/feedback/runs/profile/
 │  │                         login/community/account/admin）
 │  ├─ assets/styles.css      墨绿 + 米白 + 朱砂印章视觉；V2 画布/运行/助手；V3 登录/社区/钱包/后台；1440/390 响应式
 │  └─ vendor/mermaid.min.js  本地 Mermaid（离线渲染）
 ├─ docs/                     AI-PROMPT.md / DESIGN.md / SPEC.md / API.md / API-V2.md / API-V3.md
-│  ├─ V3-BRIEF.md / UI-BRIEF.md / UI-BRIEF-V2.md / N8N-NOTES.md
-│  ├─ prompt-samples/        4 份真实提示词样例
-│  ├─ screenshots/           验收截图（V3 / V2 / V1 归档）
+│  ├─ CACHE.md / V3-VERIFY.md / V3-BRIEF.md / UI-BRIEF.md / UI-BRIEF-V2.md / N8N-NOTES.md
+│  ├─ prompt-samples/        4 份真实提示词样例（V3.1 版式）
+│  ├─ screenshots/           验收截图（V3.1 / V3 / V2 / V1 归档）
 │  └─ AI-PROMPT.md           ★ 可直接喂给 AI 的最终系统设计稿
-├─ tests/                    426 个测试（11 个 test_*.py：内容/图纸/HTTP/V2 核心/V2 HTTP/V3 鉴权/计费/社区/导入/执行）
+├─ tests/                    477 个测试（13 个 test_*.py：内容/图纸/HTTP/V2 核心/V2 HTTP/V3 鉴权/计费/社区/导入/执行/缓存执行/缓存 HTTP）+ V3 冒烟 / E2E 脚本与留档
 ├─ data/                     运行时生成：workshop.db / community_assets/ / .secret_key（勿公开；含脱敏前测试数据）
 ├─ dist/                     实测导出包 zhicheng-ZC-2601-demo.zip
 └─ README.md
@@ -378,7 +404,7 @@ zhicheng-prompt-workshop/
 - **安全默认**：本地沙箱（`ZC_AUTH_SANDBOX=1`、`ZC_PAY_SANDBOX=1`）；密码 PBKDF2、会话/CSRF、API Key 哈希、Provider Key 静态加密、上传隔离在 `data/uploads`；真实 OAuth/支付回调为生产适配器边界而非默认可用。
 - **单库可重置**：SQLite 一个文件装下账号、会话、项目、提示词、变更、反馈、运行、社区、订单、执行与助手会话；`POST /api/demo/reset`（demo 账号或 admin + CSRF）恢复种子，适合课程演示与验收。
 
-更细的工程说明（预标记闭环算法、指纹覆盖、状态机、缺陷与取舍）见 [`docs/DESIGN.md`](docs/DESIGN.md)；接口契约见 [`docs/API.md`](docs/API.md)、[`docs/API-V2.md`](docs/API-V2.md)、[`docs/API-V3.md`](docs/API-V3.md)；V3 范围与验收见 [`docs/V3-BRIEF.md`](docs/V3-BRIEF.md)；V2 前端交互与 n8n 参考见 [`docs/UI-BRIEF-V2.md`](docs/UI-BRIEF-V2.md)、[`docs/N8N-NOTES.md`](docs/N8N-NOTES.md)。
+更细的工程说明（预标记闭环算法、指纹覆盖、状态机、缺陷与取舍）见 [`docs/DESIGN.md`](docs/DESIGN.md)；接口契约见 [`docs/API.md`](docs/API.md)、[`docs/API-V2.md`](docs/API-V2.md)、[`docs/API-V3.md`](docs/API-V3.md)；V3.1 缓存口径见 [`docs/CACHE.md`](docs/CACHE.md)；V3/V3.1 范围与验收见 [`docs/V3-BRIEF.md`](docs/V3-BRIEF.md)、[`docs/V3-VERIFY.md`](docs/V3-VERIFY.md)；V2 前端交互与 n8n 参考见 [`docs/UI-BRIEF-V2.md`](docs/UI-BRIEF-V2.md)、[`docs/N8N-NOTES.md`](docs/N8N-NOTES.md)。
 
 ---
 
@@ -390,7 +416,8 @@ zhicheng-prompt-workshop/
 | 课程/标准 | 软件工程 + 项目管理（双标准） | 软件工程（单标准） |
 | 技术栈 | Vue 3 + Vite + Pinia / Python + FastAPI + SQLAlchemy / PostgreSQL 16 / 容器化 | Vue 3 / Spring Boot / MySQL 8 / 单机部署 |
 | 档案 | 预算 6400、实际 4100、计划 12 周/已过 8 周、完成 55%、含评价信用与信用记录 | 预算 3200、实际 1500、计划 8 周/已过 4 周、完成 45% |
-| 提示词 | 13/13；A01/A02 v2，A03–A13 v3；全部 fresh、质检 100 | 5/13（A01–A05 v1）；A06 待生成（依赖已就绪），A07–A13 未生成（上游未就绪） |
+| 提示词 | 13/13；A01/A02 v2，A03–A13 v3；全部 fresh、质检 100；V3.1 版式（共享前缀 + 正文 + 尾注），单条 4,246–4,930 tokens | 5/13（A01–A05 v1）；A06 待生成（依赖已就绪），A07–A13 未生成（上游未就绪）；5 条均带 V3.1 前缀 |
+| 缓存前缀（V3.1） | key `zc1:ZC-2601:bbfa82e76f`；prefix 1,181 tokens / 1,480 字符；对齐 13/13；总 60,732 tokens；预计节省 14,172（23.3%）；前缀占比 25.3% | key `zc1:ZC-2602:...`；prefix 1,126 tokens；对齐 5/5；总 23,266；预计节省 4,504（19.4%） |
 | 变更 | 2 个均已闭环：CHG-0001（预算，影响 11 项）、CHG-0002（范围/实体/背景，影响 13 项） | 无 |
 | 反馈/建议 | 5 条反馈、均分 2.8；5 条建议待采纳 | 无 |
 | 图纸 | 5/5 校验通过、可渲染 | 5 图可生成（A04 已完成） |
@@ -405,7 +432,7 @@ zhicheng-prompt-workshop/
 | 钱包/订单（V3） | demo 余额 3280 积分；1 笔已支付订单 `p_pro`（¥30 → 3200 积分）及对应流水；无待支付/退款 | admin 500 积分、周屿 200 积分 |
 | 密钥/执行（V3） | 干净种子无 API Key、无 Provider Key、无执行记录/外部任务；AI 设置默认 `demo`（离线演示） | 同左 |
 
-种子用「相对当前时间」的时间线（T−8d 建档 → T−3d 反馈 → T−2d 第一次变更 → T−1h 第二次变更），任何时刻启动都自然呈现「最近更新 / 历史归档 / 闭环记录」，且截图状态稳定可复现。V3 的 3 个账号、2 个分享、1 个 Fork 项目、1 笔订单在每次重置时一并重建（`POST /api/demo/reset`，仅 demo 账号或 admin + CSRF；保留当前登录用户会话）。
+种子用「相对当前时间」的时间线（T−8d 建档 → T−3d 反馈 → T−2d 第一次变更 → T−1h 第二次变更），任何时刻启动都自然呈现「最近更新 / 历史归档 / 闭环记录」，且截图状态稳定可复现。V3 的 3 个账号、2 个分享、1 个 Fork 项目、1 笔订单在每次重置时一并重建（`POST /api/demo/reset`，仅 demo 账号或 admin + CSRF；保留当前登录用户会话）。V3.1 起种子提示词**不再存静态文本**，而是按当前版式经 `orchestrator` 真实生成（一次 `generate_all` 运行）；因此种子 token 随版式/内容调整而变化，`data/workshop.db` 在旧库升级后需 `--reset` 或重新生成才会切换为新版式（旧提示词仍可读，会提示版式已升级）。
 
 > 自动化测试：多数 V3 模块测试使用临时 DB/临时资产目录，不碰 `data/workshop.db`；HTTP 集成测试（`test_http_api`、`test_v2_http`）需要 8787 可访问，会以 demo 账号登录并在结尾 reset；V3 的 HTTP 集成由独立冒烟 `tests/_v3_smoke.py` 在临时库/端口上覆盖。若你做了自定义操作，左下角「重置演示数据」即可回到干净种子态。
 
@@ -414,12 +441,12 @@ zhicheng-prompt-workshop/
 ## 9. 测试与验收
 
 ```powershell
-# 全量（426 tests；HTTP 集成测试需先启动 8787）
+# 全量（477 tests；HTTP 集成测试需先启动 8787 并保持干净种子）
 python -m unittest discover -s tests -p "test_*.py"
 
 # 分层
-python -m unittest tests.test_content_a -v       # A01–A05 内容（6）
-python -m unittest tests.test_content_b -v       # A06–A13 内容（7）
+python -m unittest tests.test_content_a -v       # A01–A05 内容与预算（6）
+python -m unittest tests.test_content_b -v       # A06–A13 内容与预算（7）
 python -m unittest tests.test_diagrams -v        # 五图引擎/Mermaid/DrawIO/渲染（83）
 python -m unittest tests.test_http_api -v        # v1 HTTP 生命周期/错误码/导出/重置（5）
 python -m unittest tests.test_v2_core -v         # V2 画布/运行账本/助手状态机（5）
@@ -429,24 +456,27 @@ python -m unittest tests.test_v3_billing -v      # V3 钱包/订单/流水/API K
 python -m unittest tests.test_v3_community -v    # V3 社区/Star/Fork/成果/附件/下架（40）
 python -m unittest tests.test_v3_intake -v       # V3 文档导入：txt/md/docx/pdf 抽取（35）
 python -m unittest tests.test_v3_exec -v         # V3 执行/Bridge 任务/计费口径/MCP（49）
+python -m unittest tests.test_v3_cache_exec -v   # V3.1 缓存 usage 解析/折扣计费/demo 命中/Bridge 透传（45）
+python -m unittest tests.test_v3_cache_api -v    # V3.1 缓存 HTTP：meta/health、种子对齐、切档、字段变化、单节点、demo 执行（6）
 ```
 
 | 验证项 | 证据 |
 |---|---|
-| 426 个自动化测试 | `python -m unittest discover -s tests -p "test_*.py"`；覆盖 V1 内容/图纸/HTTP、V2 画布/运行/助手、V3 鉴权（70）/计费（123）/社区（40）/导入（35）/执行（49）；V3 模块测试使用临时 DB 与临时资产目录，HTTP 集成测试以 demo 登录适配并重置；V3 HTTP 另由独立冒烟 52 项覆盖 |
-| 真实 HTTP 服务 | `run.py` 启动后 `GET /api/health` 返回 `{ok:true, version:"3.0.0", version_3:true, features.auth:true, features.community:true, features.billing:true, ...}`；`tests/_out_http.txt`、`tests/_out_v2.txt`、`tests/_out_all.txt`、`tests/_out_v3_smoke.txt` 留档 |
-| V3 浏览器 E2E | `tests/_v3_e2e.js`：登录/注册/扫码 → 文档导入 → 社区发布/两栏详情/Star/Fork → 钱包充值/支付 → API Key/Provider Key/AI 设置 → demo 执行 → Bridge/API Key 任务 → 成员/角色只读 → 管理后台 → 移动端；**147/147 PASS，0 pageerror / 0 console error / 0 失败请求**；全量结果见 §14.1；截图 `docs/screenshots/v3-*`。BYOK/平台执行口径由模块测试与独立冒烟覆盖（无真实厂商 Key） |
-| V1/V2 浏览器交互（回归） | V1 全链路 51/51、移动端 21/21；V2 画布/运行/助手 E2E 71/71；见 §14.2 留档与 `tests/_out_*.txt`、`docs/screenshots/` |
+| 477 个自动化测试 | `python -m unittest discover -s tests -p "test_*.py"`；覆盖 V1 内容/图纸/HTTP、V2 画布/运行/助手、V3 鉴权（70）/计费（123）/社区（40）/导入（35）/执行（49）、V3.1 缓存执行（45）/缓存 HTTP（6）；V3/V3.1 模块测试使用临时 DB 与临时资产目录，HTTP 集成测试以 demo 登录适配并重置；V3 HTTP 另由独立冒烟 52 项覆盖 |
+| 真实 HTTP 服务 | `run.py` 启动后 `GET /api/health` 返回 `{ok:true, version:"3.1.0", version_3:true, features:{auth:true, community:true, billing:true, intake:true, ai_execution:true, prompt_cache:true}, ...}`；`tests/_out_http.txt`、`tests/_out_v2.txt`、`tests/_out_all.txt`、`tests/_out_v3_smoke.txt`、`tests/_out_v3/v31-report.json`、`tests/_out_v3/v31-summary.md` 留档 |
+| V3.1 缓存命中（新增） | `tests/test_v3_cache_exec.py` 45 项 + `tests/test_v3_cache_api.py` 6 项（切档/字段变更/单节点/执行解码）+ 浏览器 E2E `tests/_v31_e2e.js` **55/55 PASS**（0 console / 0 pageerror / 0 网络异常，37.8s）：缓存带 1,181 / 14,172 / 23.3% / 25.3% / 对齐 13/13、13 行 chip、阅读器前缀 pill、原文 ZC-CACHE、13 条前 1200 字符逐字相同、`prefix_chars=1,480`、画布检查器、执行/Bridge 徽章、390、收尾 reset；详见 §14.1 |
+| V3 浏览器 E2E | `tests/_v3_e2e.js`：登录/注册/扫码 → 文档导入 → 社区发布/两栏详情/Star/Fork → 钱包充值/支付 → API Key/Provider Key/AI 设置 → demo 执行 → Bridge/API Key 任务 → 成员/角色只读 → 管理后台 → 移动端；**147/147 PASS，0 pageerror / 0 console error / 0 失败请求**；全量结果见 §14.2；截图 `docs/screenshots/v3-*`。BYOK/平台执行口径由模块测试与独立冒烟覆盖（无真实厂商 Key） |
+| V1/V2 浏览器交互（回归） | V1 全链路 51/51、移动端 21/21；V2 画布/运行/助手 E2E 71/71；V3.1 脚本内含 V2 回归并全绿；见 §14.3 留档与 `tests/_out_*.txt`、`docs/screenshots/` |
 | 独立冒烟 | 独立临时 DB/临时端口 + 真实 MCP 子进程的 API 冒烟 `tests/_v3_smoke.py` **52/52**（健康、鉴权、角色、成员、导入、社区、支付、密钥、执行、Bridge、MCP、管理、重置、越权与清理）；`tests/_out_v3_smoke.txt` 留档 |
 | 图纸 | 种子 5 图 Mermaid 实渲；Playwright 多项目渲染；DrawIO XML 校验 |
-| 导出 | 主项目 ZIP 52 项，含 13 `.md`、5 Mermaid、5 DrawIO、质量报告、档案、变更/反馈/历史；`dist/zhicheng-ZC-2601-demo.zip` |
-| 种子验收 | 主项目 13 fresh × 100 分；A13 4996；CHG-0002 resolved 13/13；次项目 5 条；5 建议；EVM 数值与 A03/页面一致；V3 种子 3 用户/3 项目/2 分享/1 订单/Fork 项目/干净钱包与密钥 |
+| 导出 | 主项目 ZIP 52 项，含 13 `.md`（V3.1 版式含共享前缀）、5 Mermaid、5 DrawIO、质量报告、档案、变更/反馈/历史；`dist/zhicheng-ZC-2601-demo.zip` 为 V2 时代留档，V3.1 版式可现场重新导出 |
+| 种子验收 | 主项目 13 fresh × 100 分；A13 4930；CHG-0002 resolved 13/13；次项目 5 条；5 建议；EVM 数值与 A03/页面一致；V3.1 缓存 key `zc1:ZC-2601:bbfa82e76f`、prefix 1,181/1,480 chars、对齐 13/13、总 60,732、预计节省 14,172；V3 种子 3 用户/3 项目/2 分享/1 订单/Fork 项目/干净钱包与密钥 |
 | 脱敏 | 种子 PII 不出现在提示词/图纸/导出/API 响应；脱敏报告 3 条；V3 公开分享/社区快照/附件不泄露档案原文与敏感字段 |
 | 支付/登录边界 | 沙箱验证码/扫码/支付确认可完整演示；`ZC_AUTH_SANDBOX=0`、`ZC_PAY_SANDBOX=0` 与真实回调/真实 OAuth 为**适配器占位**，未在无商户凭据环境进行真实交易验证（见 §11） |
 
 > 浏览器/E2E 测试依赖本机 Chromium（Playwright）；`tests/test_diagrams.py` 的渲染子集在无浏览器环境会按设计跳过/降级，纯语法校验始终执行。V3 模块测试使用临时库；`test_http_api`、`test_v2_http` 等 HTTP 集成测试访问本机 8787 的演示数据并重置；`test_content_b` 读取 `data/workshop.db` 的干净种子（跑全量前请先重置演示数据）。
 
-更完整的测试矩阵与缺陷修复记录见 [`docs/DESIGN.md`](docs/DESIGN.md) §8（V1）、§13（V2）与 §14（V3）。
+更完整的测试矩阵与缺陷修复记录见 [`docs/DESIGN.md`](docs/DESIGN.md) §8（V1）、§13（V2）、§14（V3）与 §15（V3.1）。
 
 ---
 
@@ -455,8 +485,9 @@ python -m unittest tests.test_v3_exec -v         # V3 执行/Bridge 任务/计�
 - 完整版：[`docs/AI-PROMPT.md`](docs/AI-PROMPT.md)（约 59KB）——系统定位/目标/非目标、双标准与评分点、13 Agent 与串行链路、输入输出与防串项、预算与精简、Mermaid/DrawIO、安全/鲁棒/运维、数据库与日志、测试驱动、EVM、文档对齐、变更感知、脱敏、反馈闭环、技术栈、模块边界、种子、验收标准、风险、开工指令、短版摘要。**这是 v1 的完整产品与系统设计稿**，复制整段即可让 AI 继续细化或重写。
 - **V2 增量稿**（在 v1 基础上加画布 / 运行账本 / 工坊 Agent）：接口契约 [`docs/API-V2.md`](docs/API-V2.md)（v1 的 `docs/API.md` 仍兼容，新增字段/端点见 V2）；前端交互与验收清单 [`docs/UI-BRIEF-V2.md`](docs/UI-BRIEF-V2.md)；n8n 参考与取舍 [`docs/N8N-NOTES.md`](docs/N8N-NOTES.md)。
 - **V3 增量稿**（账号/登录、文档导入、社区、钱包与密钥、AI 执行/Bridge/MCP、成员与后台）：范围与验收 [`docs/V3-BRIEF.md`](docs/V3-BRIEF.md)；完整接口契约 [`docs/API-V3.md`](docs/API-V3.md)；安全/计费/支付边界与模块分工见 `docs/DESIGN.md` §14。把 V3 三份连同 AI-PROMPT、API-V2 一起交给 AI，就能复现 V3 并继续迭代。
+- **V3.1 增量稿**（提示词缓存命中）：缓存版式/键/对齐/节省/计费口径 [`docs/CACHE.md`](docs/CACHE.md)；接口字段在 `docs/API-V3.md` §4.11 / §5.6；实现记录 `docs/DESIGN.md` §15；验收证据 `docs/V3-VERIFY.md` §9。把 CACHE.md 连同 V3 契约交给 AI，就能复现缓存改造。
 - 短版摘要也在 `AI-PROMPT.md` 末尾，方便直接贴进对话；需要 AI 产代码时，把「开工指令」连同完整稿一起发送即可。
-- 本仓库的 `app/` + `web/` 就是这份稿子的一次落地实现，可作为 AI 继续迭代的基线；若 AI 生成结果与现状冲突，优先以 `docs/API.md`、`docs/API-V2.md`、`docs/API-V3.md`、`docs/V3-BRIEF.md`、`docs/SPEC.md`、`app/registry.py`、`app/agent_tools.py` 为契约。
+- 本仓库的 `app/` + `web/` 就是这份稿子的一次落地实现，可作为 AI 继续迭代的基线；若 AI 生成结果与现状冲突，优先以 `docs/API.md`、`docs/API-V2.md`、`docs/API-V3.md`、`docs/CACHE.md`、`docs/V3-BRIEF.md`、`docs/SPEC.md`、`app/registry.py`、`app/agent_tools.py`、`app/prompt_cache.py` 为契约。
 
 ---
 
@@ -468,7 +499,7 @@ python -m unittest tests.test_v3_exec -v         # V3 执行/Bridge 任务/计�
 - Mermaid/DrawIO 校验为语法与结构级，不保证所有版本渲染器 100% 兼容；复杂业务图仍需人工润色。
 - 内容由确定性 Builder 生成，事实与约束可靠，但文字风格固定；可选 LLM 润色只改表达、不改事实，效果依赖模型；未配置 Key 时完全离线。
 - 评分点为通用软件工程/PMBOK 抽象，不包含具体院校老师的私有评分细则；可改 `registry.RUBRIC` 与内容 Builder 适配。
-- 提示词精简以标准档 ≤5000 为内容约束；A13 当前 4996/5000（余量 4 tokens），继续加内容需先压缩；预算估算为本地确定性算法，与具体模型 tokenizer 存在偏差，按 15% 容差吸收。
+- 提示词精简以标准档 ≤5000 为内容约束；V3.1 种子 A13 当前 4930/5000（余量 70 tokens）、A01 4893、A05 4890，继续加内容需先压缩；预算/前缀 token 均为本地确定性估算，与具体模型 tokenizer 存在偏差，按 15% 容差吸收。
 - 未实现：评论/关注/站内消息、PDF/Word 文档导出（当前为 Markdown + Mermaid + DrawIO + ZIP）、真实项目代码生成/执行、LLM 语义版反馈分析（当前为规则引擎）、实时协作/WebSocket 进度。
 - **V2 限制**：
   - 画布是**只读拓扑 + 操作入口**，不支持拖拽/连线/缩放编辑；52 条边由 `registry` 领域依赖固定；移动端降级为按阶段手风琴。这是有意的边界——13 步课程流程不该被连错。
@@ -480,13 +511,21 @@ python -m unittest tests.test_v3_exec -v         # V3 执行/Bridge 任务/计�
 - **V3 限制（重要，按真实落地边界写在前面）**：
   - **真实登录/支付未实测**：邮箱/手机验证码、微信/QQ 扫码、微信/QQ/支付宝/银行卡支付默认走**本地沙箱**（可完整演示流程与状态机）；`ZC_AUTH_SANDBOX=0` 时微信/QQ OAuth 需要 `ZC_WECHAT_APPID/SECRET`、`ZC_QQ_APPID/SECRET` 等并在平台登记回调，未在无凭据环境验证真实授权；`ZC_PAY_SANDBOX=0` 时 `/api/payments/callback/{provider}` 是**占位实现**（按传入 `provider/txn` 入账、不验签），未接真实商户证书与回调验签，**不可用于真实收款**。上线前必须补各渠道 SDK/验签/对账/退款与风控。
   - **密钥保管**：Provider Key 用本地主密钥（`ZC_SECRET_KEY` 或 `data/.secret_key`）做静态加密；主密钥与数据库在同一台机器时只防“库文件泄露读明文”，不防主机被控；生产应换 KMS/HSM、做密钥轮换与访问审计；当前无密钥轮换 UI、无团队共享 Key。
-  - **计费是演示口径**：1 元=100 积分、按 `ceil((in+2×out)/1000)` 估算 token 成本；不同模型实际计价/汇率差异未接入账单；平台 LLM 未配置 Key 时 `platform` 模式明确报错，`byok` 失败回退 `demo` 并在记录里标注；`demo` 是确定性演示摘要，不是真实大模型输出。
+  - **计费是演示口径**：1 元=100 积分；V3.1 起按 `ceil((10×(in−cached)+cached+20×out)/10000)` 估算 token 成本（缓存命中 token 按 10% 计价，`CACHE_HIT_DISCOUNT=0.1`；无缓存时与旧 `ceil((in+2×out)/1000)` 逐值一致），不同模型实际计价/汇率差异未接入账单；平台 LLM 未配置 Key 时 `platform` 模式明确报错，`byok` 失败回退 `demo` 并在记录里标注；`demo` 是确定性演示摘要，不是真实大模型输出。
   - **执行队列**：线程异步仅适合单进程演示；进程重启后 `pending/running` 任务不会自动恢复；无取消/重试/限流/并发配额；Bridge 任务认领靠 SQLite 事务保证单一认领者，但外部 AI 需自行轮询/超时；MCP 仅 stdio，不含远程 SSE/HTTP 传输与细粒度工具权限。
   - **社区是作品集而非完整社交**：每项目 1 个分享（1:1）；无评论、关注、私信、通知、举报流、趋势榜；Fork 是**快照副本**，不自动同步上游更新；搜索为 `LIKE` 子串匹配（无全文索引/向量检索）；附件存本机磁盘、无 CDN/图片压缩/病毒扫描，单文件 6MB、每分享 8 个；管理员下架为软状态，**未做审计日志表**。
   - **账号与合规**：无 MFA、无邮箱/短信真实发送（沙箱返回 `dev_code`）、无“忘记密码”邮件重置（可验证码登录/管理员协助）、无第三方 OAuth 账号绑定解绑；登录失败限流在进程内存，重启即清；无隐私政策/数据导出与注销自助流程；演示账号与沙箱默认开启，**部署前必须改密码、关沙箱、换 `ZC_SECRET_KEY`**。
   - **文档导入**：支持 txt/md/docx/pdf 的文本抽取，扫描版 PDF 无 OCR；不处理 xlsx/pptx/图片；单文件 ≤2MB；复杂表格/版式可能丢失；识别为规则 + 可选 LLM 补缺，导入前必须人工核对；文档原文不持久化，但抽取字段与 `raw_notes` 会入库（仍建议不要上传含真实隐私/密钥的文档）。
   - **管理后台**：只有总览、用户（角色/禁用）、订单视图、社区内容（下架/恢复）；无退款、无发票、无人工调账 UI（`billing.grant_credits` 仅代码/测试级）、无管理员审计日志、无内容审核队列；管理员不能读取用户 Provider Key 明文。
   - **测试范围**：V3 的 E2E 与独立冒烟覆盖的是**沙箱链路**；真实 OAuth/支付、真实 BYOK 供应商计费、真实多实例并发未在无外部凭据环境验证；浏览器验证基于本机 Chromium 1440/390。
+- **V3.1 缓存限制（如实）**：
+  - **缓存命中是“前缀逐字相同”的前置条件，不保证供应商一定命中**：真实命中由厂商按模型/上下文/缓存 TTL 决定；本项目只负责把 13 条提示词排成“共享前缀 + 正文 + 尾注”，并如实解析厂商 usage 中的 `cached_tokens`；演示引擎的命中是本地按完整前缀标记模拟，不联网、不扣积分。
+  - **token 数为本地估算**：`estimate_tokens` 是确定性近似（非各模型 tokenizer）；`prefix_tokens`、节省与折扣基于该估算；真实成本以厂商 tokenizer 与账单为准，预算容差 15% 不覆盖计费精度。
+  - **折扣口径是演示规则**：缓存命中 token 按 10% 计价只是本地计费演示，并非任何厂商的真实定价；DeepSeek/OpenAI 等实际缓存计价不同，生产计费应改为按厂商价目表。
+  - **供应商差异**：解析覆盖 DeepSeek `prompt_cache_hit_tokens`、OpenAI `prompt_tokens_details.cached_tokens`、通用 `cached_tokens`/`cache_read_input_tokens`；未覆盖的字段（如某些 Anthropic 计数）记为 0 并回退旧计费（不伪造命中）；Bridge 外部 AI 需自行回填 `cached_tokens`/`usage` 才能显示缓存节省。
+  - **版式升级**：V3.1 改了版式，旧库提示词不自动重写；重新生成或 `--reset` 后切换；旧提示词仍可读/导出/执行，但缓存对齐与节省为 0（并提示版式升级）。种子提示词改为现场生成，无旧版静态文本；若回退到 V3.0 代码，V3.1 提示词正文仍可读但缓存注释不识别。
+  - **缓存键不含档位**：切档只重写正文、共享前缀继续复用；改共享字段/脱敏摘要会换 key 并断开对齐，需要重算受影响提示词才恢复；每项目单一共享前缀，不跨项目复用（避免串数据）；键唯一性依赖 `project.code`，改 code 会换键。
+  - **未做**：跨项目/跨用户前缀池、前缀压缩/摘要、按模型自动切换版式、缓存命中历史趋势图、按厂商真实价目表计费、提示词历史回滚。
 - 若使用 `--host 0.0.0.0` 或把 `data/workshop.db` 分享给他人，请先清除原始测试数据/改用空库与全新种子；V3 还请一并删除 `data/.secret_key`、`data/community_assets/`，并改掉演示账号密码。
 
 ---
@@ -498,6 +537,7 @@ python -m unittest tests.test_v3_exec -v         # V3 执行/Bridge 任务/计�
 - **社区完整化**：评论/关注/通知/举报、趋势榜与标签体系、全文检索（SQLite FTS5 或 Meilisearch）、Fork 上游更新合并与差异视图、图片 CDN 与对象存储、内容审核与申诉。
 - **文档与交付**：接 `python-docx`/PDF 导出与 A11 文档模板对齐；把运行/助手/执行审计摘要打包进交付 ZIP；支持导入 xlsx/pptx 与扫描 PDF OCR；文档导入支持“敏感字段自动脱敏后预览”。
 - **AI 能力**：把 V3 的 BYOK/平台执行从「跑提示词产出文本」升级为「产出结构化交付物并回写项目/成果」；接入语义级反馈归纳与模板自动优化（保留确定性规则为底线与回退）；为外部 AI 提供更多 MCP 工具（写回结果、关联成果、生成图纸）。
+- **缓存命中与成本运营**：接入真实模型 tokenizer 与各厂商缓存价目表（DeepSeek/OpenAI 等），把缓存命中率、节省积分、TTL 失效与真实成本做成看板；支持按模型自动选择提示词版式、跨项目/团队共享前缀池（在严格项目隔离下）、前缀版本迁移；为 Bridge/MCP 外部回填增加 usage 规范与校验。
 - **课程/团队包**：评分点/模板/知识卡做成可导入导出的课程包或团队规范包（`registry` 驱动的配置化）；项目模板、成员权限与脱敏策略分级（团队/课程/公开）。
 - **画布与 dry-run**：在画布上增加「模拟影响 / dry-run」：临时勾选字段或调整计划数据，预览将重算的 Agent 与版本，不真改档案；进一步做 Mermaid 图与 DDL/接口代码草稿联动。
 - **可观测与质量**：运行/执行指标看板（成功率、耗时、token/积分成本、失败原因）、错误追踪；端到端测试补真实登录/支付适配器契约测试，避免只测沙箱。
@@ -511,25 +551,45 @@ python -m unittest tests.test_v3_exec -v         # V3 执行/Bridge 任务/计�
 - 设计目标始终围绕你最初的那句话：**「每次用 AI 做项目都得走那些固定流程」**——把固定流程沉淀成模板、把模板变成互相咬合的 13 条提示词、把变更与反馈变成可迭代的闭环。名字取「智程」（智 + 工程流程）与「工坊」（可上手、可复用、可打磨）。
 - **V2 的交互范式参考了 [n8n](https://github.com/n8n-io/n8n)**（commit `06cd6372`）：画布/检查器、运行账本/步骤详情、held actions 与审批卡、工具轨迹与 guardrails 的思路；具体吸收与取舍见 [`docs/N8N-NOTES.md`](docs/N8N-NOTES.md)。n8n 仓库放在 `D:\Projects\_refs\n8n`，只读参考，**未复制任何 n8n 代码**；本项目仍是零依赖 Python 标准库 + 原生 ES Modules 的独立实现。
 - **V3 的多 Agent 协作**：v3-auth（鉴权/会话/成员）、v3-commerce（钱包/订单/Provider Key/LLM 网关）、v3-community（社区/Star/Fork/成果/附件）、v3-intake-exec（文档导入/执行/Bridge/MCP）四个后端 Agent 与 frontend-artisan（登录/社区/钱包/执行/后台前端）并行实现，主控负责契约、secure/rbac、store/presenter/server/seed 集成、旧测试适配与验收；全部模块测试与独立冒烟通过后由主控做端到端验证。
+- **V3.1 的缓存命中改造**：主控完成版式设计（共享前缀 / 键 / 对齐 / 预算收敛）、`prompt_cache.py`、内容层/编译器/校验器/编排/展示层接线与缓存 HTTP 测试；cache-exec 负责 usage 解析（DeepSeek/OpenAI 等缓存字段）、折扣计费、demo 命中、Bridge/MCP 透传与 45 项模块测试；frontend-artisan 负责 `cacheui.js`、流水线/画布/执行/Bridge/390 的缓存呈现与 55 项 E2E。设计取舍与限制见 [`docs/CACHE.md`](docs/CACHE.md)。
 - 祝下一次项目，不再从零凑提示词。
 
 ---
 
-## 14. 本轮 V3 的验证记录与截图索引
+## 14. 验证记录与截图索引（V3.1 / V3 / V2）
 
-- 截图：`docs/screenshots/` 共 150 张；V3 相关 46 张 `v3-*` = 桌面 1440 34 张 + 移动 390 12 张（登录/注册/扫码、社区/两栏详情/我的分享/私密分享/发布、钱包/支付/支付后、密钥/Provider/AI 设置、文档导入/导入建项、AI 执行/记录、Bridge、成员/只读、管理后台/用户/订单/分享/无权限、登录后工作台、390 移动端全套）；其中管理后台、订单、成员、私密发布等拍于 E2E 联调态（含临时用户/订单/分享），收尾已 reset 回干净种子；干净种子快照以 `v3-community-1440.png`、`v3-community-detail-1440.png`、`v3-wallet-1440.png` 等为准。V2 38 张、V1 与联调过程 66 张保留作历史。
-- 自动化：`python -m unittest discover -s tests -p "test_*.py"` → **426 OK**（约 30 秒；11 个测试文件：V1/V2 109 + V3 鉴权 70 / 计费 123 / 社区 40 / 导入 35 / 执行 49；`tests/_out_all.txt` 为本次全量输出，`tests/_out_http.txt` 为 V1 HTTP 留档，`tests/_out_v2.txt` 为 V2 留档）。
+- 截图：`docs/screenshots/` 共 157 张。V3/V3.1 相关 53 张 = 桌面 39 + 移动 390 14：V3.0 的 46 张 `v3-*`（登录/注册/扫码、社区/两栏详情/我的分享/私密分享/发布、钱包/支付/支付后、密钥/Provider/AI 设置、文档导入/导入建项、AI 执行/记录、Bridge、成员/只读、管理后台/用户/订单/分享/无权限、登录后工作台、390 移动端全套）与 V3.1 的 7 张 `v31-cache-*`（流水线缓存带与阅读器、画布检查器缓存卡、执行弹层/执行记录、Bridge、两张 390）；其中管理后台、订单、成员、私密发布等拍于 E2E 联调态（含临时用户/订单/分享），收尾已 reset 回干净种子；干净种子快照以 `v31-cache-pipeline-1440.png`、`v3-community-1440.png`、`v3-community-detail-1440.png`、`v3-wallet-1440.png` 等为准。V2 38 张、V1 与联调过程 66 张保留作历史。
+- 自动化：`python -m unittest discover -s tests -p "test_*.py"` → **477 OK**（约 30 秒；13 个测试文件：V1/V2 109 + V3 鉴权 70 / 计费 123 / 社区 40 / 导入 35 / 执行 49 + V3.1 缓存执行 45 / 缓存 HTTP 6；`tests/_out_all.txt` 为 V3 全量留档，V3.1 复验输出另存 `tests/_out_v3/full-run.log`）。
 - 独立冒烟：`tests/_v3_smoke.py` → **52/52**（临时库 + 临时端口 + 真实 MCP 子进程；覆盖鉴权/CSRF/成员/导入/社区 PATCH+DELETE/支付/密钥/执行/Bridge/MCP/管理/重置/越权；`tests/_out_v3_smoke.txt`）。
-- 真浏览器 V3 E2E：**147/147 PASS**（Playwright + Chromium，真 8787 + 干净种子起步，2026-12-26 07:51:42→07:55:42 约 4 分钟）；0 console error / 0 pageerror / 0 network anomaly；46 张截图；`tests/_out_v3/e2e-report.json`，日志 `%TEMP%\zc-mock\v3e2e-run14.log`；详见 §14.1。
-- 最终 reset 核对（全量测试后再次复核）：`GET /api/health` → `ok=true, version=3.0.0, v3=true, features.auth/community/billing/intake/ai_execution=true, projects=3`；demo 2 项目（ZC-2601 拾光集市 / ZC-2602 实验室设备预约）、主项目 13 fresh / stale 0 / 无 open 变更、社区公开分享 2 条、主项目 RUN 3 条、余额 3280；curator 1 个种子 Fork 项目；admin / curator 可登录；无 E2E 残留项目/分享/密钥/订单/任务。
-- 文档：接口 [`docs/API-V3.md`](docs/API-V3.md)；前端任务书与最终自测 [`docs/V3-BRIEF.md`](docs/V3-BRIEF.md)；专项验证 [`docs/V3-VERIFY.md`](docs/V3-VERIFY.md)；工程记录 [`docs/DESIGN.md`](docs/DESIGN.md) §14；n8n 参考 [`docs/N8N-NOTES.md`](docs/N8N-NOTES.md)。
-- **边界（如实说明）**：真实微信/QQ OAuth、真实微信/QQ/支付宝/银行卡支付、真实短信/邮件发送与真实 LLM 供应商计费均需外部凭据，本环境以**沙箱全流程 + 生产适配器占位 + 配置文档**交付，未声称完成真实交易/真实 OAuth；详见 §11。
+- 真浏览器 V3 E2E：**147/147 PASS**（Playwright + Chromium，真 8787 + 3.1.0 + 干净种子起步，2026-12-26 13:21:52→13:25:43 约 3 分 51 秒）；0 console error / 0 pageerror / 0 network anomaly；46 张截图；`tests/_out_v3/e2e-report.json`，日志 `tests/_out_v3/e2e-run2.log`；详见 §14.2。
+- 真浏览器 V3.1 E2E：**55/55 PASS**（2026-12-26 13:09–13:10，37.8s；真 8787 + 3.1.0 + 干净种子）；0 console error / 0 pageerror / 0 失败请求；7 张 `v31-cache-*`；`tests/_out_v3/v31-report.json`、`tests/_out_v3/v31-summary.md`；详见 §14.1。
+- 最终 reset 核对（V3.1 复验与 V3 回归复验后）：`GET /api/health` → `ok=true, version=3.1.0, v3=true, features.auth/community/billing/intake/ai_execution/prompt_cache=true, projects=3`；demo 2 项目（ZC-2601 拾光集市 / ZC-2602 实验室设备预约）、主项目 13 fresh / stale 0 / 无 open 变更 / 13/13 缓存对齐、社区公开分享 2 条、主项目 RUN 3 条、余额 3280、执行 0、API Key 0；curator 1 个种子 Fork 项目（ZC-2603）；admin / curator 可登录；无 E2E 残留项目/分享/密钥/订单/任务。
+- 文档：接口 [`docs/API-V3.md`](docs/API-V3.md)；缓存 [`docs/CACHE.md`](docs/CACHE.md)；前端任务书与最终自测 [`docs/V3-BRIEF.md`](docs/V3-BRIEF.md)；专项验证 [`docs/V3-VERIFY.md`](docs/V3-VERIFY.md)；工程记录 [`docs/DESIGN.md`](docs/DESIGN.md) §14（V3）与 §15（V3.1）；n8n 参考 [`docs/N8N-NOTES.md`](docs/N8N-NOTES.md)。
+- **边界（如实说明）**：真实微信/QQ OAuth、真实微信/QQ/支付宝/银行卡支付、真实短信/邮件发送与真实 LLM 供应商计费均需外部凭据，本环境以**沙箱全流程 + 生产适配器占位 + 配置文档**交付，未声称完成真实交易/真实 OAuth；缓存命中中的 token/节省为本地估算，真实供应商缓存计费以厂商口径为准（折扣口径见 `docs/CACHE.md`）；详见 §11。
 
-### 14.1 V3 浏览器 E2E 留档
+### 14.1 V3.1 缓存命中验证留档
 
-环境：Chromium（Playwright 1248）；桌面 1440×900、移动 390×844；真实 `http://127.0.0.1:8787` + V3 `3.0.0`，由干净种子起步、收尾自动 `POST /api/demo/reset` 并核对。脚本 `tests/_v3_e2e.js`（仓库内，`node tests/_v3_e2e.js`）；报告 `tests/_out_v3/e2e-report.json`；日志 `%TEMP%\zc-mock\v3e2e-run14.log`。
+环境：Python 3.14.7；Chromium（Playwright）；桌面 1440×900 / 移动 390×844；真实 `http://127.0.0.1:8787` + V3.1 `3.1.0`；干净种子起步、脚本收尾自动 `POST /api/demo/reset` 并核对。脚本 `tests/_v31_e2e.js`（仓库内，`node tests/_v31_e2e.js`）；报告 `tests/_out_v3/v31-report.json`；摘要 `tests/_out_v3/v31-summary.md`。
+
+**总结果：55/55 PASS**，console errors 0、pageerrors 0、network anomalies 0，耗时 37.8s，截图 7 张。
+
+- **1 流水线缓存带**：key `zc1:ZC-2601:bbfa82e76f`、对齐 13/13、前缀 1,181；页面显示 1,181 / 14,172 / 23.3% / 25.3% / 对齐 13/13；notice 为新文案（“共享字段或脱敏摘要变化会换新键”“切换档位只重算正文，共享前缀继续复用”）；13 个 Agent 行 chip 全部“前缀 1,181 · 已对齐”；阅读器 pill“共享前缀 1,181 tok · 已对齐”；切“原文”可见 `<!-- ZC-CACHE key=... prefix_tokens=1181 hash=bbfa82e76f157647 -->`；API 核对 13 条提示词前 1,200 字符逐字相同、`prompt.cache` 一致（`prefix_tokens=1181`、`prefix_chars=1480`）、无“版式升级”stale。
+- **2 画布与检查器**：26 个节点缓存小标（桌面 + 移动副本）全部已对齐；A01/A03 检查器缓存卡显示“共享前缀 1,181 tok · 已对齐 / 对齐 13/13 / key / 前缀 TOKEN 1,181 / **前缀字符 1,480** / 版本匹配=已匹配 / standard · zc-cache-v1”；无 upgrade/mismatch 误报；1440 无横向溢出。
+- **3 AI 执行（demo）**：弹层目标提示词含“共享前缀 1,181”；结果徽章“缓存命中 1,181 tok · 24.3% · 理论省 1 积分”+ demo 注记；API `cached_tokens=1181, cache_hit=true, cache_hit_rate≈0.2431, cache_savings_credits=1, credits=0`；执行记录首行徽章。
+- **4 Bridge**：API Key 认领 → 回填（`cached_tokens=1181`）→ `task.execution` 缓存字段 → 任务详情徽章“缓存命中 1,181 tok · 24.1% · 理论省 1 积分”。
+- **5 回归与移动端**：V2 总览/运行记录/图纸（Mermaid SVG 正常）无错误页；390 流水线缓存带 + 13 行 chip、390 画布检查器缓存卡均无横向溢出（`doc=390 vw=390`）。
+- **6 收尾 reset**：`POST /api/demo/reset` → 200；demo 2 项目；主项目 13 已生成/最新、无 open 变更、缓存 13 对齐（key 不变）；社区 2 公开；主项目 3 RUN；余额 3280；API Key 清空；admin 可登录。
+- **切档 / 字段变更 / 单节点 / 执行解码**：由 `tests/test_v3_cache_api.py` 6 项直接覆盖（切档保留共享前缀与 13/13 对齐、改字段后 key 变化/对齐断开、重生成后恢复、单节点重生成保持前缀与对齐、demo 执行缓存字段）；`tests/test_v2_core.py` 覆盖助手指令下 A03 切档与 token 预算。
+- **卷面结论（如实）**：演示引擎的 `cached_tokens` 来自真实完整前缀标记的本地模拟；BYOK/平台真实供应商的缓存命中字段仅按厂商 usage 解析（DeepSeek `prompt_cache_hit_tokens`、OpenAI `prompt_tokens_details.cached_tokens` 等），无 Key 环境未做真实厂商计费验证；模块测试 `test_v3_cache_exec.py` 45 项用假供应商响应覆盖。
+- **联调中修复并复验**：① 旧截图缓存 notice 仍为“档位变化会换新键”/前缀字符为空 → 修 `presenter._cache_view` 补 `prefix_chars`、重启 8787 并以 `--reset` 切新文案 + 新种子，`v31-cache-*` 全部重拍；② `test_v2_core` 两处 token 断言随新预算更新（4960→4893、4558→4492）。
+
+### 14.2 V3 浏览器 E2E 留档
+
+环境：Chromium（Playwright 1248）；桌面 1440×900、移动 390×844；真实 `http://127.0.0.1:8787` + V3.1 `3.1.0`，由干净种子起步、收尾自动 `POST /api/demo/reset` 并核对。脚本 `tests/_v3_e2e.js`（仓库内，`node tests/_v3_e2e.js`）；报告 `tests/_out_v3/e2e-report.json`；日志 `tests/_out_v3/e2e-run2.log`（2026-12-26 13:21:52→13:25:43）。
 
 **总结果：147/147 全过**，console errors 0、pageerrors 0、network anomalies 0，截图 46 张；`RESULT: ALL GREEN`（exit 0）。
+
+- **V3.1 回归适配**：顶栏在窄屏隐藏成员/执行按钮后，成员管理入口收进用户菜单；E2E 的移动端成员步骤改为「打开用户菜单 → 项目成员」，产品功能不变，其余 147 项在 V3.1 版式下全部通过。
 
 - **0 种子核对**：健康检查、demo 登录、2 项目 / 13 fresh / 社区 2 公开 / 3 RUN / 余额 3280。
 - **1 登录与账号**：密码登录、错误密码 401、注册新账号、验证码登录（沙箱 `dev_code`）、微信 + QQ 沙箱扫码（轮询确认 → 一次性 login_code → 会话）、登出；OAuth 状态防重放。
@@ -549,7 +609,7 @@ python -m unittest tests.test_v3_exec -v         # V3 执行/Bridge 任务/计�
 - **联调中修复并复验**：① `PATCH/DELETE /api/community/showcases/{id}` 被 `GET` 详情分支遮蔽返回 405（`app/server.py` L536 补 `method == "GET"`）→ 修复后 200；② `account.js` 的 `store.agentByKey` 引用错误 → 改为 `agentByKey` 导出；③ 新建项目识别统计硬编码 `/12` → 改用 `stats.filled / stats.total_fields`（22）；④ 登录页演示账号密码按 `/api/auth/config` 的 `demo_accounts[].password` 逐账号显示；⑤ 私有发布 E2E 改用新项目 + 发布选择器并兜底关闭确认层。
 - **已知/边界**：MCP 配置与 curl 为页面静态说明；E2E 以真实 API Key 走 HTTP 认领/回填（MCP 进程由独立冒烟验证）；提示词历史仍只读（无回滚端点）；管理后台按约定收敛（用户 role/status、订单只读、分享下架/恢复）；演示引擎不联网不扣积分；真实 OAuth/支付/LLM 未在无凭据环境验证。
 
-### 14.2 V2 浏览器 E2E 留档（历史）
+### 14.3 V2 浏览器 E2E 留档（历史）
 
 > 以下为 V2（2.0.0）交付时的验证留档；V3 回归确认 V2 视图与交互未回退。
 
@@ -568,3 +628,36 @@ python -m unittest tests.test_v3_exec -v         # V3 执行/Bridge 任务/计�
 - **收尾修复并在终验确认**：① EVM 的 SPI/CPI 状态徽记与仪表标记重叠 → 徽记回数值旁、标记留轨道上方；② 档案字段「必填」小字溢出成幽灵「填」→ `.field__req` 只保留朱砂圆点；③ 画布节点检查器补 `generated_at`；④ `assistant.js` 读取 `a.preview ?? payload.preview`，修复已执行卡 `6800→6800`；⑤ 流水线「重算待办」预检，避免无待办空 run。
 - **最终 reset 核对**：`/api/health` → `ok=true, version=2.0.0, v2=true, version_2=true, runs=true`；主项目 13 fresh、stale 0、runs=3（`generate_all/seed/13`、`regenerate/seed/13`、`regenerate/seed/11`）、budget 6400、changes 2 全 closed / 无 open、feedback 5 / suggestions 5、assistant session `null`；次项目 5 条 / changes 0 / feedback 0；画布 52 边（12+40）。
 - **已知/说明**：无未解决问题；确认与重算为两步（确认=改档案+建 CHG+标记待重算，再由「重算受影响提示词」触发闭环），草稿文案已明确「不会自动重算」；无回滚端点，版本历史只读（复制/下载/回看），与早前裁决一致。
+
+---
+
+## 15. 下一轮 V3.1：提示词缓存命中
+
+> 需求原话（2026-12-26 08:36）：**“提示词考虑缓存命中”**。本节记录这一轮“为什么要改、怎么改、改成了什么、如何验证、边界在哪”。完整口径与接口见 [`docs/CACHE.md`](docs/CACHE.md)、`docs/API-V3.md` §4.11 / §5.6、`docs/DESIGN.md` §15、`docs/V3-VERIFY.md` §9。
+
+### 15.1 问题与判断
+
+- 13 条提示词同属一个项目，原先每条都是“随生成时间/版本/上下文哈希变化的头 → 项目全文 → 规则 → 任务 → 上游 → 尾”，导致：① 同一项目重新生成/切档/迭代时，文首即变化，供应商前缀缓存无法复用；② 每条都重复承载项目全文与全部全局规则；③ 用户看不出“哪些内容会被模型缓存、能省多少”，执行记录也只记总 token。
+- 判断：**提示词是最典型的可缓存前缀场景**——稳定系统指令 + 共享项目快照 + 共享规则应放最前且逐字一致，易变信息（生成时间、版本、key、上游版本、变更/反馈、尾注）后置。缓存优化不等于“缩短提示词”，而是重排“什么在前、什么后置”。
+
+### 15.2 方案（V3.1，`zc-cache-v1`）
+
+- 每条提示词固定四段：`共享缓存前缀`（13 条逐字相同：项目快照 ≤1,200 字符 + 全局约束/验收/禁用 + 核心档案摘要 + 脱敏数字）→ `工序正文`（任务、必需章节、上游交付物、检查清单）→ `运行信息`（生成时间、版式、详细档、预算）→ `尾注`（`ZC-BIND` 上下文指纹）。
+- 共享前缀首行放 HTML 注释标记 `<!-- ZC-CACHE key=... prefix_tokens=... hash=... -->`；键为 `zc1:<项目编号>:<共享字段/设置/脱敏摘要哈希前10位>`——**不含档位、版本、时间、上游版本**；切档只重写正文，共享前缀继续复用；改共享字段/脱敏摘要才换键。
+- `app/prompt_cache.py` 是单一事实源：`cache_key`、`build_cache_prefix`、`extract_prefix`、`parse_cache_marker`、`cache_hit_rate`、`cache_savings`、`project_cache_summary`、`prompt_cache_info`、`cache_alignment`；`compiler` 注入前缀并在生成后解析出 `cache` 元数据，`validator` 新增“共享缓存前缀”检查，`presenter` 输出项目级 `cache` 与每条提示词 `cache`，`/api/meta` 暴露 `cache` 契约。
+- 执行与计费：`llm.cache_usage_tokens` 解析 DeepSeek/OpenAI/通用缓存字段；`billing` 对命中 token 按 10% 计价（`CACHE_HIT_DISCOUNT=0.1`，无缓存时与旧公式逐值一致）；`executor` 落库 `cached_tokens` 并输出 `cache_hit` / `cache_hit_rate` / `cache_savings_credits`；Bridge/MCP 支持回填 `cached_tokens`；demo 引擎按真实前缀标记模拟命中（不联网、不扣积分、`credits=0`）。
+- 界面：流水线顶部缓存带（13 条共用 1,181 token 前缀 / 预计节省 14,172 / 23.3% / 前缀占比 25.3% / key / 对齐 13/13）；13 个 Agent 行 chip；阅读器“共享前缀”pill 与原文 marker；画布节点小标 + 检查器缓存卡（前缀 token/字符、版本匹配、档位/布局）；执行弹层/执行记录/Bridge 任务徽章（缓存命中 tok、命中率、理论节省、demo 注记）；390 布局；旧提示词缺省/不可缓存时优雅降级不渲染。
+
+### 15.3 结果（干净种子，2026-12-26 12:22 左右）
+
+- 主项目（ZC-2601）：13 条提示词前缀 **1,181 tokens / 1,480 字符**，key `zc1:ZC-2601:bbfa82e76f`，对齐 13/13，总 60,732 tokens，预计节省 14,172（23.3%），前缀占比 25.3%；单条 4,246–4,930 tokens。
+- 次项目（ZC-2602）：5 条，前缀 1,126 tokens，对齐 5/5，总 23,266，预计节省 4,504（19.4%）。
+- 演示执行 A02：`cached_tokens=1181`、`input_tokens=4859`、命中率 24.31%、理论省 1 积分、实际扣 0（demo）；Bridge 回填 1,181 → 24.1%、理论省 1 积分。
+- 测试：全量 **477 OK**；`tests/test_v3_cache_exec.py` 45 + `tests/test_v3_cache_api.py` 6；V3.1 E2E **55/55**；`tests/_v31_e2e.js`、`tests/_out_v3/v31-report.json`、`tests/_out_v3/v31-summary.md`。
+- 文档：`docs/CACHE.md`（设计/键/口径/接口/边界）、`docs/DESIGN.md` §15、`docs/API-V3.md` §4.11 / §5.6、`docs/V3-VERIFY.md` §9、`docs/prompt-samples/` 重新生成、`tests/_out_v3/` 留档。
+
+### 15.4 适用边界（与 §11 一致）
+
+- 真实缓存命中由模型厂商决定；本项目保证“前缀逐字相同”并提供可验证的键/对齐/节省估算；演示引擎命中为本地模拟，BYOK/平台仅按真实 usage 解析、不伪造；缓存折扣是演示规则，非厂商真实计价。
+- 缓存优化不改变 13 条提示词的事实、约束、章节与质检；只调整顺序与共享结构；旧库与旧提示词向后兼容（可读/可导出/可执行，缓存对齐为 0 并提示版式升级）。
+- 未做：跨项目缓存池、提示词历史回滚、按模型自动版式、真实厂商价目表、缓存趋势看板。

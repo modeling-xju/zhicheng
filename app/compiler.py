@@ -17,7 +17,7 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
-from . import registry, services
+from . import prompt_cache, registry, services
 from .content.common import BuildContext, estimate_tokens, feedback_block
 from .engine import evm as evm_engine
 from .engine import masking as masking_engine
@@ -285,7 +285,8 @@ class Compiler:
         fields = set(agent["fields"])
         field_part = {field: safe.get(field) for field in registry.PROJECT_META_FIELDS if field in fields}
         payload: dict[str, Any] = {
-            "schema": "zc-ctx-v1",
+            "schema": "zc-ctx-v2",
+            "cache_layout": prompt_cache.CACHE_LAYOUT,
             "project_id": safe.get("id"),
             "code": safe.get("code"),
             "agent": agent_key,
@@ -408,6 +409,19 @@ class Compiler:
             raise CompileError(f"Agent {agent_key} 内容 Builder 返回空文本")
         tokens = estimate_tokens(text)
         agent_meta = agent.get("_meta", {})
+        parsed = prompt_cache.parse_cache_prefix(text)
+        cache_info = None
+        if parsed and parsed.get("at_start"):
+            cache_info = {
+                "layout": parsed["layout"],
+                "key": parsed["key"],
+                "prefix_hash": parsed["prefix_hash"],
+                "prefix_tokens": parsed["prefix_tokens"],
+                "prefix_chars": parsed["prefix_chars"],
+                "cacheable": True,
+                "shared_fields": list(prompt_cache.SHARED_FIELDS),
+                "detail": ctx.detail,
+            }
         return {
             "agent_key": agent_key,
             "text": text,
@@ -418,6 +432,7 @@ class Compiler:
             "context_hash": ctx.context_hash,
             "fingerprint": ctx.fingerprint,
             "meta": agent_meta,
+            "cache": cache_info,
             "ctx": ctx,
             "prepared": prepared,
         }
