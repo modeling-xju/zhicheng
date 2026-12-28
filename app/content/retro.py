@@ -444,7 +444,7 @@ def _change_example(ctx: BuildContext, state: str, event: dict | None, info: dic
         note = f"**示例（以当前已闭环变更 `{event.get('id', '')}` 为例；字段值来自上下文、已脱敏，实际以本次输出为准）**"
     else:
         rows = [
-            ("监控指标", f"字段 diff（范围/实体/目标用户）、EVM（SPI/CPI）、接口 5xx 与 P95、反馈均分、迁移失败与回滚次数；覆盖 {scope_short}。"),
+            ("监控指标", f"字段 diff（范围/实体/目标用户）、EVM（SPI/CPI）、接口 5xx 与 P95、迁移失败与回滚次数、评审记录；覆盖 {scope_short}。"),
             ("触发规则", "任一需求字段变更 → 生成变更单（编号 `CHG-xx`）并复算影响映射；SPI<0.95 或 CPI<0.95 → A03 复算 + A12 范围止损；"
                       "接口/DB 变更 → A05 迁移 + A07 `DIFF-API` + A08 回滚点。"),
             ("影响映射", "字段→Agent 示例：范围/实体→A01–A13 直接；目标用户→A01–A07、A09–A13 直接、A08 传递；数据库→A05 直接，A06/A07/A09/A10/A11 传递（按实际矩阵复算）。"),
@@ -517,8 +517,7 @@ def build_change(ctx: BuildContext) -> str:
     impact_brief = _impact_brief(event) if event else "直接/传递待按字段映射"
 
     role = (
-        f"你是变更感知 Agent（A12），负责「{name}」的变更单、影响矩阵、重生成顺序与同步/回归/审计，"
-        f"按「{state_cn}」分支输出，为 A13、A11 与 A03 提供依据。"
+        f"你是变更感知 Agent（A12），负责「{name}」的变更单、影响矩阵、重生成顺序与同步/回归/审计，按「{state_cn}」分支输出。"
     )
 
     if state == "open" and event:
@@ -582,12 +581,11 @@ def build_change(ctx: BuildContext) -> str:
         )
     else:
         note_task = (
-            f"`CHG-NOTE`：无变更说明（不写具体变更编号）：给监控指标（字段 diff、EVM、接口错误率/P95、反馈均分、迁移失败）、触发阈值与基线快照；"
-            f"覆盖范围：{scope}；实体：{entities}；用户：{users}。"
+            f"`CHG-NOTE`：无变更说明（不写具体变更编号）：给监控指标（字段 diff、EVM、接口 5xx/P95、迁移失败、评审记录）、触发阈值与基线快照；范围 {scope}；实体 {entities}。"
         )
         impact_task = (
             "`IMPACT`：字段→Agent 影响映射（范围/实体/目标用户/数据库/技术栈分别触发哪些直接/传递 Agent）；"
-            "传递判定规则：未直接读字段但上游产物变化需重生成（如 A08 依赖 A05/A09、A10 依赖 A03/A05/A09、A11 依赖全部上游），并给触发后复算方法。"
+            "传递判定：未直读字段但上游变化需重生成（如 A08 依赖 A05/A09、A10 依赖 A03/A05/A09、A11 依赖全部上游），给触发后复算方法。"
         )
         order_task = (
             "`ORDER`：重生成预案：触发后按 A01→A02→A03→A04→A05→A06/A07→A08/A09→A10→A11→A12/A13 分批，"
@@ -911,10 +909,16 @@ def build_feedback(ctx: BuildContext) -> str:
         "用统计与标签说话、防过拟合，为 A11、A12 与下一轮生成提供依据。"
     )
 
+    _ai_domain = any(w in " ".join([name, *project_scope(ctx), *project_entities(ctx)]) for w in ("提示词", "评测", "模型", "Prompt", "Eval"))
+    evidence = (
+        "证据源：缺陷单（Defect）、评测运行（EvalRun）、评分卡（RubricItem）；无数据标注「待接入」，不编造。"
+        if _ai_domain
+        else "证据源：问题/缺陷记录、测试运行记录、评分项；无数据标注「待接入」，不编造。"
+    )
     if fb["has"]:
         review_task = (
-            f"`REVIEW`：总体复盘：结合项目范围（{scope}）与实体（{entities}），用样本量/均分/结果分布/标签分布/按 Agent 均分"
-            f"（{fb['by_agent_text']}）与低分评论（{fb['comment_brief']}）给总体结论、亮点与问题；结论必须引用具体反馈。"
+            f"`REVIEW`：总体复盘：结合范围（{scope}），用样本量/均分/结果分布/标签分布/按 Agent 均分"
+            f"（{fb['by_agent_text']}）与低分评论（{fb['comment_brief']}）给总体结论、亮点与问题；结论必须引用具体反馈；{evidence}"
         )
         root_task = (
             f"标签根因：逐标签（{fb['tag_short']}）写 现象→根因（模板缺口/约束缺失/示例缺失/上下文不足/预算错配）→影响 Agent→修订落点"
@@ -942,10 +946,10 @@ def build_feedback(ctx: BuildContext) -> str:
     else:
         review_task = (
             f"`REVIEW`：空反馈基线复盘：说明 0 条反馈；给基线指标（三档预算 3200/5000/6800、默认档位、评分点覆盖）与首轮采集方案"
-            f"（渠道/字段/频率/样本量），采集范围优先覆盖 {scope} 与 {entities}；不编造均分、标签或系统建议。"
+            f"（渠道/字段/频率/样本量），采集范围优先覆盖 {scope} 与 {entities}；{evidence}不编造均分、标签或系统建议。"
         )
         root_task = (
-            "标签根因方法：给标签字典与根因分析模板（现象→根因→修订落点），作为首轮采集后的分析框架；"
+            evidence + "标签根因方法：给标签字典与根因分析模板（现象→根因→修订落点），作为首轮采集后的分析框架；"
             "不预判具体标签或 Agent 问题。"
         )
         template_task = (
@@ -968,11 +972,11 @@ def build_feedback(ctx: BuildContext) -> str:
         )
         concise_plan = "`ITER-PLAN`+`METRIC`：采集→基线→试点修订→复采；指标、负责人、时间盒与回退；含防过拟合与 A12 闭环/遗留风险（如有）。"
 
-    loop_task = f"变更闭环联动：{loop_extra}" if loop_extra else ""
+    loop_task = f"变更闭环：{loop_extra}" if loop_extra else ""
     tasks = [item for item in [review_task, root_task, template_task, pref_task] if item]
     tasks.extend(
         [
-            "`ITER-PLAN`：迭代优先级（P0/P1/P2 × 影响 × 成本）与排期；每项含改动→回归→复采→指标阈值，负责人/时间盒/回退方案；先用 1–2 个 Agent 试点再推广。",
+            "`ITER-PLAN`：迭代优先级（P0/P1/P2 × 影响 × 成本）与排期；每项含改动→回归→复采→指标阈值、负责人/时间盒/回退；先用 1–2 个 Agent 试点再推广。",
             "`METRIC`+防过拟合：建立基线与目标指标（均分、一次通过率、返工率、标签频次、平均 token、时延）；样本量<3 或单条反馈只作线索、标置信度；保留反例与跨项目/档位验证；联动 A12 变更闭环与 A11 文档留痕。",
         ]
     )
@@ -994,11 +998,11 @@ def build_feedback(ctx: BuildContext) -> str:
 
     if fb["has"]:
         acceptance = [
-            f"`REVIEW` 基于当前反馈统计（{fb['count']} 条、均分 {fb['avg']}、结果分布、标签分布、按 Agent 均分）并引用具体评论；不编造反馈。",
+            f"`REVIEW` 基于当前反馈统计（{fb['count']} 条、均分 {fb['avg']}、结果分布、标签分布、按 Agent 均分），引用具体评论；不编造反馈。",
             f"标签根因覆盖出现的问题标签（{fb['tag_short']}），每条含现象→根因→修订落点；未出现标签不硬凑。",
             f"`TEMPLATE` 逐 Agent、逐段落给修订，覆盖被反馈 Agent（{fb['agent_ids']}），标对应评分点与验收变化。",
-            f"`PREF` 对系统建议（{fb['sug_ids']}）逐条采纳/修正/驳回并给理由；偏好项含详细度、预算、示例/额外检查；不以降预算掩盖内容缺口。",
-            "`ITER-PLAN` 含 P0/P1/P2、指标与阈值、时间盒、验证与回退；`METRIC` 含基线与防过拟合（样本量/置信度/反例）。",
+            f"`PREF` 对系统建议（{fb['sug_ids']}）逐条采纳/修正/驳回并给理由；含详细度/预算/示例/额外检查；不以降预算掩盖缺口。",
+            "`ITER-PLAN` 含 P0/P1/P2、指标阈值、时间盒与回退；`METRIC` 含基线与防过拟合（样本量/置信度/反例）。",
         ]
         concise_acceptance = [
             f"`REVIEW`+根因：基于 {fb['count']} 条、均分 {fb['avg']} 与标签分布，覆盖出现标签（{fb['tag_short']}）的现象→根因→落点，引用具体评论。",
@@ -1022,11 +1026,11 @@ def build_feedback(ctx: BuildContext) -> str:
         ]
 
     if loop_extra and fb["has"]:
-        acceptance.append(f"变更闭环联动：{loop_extra}")
+        acceptance.append(f"变更闭环：{loop_extra}")
 
     constraints = [
         "只基于 `ctx.feedback` 的统计/标签/评论与 `active_change` 状态；不编造反馈、均分、标签或系统建议；0 条或样本<3 时如实标注低置信。",
-        f"模板修订落到具体 Agent 与段落并给可执行改法；尊重三档预算 3200/5000/6800 与课程评分点（{clean_text(ctx.labels.get('course_profile')) or '课程要求'}），不以空话代替。",
+        f"模板修订落到 Agent 与段落并给可执行改法；尊重三档预算 3200/5000/6800 与课程评分点（{clean_text(ctx.labels.get('course_profile')) or '课程要求'}），不以空话代替。",
         "防过拟合：单条反馈仅作线索，至少跨 2 轮或跨项目/档位验证；保留反例与回退方案，不逐字打补丁。",
         "与 A12 变更闭环、A11 文档留痕联动；偏好调整说明对详细度/预算/示例/额外检查的影响；不写真实 PII 或虚构评价人。",
     ]

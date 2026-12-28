@@ -1,0 +1,182 @@
+{
+  "items": [
+    {
+      "id": "fb_eaa38efb9a54",
+      "project_id": "p_4052b5f18b5a",
+      "agent_key": "feedback",
+      "agent_id": "A13",
+      "agent_name": "反馈迭代 Agent",
+      "rating": 3,
+      "outcome": "partial",
+      "outcome_label": "部分可用，需要修改",
+      "issue_tags": [
+        "missing_detail"
+      ],
+      "issue_tag_labels": [
+        "缺少关键细节"
+      ],
+      "comment": "没有反馈时只说暂无采集，缺少缺陷单/评测/评分卡的证据来源；希望明确标待接入，不要编造复盘结论。",
+      "prompt_version": 1,
+      "created_at": "2026-12-28T09:54:35+08:00"
+    },
+    {
+      "id": "fb_c58fc2d28e1d",
+      "project_id": "p_4052b5f18b5a",
+      "agent_key": "backend",
+      "agent_id": "A07",
+      "agent_name": "后端开发 Agent",
+      "rating": 3,
+      "outcome": "partial",
+      "outcome_label": "部分可用，需要修改",
+      "issue_tags": [
+        "missing_detail"
+      ],
+      "issue_tag_labels": [
+        "缺少关键细节"
+      ],
+      "comment": "接口、事务与日志结构可用，但技术栈仍写了 FastAPI/Nginx；实际项目是标准库+本地运行，需要人工改写。",
+      "prompt_version": 1,
+      "created_at": "2026-12-28T09:54:35+08:00"
+    },
+    {
+      "id": "fb_01f25d3541c8",
+      "project_id": "p_4052b5f18b5a",
+      "agent_key": "privacy",
+      "agent_id": "A01",
+      "agent_name": "脱敏预检 Agent",
+      "rating": 4,
+      "outcome": "success",
+      "outcome_label": "有效，可直接使用",
+      "issue_tags": [],
+      "issue_tag_labels": [],
+      "comment": "脱敏对照与字段边界清楚，可以直接作为后续环节的上下文；执行时没有再出现真实手机号。",
+      "prompt_version": 1,
+      "created_at": "2026-12-28T09:54:35+08:00"
+    }
+  ],
+  "summary": {
+    "count": 3,
+    "avg_rating": 3.33,
+    "outcomes": {
+      "success": 1,
+      "partial": 2,
+      "failed": 0
+    },
+    "tags": {
+      "missing_detail": 2
+    },
+    "by_agent": [
+      {
+        "agent_key": "privacy",
+        "agent_id": "A01",
+        "agent_name": "脱敏预检 Agent",
+        "count": 1,
+        "avg_rating": 4.0,
+        "top_tags": []
+      },
+      {
+        "agent_key": "backend",
+        "agent_id": "A07",
+        "agent_name": "后端开发 Agent",
+        "count": 1,
+        "avg_rating": 3.0,
+        "top_tags": [
+          "missing_detail"
+        ]
+      },
+      {
+        "agent_key": "feedback",
+        "agent_id": "A13",
+        "agent_name": "反馈迭代 Agent",
+        "count": 1,
+        "avg_rating": 3.0,
+        "top_tags": [
+          "missing_detail"
+        ]
+      }
+    ],
+    "items": [
+      {
+        "id": "fb_eaa38efb9a54",
+        "project_id": "p_4052b5f18b5a",
+        "agent_key": "feedback",
+        "agent_id": "A13",
+        "agent_name": "反馈迭代 Agent",
+        "rating": 3,
+        "outcome": "partial",
+        "outcome_label": "部分可用，需要修改",
+        "issue_tags": [
+          "missing_detail"
+        ],
+        "issue_tag_labels": [
+          "缺少关键细节"
+        ],
+        "comment": "没有反馈时只说暂无采集，缺少缺陷单/评测/评分卡的证据来源；希望明确标待接入，不要编造复盘结论。",
+        "prompt_version": 1,
+        "created_at": "2026-12-28T09:54:35+08:00"
+      },
+      {
+        "id": "fb_c58fc2d28e1d",
+        "project_id": "p_4052b5f18b5a",
+        "agent_key": "backend",
+        "agent_id": "A07",
+        "agent_name": "后端开发 Agent",
+        "rating": 3,
+        "outcome": "partial",
+        "outcome_label": "部分可用，需要修改",
+        "issue_tags": [
+          "missing_detail"
+        ],
+        "issue_tag_labels": [
+          "缺少关键细节"
+        ],
+        "comment": "接口、事务与日志结构可用，但技术栈仍写了 FastAPI/Nginx；实际项目是标准库+本地运行，需要人工改写。",
+        "prompt_version": 1,
+        "created_at": "2026-12-28T09:54:35+08:00"
+      },
+      {
+        "id": "fb_01f25d3541c8",
+        "project_id": "p_4052b5f18b5a",
+        "agent_key": "privacy",
+        "agent_id": "A01",
+        "agent_name": "脱敏预检 Agent",
+        "rating": 4,
+        "outcome": "success",
+        "outcome_label": "有效，可直接使用",
+        "issue_tags": [],
+        "issue_tag_labels": [],
+        "comment": "脱敏对照与字段边界清楚，可以直接作为后续环节的上下文；执行时没有再出现真实手机号。",
+        "prompt_version": 1,
+        "created_at": "2026-12-28T09:54:35+08:00"
+      }
+    ],
+    "suggestions": [
+      {
+        "id": "S-DETAILED",
+        "title": "默认档位切到详尽",
+        "priority": "medium",
+        "rationale": "有 2 条反馈指出细节不足，且没有“过长”反馈；详尽档会追加示例与扩展检查，预算约 6.8k tokens。",
+        "action": "将生成偏好切换为「详尽」，预算 6800 tokens。",
+        "patch": {
+          "detail_level": "detailed",
+          "token_budget": 6800
+        },
+        "evidence": [
+          "missing_detail×2",
+          "A07 后端开发 Agent",
+          "A13 反馈迭代 Agent"
+        ],
+        "agents": [
+          "backend",
+          "feedback"
+        ]
+      }
+    ]
+  },
+  "settings": {
+    "detail_level": "standard",
+    "token_budget": 5000,
+    "include_examples": true,
+    "extra_checks": []
+  }
+}

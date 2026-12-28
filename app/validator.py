@@ -46,6 +46,7 @@ STACK_MARKERS = {
         "vanilla": ["原生 HTML", "原生"],
     },
     "backend_stack": {
+        "stdlib": ["Python 标准库", "标准库", "http.server", "sqlite3"],
         "fastapi": ["FastAPI"],
         "spring": ["Spring Boot", "Spring"],
         "flask": ["Flask"],
@@ -57,6 +58,83 @@ STACK_MARKERS = {
         "sqlite": ["SQLite"],
     },
 }
+
+# 部署方式识别词（用于检测“选了本地单机却要求 Nginx/Docker”这类冲突）
+DEPLOY_MARKERS = {
+    "docker": ["Docker Compose", "Docker", "Kubernetes", "容器编排", "容器化"],
+    "server": ["systemd", "Nginx", "Linux 单机"],
+    "cloud": ["云服务器", "云主机", "阿里云", "腾讯云", "AWS", "ECS", "对象存储"],
+    "serverless": ["Serverless", "云函数", "Vercel", "Netlify"],
+    "local": ["本地单机进程", "python run.py", "本机直接运行"],
+}
+
+_STACK_BREAK_RE = re.compile(r"[。；;\n]")
+_STACK_NEG_RE = re.compile(
+    r"(?:不引入|不使用|不采用|不依赖|不需要|不启用|不用|不得使用|禁止|避免|无需|"
+    r"零第三方|零依赖|无\s*(?:需)?|没有|非|不是|不选|不运行|不部署|不提供)"
+)
+
+
+def _stack_negated(text: str, pos: int) -> bool:
+    """命中词是否处于同一小句的否定/排除语境（如「不依赖 Nginx/容器」）。"""
+    cut = 0
+    for m in _STACK_BREAK_RE.finditer(text, 0, pos):
+        cut = m.end()
+    return bool(_STACK_NEG_RE.search(text[cut:pos]))
+
+
+def _unnegated_hits(markers: list[str], text: str) -> list[str]:
+    hits: list[str] = []
+    for marker in markers:
+        for m in re.finditer(re.escape(marker), text):
+            if not _stack_negated(text, m.start()):
+                hits.append(marker)
+                break
+    return hits
+
+
+# 只扫描显式声明栈/约束的行；项目背景里的举例（如「Vue/React/uni/vanilla」）
+# 和禁止事项里的反例（如「SQLite 不得写 MySQL 语法」）不应算作技术栈冲突。
+_STACK_DECL_RE = re.compile(
+    r"(?:技术栈锁定|技术栈|与声明栈|STACK|栈|前端|后端|数据库|部署)\s*[*_`）)]*\s*[：:]"
+    r"|\|\s*(?:技术栈|STACK)\s*\|"
+)
+
+
+def _stack_decl_text(text: str) -> str:
+    return "\n".join(line for line in text.splitlines() if _STACK_DECL_RE.search(line))
+
+
+def _stack_issues(agent: dict, data: dict, text: str) -> tuple[list[str], list[str]]:
+    """返回 (缺失的已选栈, 冲突的未选栈)。冲突检测限定在显式栈声明行内。"""
+    stack_fields = [field for field in ("frontend_stack", "backend_stack", "database") if field in agent["fields"]]
+    stack_missing: list[str] = []
+    for field in stack_fields:
+        value = str(data.get(field, ""))
+        markers = STACK_MARKERS.get(field, {}).get(value)
+        if markers and not any(marker in text for marker in markers):
+            stack_missing.append(registry.option_label(field, value))
+    decl_text = _stack_decl_text(text)
+    conflict_notes: list[str] = []
+    for field in ("frontend_stack", "backend_stack", "database", "deployment"):
+        if field not in agent["fields"]:
+            continue
+        selected = str(data.get(field, ""))
+        if not selected:
+            continue
+        marker_map = DEPLOY_MARKERS if field == "deployment" else STACK_MARKERS.get(field, {})
+        if not marker_map:
+            continue
+        for value, markers in marker_map.items():
+            if value == selected:
+                continue
+            hits = _unnegated_hits(markers, decl_text)
+            if hits:
+                conflict_notes.append(
+                    f"未选 {registry.option_label(field, value)}，却出现「{'、'.join(hits)}」"
+                )
+    return stack_missing, conflict_notes
+
 
 REQUIRED_SECTIONS = [
     ("## 1. 角色", "角色"),
@@ -93,6 +171,25 @@ def _in_budget(tokens: int, budget: int) -> tuple[str, str]:
     if tokens <= int(budget * 1.15):
         return "warn", f"约 {tokens} tokens，超出预算 {budget}（{tokens - budget} tokens，未超过 15% 容差）；建议压缩解释性文字"
     return "fail", f"约 {tokens} tokens，超过预算 {budget} 的 15% 容差（上限 {int(budget * 1.15)}）；请压缩或上调预算"
+
+
+_CROSS_EXCLUDE_RE = re.compile(
+    r"(?:不得|禁止|不可|不能|不应|严禁|勿|不要|避免|不)[^。；;\n]{0,28}"
+    r"(?:覆盖|修改|重置|改动|触碰|影响|删除|写入|读取|引用|使用|评测|导出|纳入|污染|混用)"
+    r"|(?:不覆盖|不修改|不重置|不影响|不触碰|不删除|不引用|不纳入|不写入|不回写)"
+    r"|保留|隔离|真实项目|原有项目|生产(?:库|数据|环境)|排除|除[^。；;\n]{0,24}外"
+)
+
+
+def _is_excluded_reference(text: str, start: int, end: int) -> bool:
+    """判断命中的其他项目编号/名称是否处于“隔离/不得触碰/保留真实项目”的约束语境。
+
+    合规条款常写「真实项目数据（ZC-2604、ZC-2605 等）不得被评测或重置操作覆盖」，
+    这类引用是隔离要求，不是串项目；只有真正引用他项目数据/设计/命名时才应报错。
+    """
+    lo = max(0, start - 36)
+    hi = min(len(text), end + 36)
+    return bool(_CROSS_EXCLUDE_RE.search(text[lo:hi]))
 
 
 def validate_prompt(
@@ -181,7 +278,11 @@ def validate_prompt(
     # 5. 无跨项目串数据
     own_id = record.get("id", "")
     marker_ok = f"project={own_id}" in text and f"code={code}" in text
-    foreign_codes = sorted({m for m in re.findall(r"ZC-\d{2,4}", text) if m != code})
+    foreign_codes = sorted({
+        m.group(0)
+        for m in re.finditer(r"ZC-\d{2,4}", text)
+        if m.group(0) != code and not _is_excluded_reference(text, m.start(), m.end())
+    })
     foreign_names: list[str] = []
     own_name = str((record.get("data") or {}).get("name", ""))
     if store is not None:
@@ -198,7 +299,8 @@ def validate_prompt(
                         or other_name in own_name
                     ):
                         continue
-                    if other_name in text:
+                    hits = [m.start() for m in re.finditer(re.escape(other_name), text)]
+                    if any(not _is_excluded_reference(text, pos, pos + len(other_name)) for pos in hits):
                         foreign_names.append(other_name)
         except Exception:  # noqa: BLE001 - 校验不应因旁路查询失败而中断
             foreign_names = []
@@ -290,19 +392,19 @@ def validate_prompt(
         checks.append(_check("budget", "pass", budget_msg))
         checks.append(_check("length", "pass", f"在预算 {budget} 内"))
 
-    # 12. 技术栈锁定
+    # 12. 技术栈锁定与冲突
     data = record.get("data", {})
     stack_fields = [field for field in ("frontend_stack", "backend_stack", "database") if field in agent["fields"]]
-    stack_missing: list[str] = []
-    for field in stack_fields:
-        value = str(data.get(field, ""))
-        markers = STACK_MARKERS.get(field, {}).get(value)
-        if markers and not any(marker in text for marker in markers):
-            stack_missing.append(registry.option_label(field, value))
-    if not stack_fields:
+    stack_missing, conflict_notes = _stack_issues(agent, data, text)
+    if not stack_fields and not conflict_notes:
         checks.append(_check("stack", "pass", "本环节不直接绑定技术栈字段"))
-    elif stack_missing:
-        checks.append(_check("stack", "fail", "未体现已选技术栈：" + "、".join(stack_missing)))
+    elif stack_missing or conflict_notes:
+        notes = []
+        if stack_missing:
+            notes.append("未体现已选技术栈：" + "、".join(stack_missing))
+        if conflict_notes:
+            notes.append("技术栈/部署冲突：" + "；".join(conflict_notes))
+        checks.append(_check("stack", "fail", "；".join(notes)))
     else:
         checks.append(_check("stack", "pass", "已对齐声明的技术栈：" + "、".join(registry.option_label(f, str(data.get(f, ""))) for f in stack_fields)))
 

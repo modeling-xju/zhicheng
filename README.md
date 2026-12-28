@@ -1,7 +1,7 @@
 # 智程提示词工坊
 
-> **把「用 AI 做项目」的固定流程，变成一次填档案、十三道工序、一套可交付提示词；V3 再往前一步：有账号、有社区、有钱包、能让你的 AI 直接接活；V3.1 让 13 条提示词共用一段可被模型缓存的前缀。**  
-> 软件工程 × 项目管理双标准 · 13 个专属 Agent · 串行流水线与变更/反馈双闭环 · V2 画布 / 运行账本 / 工坊 Agent · **V3：账号与角色、文档导入建档、社区（两栏对照 / Star / Fork）、钱包充值与密钥、AI 同步执行（BYOK / Bridge / MCP）** · **V3.1：提示词缓存命中（共享前缀 + 缓存键 + 执行命中统计与计费折扣）** · 本地可运行原型
+> **把「用 AI 做项目」的固定流程，变成一次填档案、十三道工序、一套可交付提示词；V3 再往前一步：有账号、有社区、有钱包、能让你的 AI 直接接活；V3.1 让 13 条提示词共用一段可被模型缓存的前缀；V3.2 用真实端到端验收把 13 条提示词修到「真的贴合项目、全部不超预算」。**
+> 软件工程 × 项目管理双标准 · 13 个专属 Agent · 串行流水线与变更/反馈双闭环 · V2 画布 / 运行账本 / 工坊 Agent · **V3：账号与角色、文档导入建档、社区（两栏对照 / Star / Fork）、钱包充值与密钥、AI 同步执行（BYOK / Bridge / MCP）** · **V3.1：提示词缓存命中（共享前缀 + 缓存键 + 执行命中统计与计费折扣）** · **V3.2：真实端到端实测后的提示词质量修复（13/13 100 分 · 三项目 39/39 · 全部 ≤5000 tokens）** · 本地可运行原型
 
 ![提示词流水线 · V3.1 共享缓存前缀](docs/screenshots/v31-cache-pipeline-1440.png)
 
@@ -9,12 +9,14 @@
 
 **V3.1 新增（提示词缓存命中）**：13 条提示词改为「**共享缓存前缀 → 工序正文 → 易变尾注**」三段布局——同一项目共享快照逐字相同的文首前缀（种子主项目 1,181 tokens，13 条一致），附 `ZC-CACHE` 标记与缓存键 `zc1:<项目码>:<共享快照哈希>`；切档/重生成仍复用同一前缀，只有共享字段或脱敏摘要变化才换键。画布/流水线/检查器显示前缀 token、缓存键、对齐状态与预计节省；AI 执行读取 provider 真实 `cached_tokens`（DeepSeek/OpenAI/通用字段，demo 按真实前缀标记），执行记录展示命中率与理论节省，平台积分对缓存命中输入按 10% 计费（BYOK/demo 不扣）。详见 [`docs/CACHE.md`](docs/CACHE.md) 与 §6.16。
 
+**V3.2 新增（真实端到端验收修复）**：按一份真实的「流程改进」文档完成建档 → 解析 → 13 条提示词 → AI 执行 → 反馈 → 变更 → 复盘全链路，并逐条人工审计、对照三份不同项目。修复 6 类 P0：跨项目校验误报（约束里的「不要读写 ZC-2604/2605」被当成串项）、文档解析取反/吞星号/AC 被截断/TCPI 除零、以及通用模板串戏（电商字段、ER 仅 2 表、表名截断、A04 引用不存在的"平台草稿"、A10/A11 字面 `\n`、A13 占位符）；新增 `Python 标准库` 与 `本地运行` 技术栈；A02 补齐验收与 `raw_notes`，A03 呈现 AC>BAC 与 TCPI N/A，A13 证据源改为缺陷/评测/评分卡。**改进前 0/13 条 100 分、10 条超 5000；改进后 13/13 条 100 分、全部 4,558–4,992 tokens，三项目 39/39 通过；测试 507；V3 E2E 147/147、V3.1 E2E 55/55。** 完整实测报告、逐条审计、P0/P1/P2 清单与原始证据见 [`docs/acceptance/REPORT.md`](docs/acceptance/REPORT.md)、[`docs/acceptance/PRIORITIES.md`](docs/acceptance/PRIORITIES.md)。
+
 **V3 新增**（在 V2 之上）：**账号与角色**（邮箱/手机验证码、密码、微信/QQ 扫码沙箱、admin/user、项目 owner/editor/viewer）；**文档导入建档**（txt/md/docx/doc/pdf；兼容 OLE 伪装的 .docx → 抽取 22 个字段回填表单）；**社区**（提示词 × 项目成果两栏对照、README、Star/Fork、公开/私有、管理员下架）；**钱包与密钥**（充值套餐、沙箱收银台二维码、积分流水、平台 API Key、BYOK Provider Key）；**AI 同步执行**（把提示词交给外部 AI：Bridge API + MCP 7 工具认领/回传，或平台内直接用平台积分 / 自己的 Key / 演示引擎执行）；**管理后台**。V2 的**项目画布、运行账本、工坊 Agent** 与 V1 的确定性 13 Agent 闭环全部保留。
 
 **V2 参考**：画布、运行账本、工坊 Agent 待确认动作卡吸收了 [n8n](https://github.com/n8n-io/n8n) 前端与 Agent 交互的做法——读了什么、吸收什么、刻意不搬什么，逐条记在 [`docs/N8N-NOTES.md`](docs/N8N-NOTES.md)（参考 commit `06cd6372`，只读，未复制代码）。
 
 - 本仓库 = **可运行原型 V3.1**（Python 标准库 + SQLite + 原生 ES Modules 前端；二维码为 vendored 纯 Python 库，PDF 导入用可选 `pypdf`）+ **可直接喂给 AI 的完整开发稿** [`docs/AI-PROMPT.md`](docs/AI-PROMPT.md) 及 V2/V3/V3.1 增量契约。
-- 实测：**492 个自动化测试通过**（14 个测试文件：V1/V2 109 + V3 鉴权 70 / 计费 123 / 社区 40 / 导入 35 / 旧版 .doc 15 / 执行 49 / 缓存执行 45 + 缓存 HTTP 6，另 HTTP 集成由独立冒烟 52 项与浏览器 E2E 覆盖）；V3 独立冒烟 52/52（临时库 + Bridge + MCP）；V3.1 缓存 E2E 55/55、V3 全量 E2E 147/147，均 0 console/pageerror/net；浏览器 E2E 与截图见 §14。
+- 实测：**507 个自动化测试通过**（14 个测试文件：V1/V2 109 + V3 鉴权 70 / 计费 123 / 社区 40 / 导入 35 / 旧版 .doc 15 / 执行 49 / 缓存执行 45 + 缓存 HTTP 6 + 验收修复 15 `test_acceptance_fixes`，另 HTTP 集成由独立冒烟 52 项与浏览器 E2E 覆盖）；V3 独立冒烟 52/52（临时库 + Bridge + MCP）；V3.1 缓存 E2E 55/55、V3 全量 E2E 147/147，均 0 console/pageerror/net；浏览器 E2E 与截图见 §14；真实端到端实测与提示词审计见 [`docs/acceptance/REPORT.md`](docs/acceptance/REPORT.md)。
 - 不配任何 Key 也能完整运行：确定性规则引擎是底线；配置 `ZC_LLM_API_KEY` 可做可选润色；V3 里用户也可以配置自己的 Provider Key 或使用平台积分在平台内执行提示词；V3.1 的缓存命中在 demo 引擎下按真实前缀标记模拟并可验证，BYOK/platform 只采信 provider 返回的真实 usage。
 - **沙箱边界（如实说明）**：真实微信/QQ OAuth、真实微信/QQ/支付宝/银行卡支付、真实短信/邮件发送都需要外部应用/商户凭据，本仓库提供**可完整演示的沙箱流程 + 生产适配器接口**，不声称在无凭据环境下完成过真实交易或真实 OAuth；公网部署前需补 HTTPS、KMS、风控等（见 §11）。
 
@@ -259,7 +261,9 @@ $env:ZC_PLATFORM_LLM_MODEL = "deepseek-chat"; $env:ZC_PLATFORM_LLM_PROVIDER = "d
 - 输入：BAC、计划周、已过周、完成度、实际成本；计算 PV/EV/AC/SV/CV/SPI/CPI/EAC/ETC/VAC/TCPI；SPI/CPI 阈值 0.95/1.05 判落后/超支/超前/节余，健康度 `risk/watch/good`。
 - 种子：BAC 6400、计划 12 周、已过 8 周（66.67%）、完成 55%、AC 4100 → PV 4266.67、EV 3520、SV −746.67、CV −580、SPI 0.825、CPI 0.859、EAC 7454.55、ETC 3354.55、VAC −1054.55、TCPI 1.252；结论「进度滞后 · 成本超支」，健康 `risk`。
 - A03 提示词与 /evm 页面使用同一份 `evm` 计算结果，公式代入、阈值、纠偏动作保持一致；A03 还要求区分类别（可量化/不可量化/课程模拟）并给 `[假设]`。
-- 数据不足或有误（缺字段、AC=0、完成度越界、AC>BAC、已过周>计划周）时，A03 明确「EVM 不可用」并给补数清单/模板，不硬算、不编造。
+- 数据不足或有误（缺字段、AC=0、完成度越界、已过周>计划周）时，A03 明确「EVM 不可用」并给补数清单/模板，不硬算、不编造。
+- **AC 允许大于 BAC**：实际成本超支是真实项目常态，不再校验拒绝或封顶；EVM 按输入 AC 如实计算 CV/CPI/VAC，剩余预算 `BAC−AC ≤ 0` 时 TCPI 无数学定义，统一返回 `null` + `tcpi_text="N/A（剩余预算 ≤ 0，无定义）"`，在 A03/A11、页面与助手中均显示 N/A，并提示「追加预算或缩减范围后用新基线重算」；不伪造 `0.000`。
+- **技术栈选项**：`backend_stack` 新增 `stdlib`（Python 3.12 标准库：http.server + sqlite3、零第三方依赖），`deployment` 新增 `local`（本地单机进程：`python run.py`，无 Nginx/容器/云服务）；A09/A10/A11 按真实本地部署给可执行 Runbook/日志/备份命令，不再硬编码 Nginx/Docker/CI 镜像。`validator` 增加**栈/部署冲突检查**：提示词出现未选技术栈（否定/隔离句除外，如「不引入 FastAPI、不依赖 Nginx」）直接 fail；`no_cross_project` 对「真实项目数据（ZC-2604、ZC-2605 等）不得被评测/重置覆盖」这类隔离条款放行，真实引用他项目设计仍 fail。
 
 ### 6.7 V2 项目画布：依赖不是画上去的，是领域算出来的
 
@@ -442,7 +446,7 @@ zhicheng-prompt-workshop/
 ## 9. 测试与验收
 
 ```powershell
-# 全量（492 tests；HTTP 集成测试需先启动 8787 并保持干净种子）
+# 全量（507 tests；HTTP 集成测试需先启动 8787 并保持干净种子）
 python -m unittest discover -s tests -p "test_*.py"
 
 # 分层
@@ -460,11 +464,13 @@ python -m unittest tests.test_legacy_doc -v      # 旧版 .doc 解析 / OLE 伪�
 python -m unittest tests.test_v3_exec -v         # V3 执行/Bridge 任务/计费口径/MCP（49）
 python -m unittest tests.test_v3_cache_exec -v   # V3.1 缓存 usage 解析/折扣计费/demo 命中/Bridge 透传（45）
 python -m unittest tests.test_v3_cache_api -v    # V3.1 缓存 HTTP：meta/health、种子对齐、切档、字段变化、单节点、demo 执行（6）
+python -m unittest tests.test_acceptance_fixes -v # V3.2 验收修复回归：跨项目误报/技术栈/AC/TCPI/掩码/预算（15）
 ```
 
 | 验证项 | 证据 |
 |---|---|
-| 492 个自动化测试 | `python -m unittest discover -s tests -p "test_*.py"`；覆盖 V1 内容/图纸/HTTP、V2 画布/运行/助手、V3 鉴权（70）/计费（123）/社区（40）/导入（35）/旧版 `.doc`（15）/执行（49）、V3.1 缓存执行（45）/缓存 HTTP（6）；V3/V3.1 模块测试使用临时 DB 与临时资产目录，HTTP 集成测试以 demo 登录适配并重置；V3 HTTP 另由独立冒烟 52 项覆盖 |
+| 507 个自动化测试 | `python -m unittest discover -s tests -p "test_*.py"`；覆盖 V1 内容/图纸/HTTP、V2 画布/运行/助手、V3 鉴权（70）/计费（123）/社区（40）/导入（35）/旧版 `.doc`（15）/执行（49）、V3.1 缓存执行（45）/缓存 HTTP（6）、V3.2 验收修复（15）；V3/V3.1 模块测试使用临时 DB 与临时资产目录，HTTP 集成测试以 demo 登录适配并重置；V3 HTTP 另由独立冒烟 52 项覆盖 |
+| V3.2 真实端到端验收（新增） | 用真实文档建档 → 13 条提示词 → AI 执行 → 反馈 → 变更 → 复盘，逐条人工审计并与两份不同项目交叉验证：基线 0/13 条 100 分、10 条超 5000；修复后 ZC-2607 13/13 条 100 分、4,558–4,992 tokens、合计 63,202，ZC-2608/2609 全部 100 分且 ≤5000；三项目 **39/39**；证据 `docs/acceptance/`（`REPORT.md`、`PRIORITIES.md`、`after/summary.json`、`baseline/`、`sample-b/`、`sample-c/`、`evidence/`） |
 | 真实 HTTP 服务 | `run.py` 启动后 `GET /api/health` 返回 `{ok:true, version:"3.1.0", version_3:true, features:{auth:true, community:true, billing:true, intake:true, ai_execution:true, prompt_cache:true}, ...}`；`tests/_out_http.txt`、`tests/_out_v2.txt`、`tests/_out_all.txt`、`tests/_out_v3_smoke.txt`、`tests/_out_v3/v31-report.json`、`tests/_out_v3/v31-summary.md` 留档 |
 | V3.1 缓存命中（新增） | `tests/test_v3_cache_exec.py` 45 项 + `tests/test_v3_cache_api.py` 6 项（切档/字段变更/单节点/执行解码）+ 浏览器 E2E `tests/_v31_e2e.js` **55/55 PASS**（0 console / 0 pageerror / 0 网络异常，37.8s）：缓存带 1,181 / 14,172 / 23.3% / 25.3% / 对齐 13/13、13 行 chip、阅读器前缀 pill、原文 ZC-CACHE、13 条前 1200 字符逐字相同、`prefix_chars=1,480`、画布检查器、执行/Bridge 徽章、390、收尾 reset；详见 §14.1 |
 | V3 浏览器 E2E | `tests/_v3_e2e.js`：登录/注册/扫码 → 文档导入 → 社区发布/两栏详情/Star/Fork → 钱包充值/支付 → API Key/Provider Key/AI 设置 → demo 执行 → Bridge/API Key 任务 → 成员/角色只读 → 管理后台 → 移动端；**147/147 PASS，0 pageerror / 0 console error / 0 失败请求**；全量结果见 §14.2；截图 `docs/screenshots/v3-*`。BYOK/平台执行口径由模块测试与独立冒烟覆盖（无真实厂商 Key） |
@@ -472,7 +478,7 @@ python -m unittest tests.test_v3_cache_api -v    # V3.1 缓存 HTTP：meta/healt
 | 独立冒烟 | 独立临时 DB/临时端口 + 真实 MCP 子进程的 API 冒烟 `tests/_v3_smoke.py` **52/52**（健康、鉴权、角色、成员、导入、社区、支付、密钥、执行、Bridge、MCP、管理、重置、越权与清理）；`tests/_out_v3_smoke.txt` 留档 |
 | 图纸 | 种子 5 图 Mermaid 实渲；Playwright 多项目渲染；DrawIO XML 校验 |
 | 导出 | 主项目 ZIP 52 项，含 13 `.md`（V3.1 版式含共享前缀）、5 Mermaid、5 DrawIO、质量报告、档案、变更/反馈/历史；`dist/zhicheng-ZC-2601-demo.zip` 为 V2 时代留档，V3.1 版式可现场重新导出 |
-| 种子验收 | 主项目 13 fresh × 100 分；A13 4930；CHG-0002 resolved 13/13；次项目 5 条；5 建议；EVM 数值与 A03/页面一致；V3.1 缓存 key `zc1:ZC-2601:bbfa82e76f`、prefix 1,181/1,480 chars、对齐 13/13、总 60,732、预计节省 14,172；V3 种子 3 用户/3 项目/2 分享/1 订单/Fork 项目/干净钱包与密钥 |
+| 种子验收 | 主项目 13 fresh × 100 分；A13 4930；CHG-0002 resolved 13/13；次项目 5 条；5 建议；EVM 数值与 A03/页面一致；V3.1 缓存 key `zc1:ZC-2601:bbfa82e76f`、prefix 1,181/1,480 chars、对齐 13/13、总 60,732、预计节省 14,172（V3.1 旧库；V3.2 新种子合计约 53.7k、节省占比 26.4%，见 §17.3）；V3 种子 3 用户/3 项目/2 分享/1 订单/Fork 项目/干净钱包与密钥 |
 | 脱敏 | 种子 PII 不出现在提示词/图纸/导出/API 响应；脱敏报告 3 条；V3 公开分享/社区快照/附件不泄露档案原文与敏感字段 |
 | 支付/登录边界 | 沙箱验证码/扫码/支付确认可完整演示；`ZC_AUTH_SANDBOX=0`、`ZC_PAY_SANDBOX=0` 与真实回调/真实 OAuth 为**适配器占位**，未在无商户凭据环境进行真实交易验证（见 §11） |
 
@@ -704,4 +710,50 @@ python -m unittest tests.test_v3_cache_api -v    # V3.1 缓存 HTTP：meta/healt
 - 样本：`docs/projectdoc-samples/乒乓球.docx`（50,688 字节 → OLE `.doc`）→ **16/22** 字段、9 项缺口、3 条 warning；`name=基于 Spring Boot + Vue 的高校乒乓球赛事管理系统的设计与实现`、`project_type=capstone`、`course_profile=dual`、`scope_modules=高校信息管理、参赛人员与赛事管理、比赛成绩管理、积分与排名管理、赛事公告与数据统计`、`entities=高校、用户、赛事、报名、比赛成绩、积分排名、公告`、`target_users=系统管理员、赛事工作人员、普通用户（运动员）`、`duration_weeks=30`。
 - 测试：`tests/test_legacy_doc.py`（15：OLE 解析、伪 `.docx`、ZIP 伪 `.doc`、RTF、空/损坏、字段、表格、日期推算）+ `test_v3_intake`（35）；全量 **492 OK**。UI：`tests/_out_v3/ui_doc_check.js`；截图 `v3-intake-1440.png` 已重拍；API 见 §14.4。
 - 边界：不解析 `.wps` 自有格式/加密文档/图片/批注/修订/复杂分栏；`.doc` 解析是“正文+表格+段落”级，不保证版式级还原；`.pdf` 仍是可选 `pypdf`。
+
+---
+
+## 17. V3.2 真实端到端验收与提示词质量修复
+
+> 用户要求：对「智程提示词工坊」做一次**真实端到端实测**——像真实用户一样从新建项目/文档导入开始，生成 13 条提示词，逐条判断是否真的贴合项目、是否可用，给出评分、优先级和改进建议；并用系统本身生成「本项目后续流程改进」提示词包，按该包实施修复。完整报告：[`docs/acceptance/REPORT.md`](docs/acceptance/REPORT.md)；一页版优先级：[`docs/acceptance/PRIORITIES.md`](docs/acceptance/PRIORITIES.md)；原始证据：`docs/acceptance/{baseline,after,sample-b,sample-c,evidence}/`。
+
+### 17.1 实测方法（不是只跑单测）
+
+- 输入：真实撰写的「流程改进」文档 `docs/acceptance/flow-improvement-input.md`（7,782 字符，含项目类型/标准档位/12 个实体/技术栈为原生 ES Modules + Python 标准库 + SQLite + 本地运行，预算 6400、实际成本 7000）→ 文档导入建档 → 13 条提示词 → 4 条真实 demo 执行 → 反馈 → 变更 → 重算 → 复盘；另造两份不同项目（ZC-2608 乒乓球 Spring Boot/Vue，ZC-2609 极简校园二手书栈）做跨项目泛化验证。
+- 逐条人工审计 13 条全文，再按「是否贴合当前项目、是否串到别的领域、约束/输入/输出/验收/上下游是否齐全、是否会被 AI 照做误导、是否真能放进 5000 预算」六问判定；自动质检 100 分不等于人工 100 分——基线里 A01 自动 55 分，但人工看还有 6 处具体错误；A04 自动 75 分，人工看是「需重写」。
+- 基线（`docs/acceptance/baseline/`）：0/13 条 100 分；A01 6045（55）、A02 5555（75）、A03 5476（95）、A04 5405（75）、A05 5399（75）、A06 5105（80）、A07 5086（75）、A08 4670（80）、A09 4865（80）、A10 5458（80）、A11 5304（75）、A12 5041（75）、A13 4155（80）；10 条超 5000；整体提示词质量人工 **4.5/10**。
+
+### 17.2 修复的 6 类 P0（对应人工审计具体错误）
+
+1. **跨项目校验误报**：约束里「不得读写/覆盖真实项目 ZC-2604、ZC-2605」被 `no_cross_project` 判为串项，导致 13 条全 fail（A01 55 分主因）→ 校验仅在「禁止/隔离」语境排除他项目引用；其余引用仍 fail。
+2. **文档解析技术栈取反**：「不使用 FastAPI/Flask」被抽成 `fastapi`；背景里「从 Vue 迁移到 React」被判为栈冲突 → 负向词过滤 + 仅检查技术栈声明行；新增 `Python 标准库`、`本地运行` 选项。
+3. **EVM 输入与公式**：AC=7000 > BAC=6400 曾被封顶 6400，TCPI 除零输出 `0.000`，纠偏动作仍建议「EAC 高于 BAC」→ AC 保留、TCPI 返回 `null`/`N/A`、TCPI 不适用时过滤该动作；A03 出现 AC 7000、TCPI N/A、无自相矛盾动作。
+4. **脱敏回显泄漏**：`_strip_md` 剥掉 `*` 导致 A01 出现 `1388000`、`raw_notes` 掩码失效、脱敏计数漏手机号 → 保留掩码星号、原文只存库、提示词/统计只用脱敏值。
+5. **通用模板串戏**：A02/A04/A05/A06/A07/A09/A10/A12 混入电商领域（商品、订单、库存、支付物流）；A04 ER 只 2 表、A05 表名 `t_2…t_12` 且 `PromptVers…` 截断、A04 引用不存在的「平台草稿」与字面量 `{users}`/`{scope}`；A10/A11 出现字面 `\n`；A13 字面量 `{evidence}` 与「复盘页」错名 → 全部按实体/范围/技术栈/验收真实渲染；A05 表清单用项目实体短名（ZC-2607 为 projects…eval_reports + users/audit_logs 共 14 表）；A13 证据源改缺陷单/评测运行/评分卡并改「项目/导出包」。
+6. **预算/重复**：10/13 条超 5000（A01 最高 6045）；合规、技术栈、实体清单多处重复 → 精简重复段、A02 补验收/`raw_notes`、裁剪 A13 等；13 条全部 ≤5000。
+
+### 17.3 修复后结果（与基线同项目同输入）
+
+| 指标 | 基线 | 修复后 |
+|---|---|---|
+| 100 分条数 | 0 / 13 | **13 / 13** |
+| 单条 tokens | 4,155–6,045；10 条 >5000 | **4,558–4,992；0 条 >5000** |
+| 13 条合计 | 67,800 | **63,202**（省 4,598；缓存前缀 1,702，预计节省 20,424/32.3%） |
+| 串项/栈冲突/占位符/字面 `\n` | 有 | 0（三项目 39/39 自动质检 pass） |
+| 人工提示词质量 | 4.5 / 10 | **8.5 / 10**（可用 9，需真实模型输出验证——见 §17.5 边界） |
+
+- 三项目：ZC-2607 13/13 100 分；ZC-2608（Spring Boot/Vue/MySQL，13 条）100 分且 4,032–4,927 tokens；ZC-2609（极简校园二手书栈，13 条）100 分且 3,354–4,037 tokens。
+- **种子缓存口径说明**：V3.2 模板精简后，新种子（`--reset`/新库）中 ZC-2601 的 13 条提示词合计从 60,732 降到约 53.7k tokens，缓存节省占比 23.3% → **26.4%**、前缀占比 25.3% → **28.6%**（前缀 1,181 / 节省 14,172 不变；`tests/_v31_e2e.js` 已按新种子更新断言）；当前真实库里的 ZC-2601 仍保留 V3.1 旧版提示词（60,732 / 23.3%），不重置即可复现旧数字。§15.3 是 V3.1 时点留档。
+- 真实链路：建档 → 解析 22/22（3 warning：OLE 伪装、30 周推算、AC>BAC）→ 生成 → 4 条 demo 执行（`demo-0.23`，4 条均 `cached_tokens=1702`，未扣积分）→ 3 条反馈（3/3.33/3，标签「太长/偏离技术栈/图纸报错」）→ CHG-0003（AC 6400→7000，已闭环）→ 采纳 S-DETAILED（A13 stale 标记）。
+- 验证：`python -m unittest discover -s tests -p "test_*.py"` → **507 OK**（含新增 `tests/test_acceptance_fixes.py` 15 项；`docs/acceptance/evidence/full_test.txt`）；V3 E2E **147/147**、V3.1 E2E **55/55**（临时 DB 8788，未动真实库；`evidence/e2e_v3_final.txt`、`evidence/e2e_v31_final.txt`）；测试项目 ZC-2608/2609 已清理，真实库保留 7 个项目（ZC-2601–2607）、原账号与 `ZC-2604/2605` 未改。
+
+### 17.4 用系统生成并落地「后续改进」
+
+- 输入文档同时就是「本项目后续流程改进」的需求；系统据此生成 13 条可执行提示词（如 A03 用 EVM 口径驱动缺陷优先级、A10 安全质量门禁、A12 变更单、A13 复盘证据），4 条 demo 执行落库；随后按审计结论实施代码/文档/测试与验收。
+- 产物：`docs/acceptance/REPORT.md`（12 节：方法/全链路/逐条 audit/前后对比/评分/三件事/边界/证据/交付入口）、`PRIORITIES.md`（P0 六项 + P1 五项 + P2）、`after/summary.json`、`evidence/`、`tests/acceptance_after.py`。
+
+### 17.5 边界（如实说明）
+
+- 综合评分：完成度 8.7、提示词质量 8.5、可用性 8.3、工程完成度 9.0、真实闭环 8.7 → **综合 8.6/10**。**最大未闭环**：未配置真实 LLM Key，13 条提示词只做了规则质检 + 人工全文审计 + 三项目泛化，没有「交给真实模型 → 看产物质量 → 回灌模板」的实证研究；demo 执行产出明确标注为确定性占位示例，不可外推为真模型效果。
+- 沙箱边界沿用 §11：OAuth/支付/短信/邮件为本地沙箱；脱敏为规则级；EVM 为课程/演示口径；测试项目与真实账号处理如上。
 

@@ -46,7 +46,7 @@ _FIELD_VERBS = "改为|改成|改到|调整为|调整到|调整成|调到|调成
 
 _FIELD_HELP = {
     "budget": "预算（1000–100000 元）",
-    "actual_cost": "实际成本（不超过预算）",
+    "actual_cost": "实际成本（可大于预算，体现超支）",
     "planned_weeks": "计划周数（1–104）",
     "elapsed_weeks": "当前周（0–104，且不超过计划周数）",
     "percent_complete": "完成度（0–100%）",
@@ -428,10 +428,12 @@ def _reply_stale(store, raw: dict[str, Any]) -> dict[str, Any]:
 def _evm_facts(evm: dict[str, Any]) -> str:
     if not evm or not evm.get("valid"):
         return "EVM 数据不足（缺少预算/周数/完成度/实际成本中的部分字段），暂不能给出 SPI/CPI 结论。"
+    tcpi = evm.get("tcpi")
+    tcpi_text = "N/A（剩余预算 ≤ 0，无定义）" if tcpi is None else str(tcpi)
     return (
         f"健康结论：{evm.get('health_label', '')} · {evm.get('status_label', '')}。"
         f"SPI {evm.get('spi')}，CPI {evm.get('cpi')}，SV {_fmt_value('budget', evm.get('sv', 0))}，CV {_fmt_value('budget', evm.get('cv', 0))}，"
-        f"EAC {_fmt_value('budget', evm.get('eac', 0))}，VAC {_fmt_value('budget', evm.get('vac', 0))}，TCPI {evm.get('tcpi')}。"
+        f"EAC {_fmt_value('budget', evm.get('eac', 0))}，VAC {_fmt_value('budget', evm.get('vac', 0))}，TCPI {tcpi_text}。"
     )
 
 

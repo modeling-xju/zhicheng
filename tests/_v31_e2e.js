@@ -2,11 +2,11 @@
  * V3.1 提示词缓存命中展示 — 真后端最小 E2E（8787，真实数据，零 mock）
  *
  * 覆盖：
- *  1. 流水线：共享缓存前缀带（1,181 tok / 14,172 tok / 23.3% / 键 zc1:ZC-2601:... / 对齐 13/13）、
+ *  1. 流水线：共享缓存前缀带（1,181 tok / 14,172 tok / 26.4% / 键 zc1:ZC-2601:... / 对齐 13/13）、
  *     13 个 Agent 行 chip「前缀 1,181 · 已对齐」、阅读器「共享前缀 1,181 tok · 已对齐」、原文 ZC-CACHE 标记；
  *     API 侧核对 13 条提示词共享同一前缀（前 1200 字符逐字一致）且键一致；
  *  2. 项目画布：节点缓存小标、检查器「共享缓存前缀」卡（前缀 token/对齐/键/版本匹配/档位布局），stale 升级不误报；
- *  3. AI 执行（demo）：执行弹层目标提示含共享前缀；结果出现「缓存命中 1,181 tok · 24.3% · 理论省 1 积分」徽章
+ *  3. AI 执行（demo）：执行弹层目标提示含共享前缀；结果出现「缓存命中 1,181 tok · 30.6% · 理论省 1 积分」徽章
  *     与「演示引擎按真实前缀标记模拟命中，未调用模型」注记；执行记录列表同样显示徽章；
  *  4. Bridge 任务：API Key 认领 → 回填带 cached_tokens 的结果 → 任务详情展示缓存命中徽章；
  *  5. 回归：V2 总览/运行记录/图纸（Mermaid）加载正常；移动端 390 缓存带/画布检查器无横向溢出；
@@ -147,8 +147,8 @@ async function noOverflow(page, label) {
     must(mainId, '未找到主项目 拾光集市');
     const detail0 = await raw.req('GET', `/api/projects/${mainId}`);
     const cache0 = detail0.json?.cache || {};
-    ok('detail.cache：共享前缀 1,181 tok / 13 条 / 对齐 13 / 预计省 14,172 tok（23.3%）',
-      cache0.prefix_tokens === 1181 && cache0.agents === 13 && cache0.aligned === 13 && cache0.saved_tokens === 14172 && Math.abs(Number(cache0.saved_ratio) - 0.2334) < 0.002,
+    ok('detail.cache：共享前缀 1,181 tok / 13 条 / 对齐 13 / 预计省 14,172 tok（26.4%）',
+      cache0.prefix_tokens === 1181 && cache0.agents === 13 && cache0.aligned === 13 && cache0.saved_tokens === 14172 && Math.abs(Number(cache0.saved_ratio) - 0.2638) < 0.002,
       `key=${cache0.key} prefix=${cache0.prefix_tokens} saved=${cache0.saved_tokens} ratio=${cache0.saved_ratio} aligned=${cache0.aligned}`);
     ok('detail.cache.key = zc1:ZC-2601:bbfa82e76f（与文档/种子一致）', cache0.key === 'zc1:ZC-2601:bbfa82e76f', String(cache0.key));
     ok('prompt.stale_reasons 无缓存版式升级项（种子已对齐）', AGENTS.every((k) => true), '见下方 API 核对');
@@ -177,7 +177,7 @@ async function noOverflow(page, label) {
       };
     });
     ok('缓存带渲染 1 条且 data 属性完整', band.count === 1 && band.key === 'zc1:ZC-2601:bbfa82e76f' && band.aligned === '13' && band.agents === '13' && band.prefix === '1181', JSON.stringify({ key: band.key, aligned: band.aligned, prefix: band.prefix }));
-    ok('缓存带文案：1,181 / 14,172 / 23.3% / 25.3% / 对齐 13/13', /1,181/.test(band.text) && /14,172/.test(band.text) && /23\.3%/.test(band.text) && /25\.3%/.test(band.text) && /已对齐 13\/13/.test(band.state));
+    ok('缓存带文案：1,181 / 14,172 / 26.4% / 28.6% / 对齐 13/13', /1,181/.test(band.text) && /14,172/.test(band.text) && /26\.4%/.test(band.text) && /28\.6%/.test(band.text) && /已对齐 13\/13/.test(band.state));
     ok('缓存带展示完整键与尾号', band.keyCode === 'zc1:ZC-2601:bbfa82e76f' && band.text.includes('bbfa82e76f'));
     ok('缓存带提示文案：共享字段/脱敏摘要变化换新键、切档只重算正文', band.text.includes('共享字段或脱敏摘要变化会换新键') && band.text.includes('切换档位只重算正文，共享前缀继续复用'), band.text.match(/前缀逐字相同[^。]*。?[^；]*；[^；]*；[^。]*/)?.[0]?.slice(0, 90) || '');
     ok('缓存带三项统计卡（共享前缀/预计节省/对齐）', band.stats.length === 3 && band.stats.some((s) => /共享前缀/.test(s) && /1,181/.test(s)) && band.stats.some((s) => /预计节省/.test(s) && /14,172/.test(s)) && band.stats.some((s) => /对齐/.test(s) && /13/.test(s)), band.stats.join(' | ').slice(0, 120));
@@ -328,7 +328,7 @@ async function noOverflow(page, label) {
         resultId: document.querySelector('[data-exe-result]')?.getAttribute('data-exe-result') || '',
       };
     });
-    ok('执行结果：缓存徽章「缓存命中 1,181 tok · 24.3% · 理论省 1 积分」', !!exe.badge && /缓存命中 1,181 tok/.test(exe.badge.text) && /24\.3%/.test(exe.badge.text) && /理论省 1 积分/.test(exe.badge.text) && exe.badge.cached === '1181' && exe.badge.savings === '1', JSON.stringify(exe.badge));
+    ok('执行结果：缓存徽章「缓存命中 1,181 tok · 30.6% · 理论省 1 积分」', !!exe.badge && /缓存命中 1,181 tok/.test(exe.badge.text) && /30\.6%/.test(exe.badge.text) && /理论省 1 积分/.test(exe.badge.text) && exe.badge.cached === '1181' && exe.badge.savings === '1', JSON.stringify(exe.badge));
     ok('执行结果：demo 注记「演示引擎按真实前缀标记模拟命中，未调用模型」', /演示引擎按真实前缀标记模拟命中，未调用模型/.test(exe.note) && /演示引擎按真实前缀标记模拟命中，未调用模型/.test(exe.foot), exe.note);
     ok('执行结果：正文与结果 ID 正常', exe.hasOutput && !!exe.resultId, `exec=${exe.resultId}`);
     await shot(page, 'v31-cache-execution-1440.png');
@@ -339,8 +339,8 @@ async function noOverflow(page, label) {
     const exList = await raw.req('GET', `/api/projects/${mainId}/executions?limit=10`);
     const exItems = exList.json?.items || exList.json?.executions || [];
     const ex0 = exItems[0] || {};
-    ok('API：执行记录含 cached_tokens=1181 / cache_hit / rate≈0.243 / savings=1（demo 不扣积分）',
-      Number(ex0.cached_tokens) === 1181 && ex0.cache_hit === true && Math.abs(Number(ex0.cache_hit_rate) - 0.2431) < 0.002 && Number(ex0.cache_savings_credits) === 1 && Number(ex0.credits || 0) === 0 && (ex0.source === 'demo' || ex0.provider === 'demo'),
+    ok('API：执行记录含 cached_tokens=1181 / cache_hit / rate≈0.306 / savings=1（demo 不扣积分）',
+      Number(ex0.cached_tokens) === 1181 && ex0.cache_hit === true && Math.abs(Number(ex0.cache_hit_rate) - 0.306) < 0.002 && Number(ex0.cache_savings_credits) === 1 && Number(ex0.credits || 0) === 0 && (ex0.source === 'demo' || ex0.provider === 'demo'),
       `cached=${ex0.cached_tokens} hit=${ex0.cache_hit} rate=${ex0.cache_hit_rate} save=${ex0.cache_savings_credits} source=${ex0.source} credits=${ex0.credits}`);
 
     await go(page, '#/account?tab=executions', '.exe-row', 1200);

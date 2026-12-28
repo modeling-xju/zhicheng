@@ -271,20 +271,8 @@ def validate_data(payload: Any, *, existing: dict | None = None) -> dict:
         _fail(errors, "elapsed_weeks", message)
         _fail(errors, "planned_weeks", message)
 
-    # 跨字段：实际成本 ≤ 预算（BAC），避免 EVM 出现负 CV 起始即不合理的输入
-    budget = merged.get("budget")
-    actual_cost = merged.get("actual_cost")
-    if (
-        isinstance(budget, (int, float))
-        and not isinstance(budget, bool)
-        and isinstance(actual_cost, (int, float))
-        and not isinstance(actual_cost, bool)
-        and actual_cost > budget
-        and ("budget" in cleaned or "actual_cost" in cleaned)
-    ):
-        message = "实际成本（AC）不能大于项目预算（BAC）"
-        _fail(errors, "actual_cost", message)
-        _fail(errors, "budget", message)
+    # 说明：AC（实际成本）允许大于 BAC（预算），这是成本超支的正常输入；
+    # EVM 的 CV/CPI/VAC 会如实反映超支，TCPI 在剩余预算为 0 时以 N/A 表达，不再拒绝输入。
 
     if errors:
         first = errors[0]["message"]

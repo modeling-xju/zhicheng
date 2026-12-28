@@ -1,0 +1,379 @@
+[
+  {
+    "order": 1,
+    "key": "privacy",
+    "code": "A01",
+    "name": "脱敏预检 Agent",
+    "tokens": 6045,
+    "chars": 8014,
+    "version": 1,
+    "quality": 55,
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2607:ba8b22cdb5",
+      "prefix_hash": "ba8b22cdb525b0c7",
+      "prefix_tokens": 1619,
+      "prefix_chars": 2028,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    },
+    "file": "A01-privacy.md"
+  },
+  {
+    "order": 2,
+    "key": "requirements",
+    "code": "A02",
+    "name": "需求立项 Agent",
+    "tokens": 5555,
+    "chars": 7725,
+    "version": 1,
+    "quality": 75,
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2607:ba8b22cdb5",
+      "prefix_hash": "ba8b22cdb525b0c7",
+      "prefix_tokens": 1619,
+      "prefix_chars": 2028,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    },
+    "file": "A02-requirements.md"
+  },
+  {
+    "order": 3,
+    "key": "evm",
+    "code": "A03",
+    "name": "挣值分析 Agent",
+    "tokens": 5476,
+    "chars": 7857,
+    "version": 1,
+    "quality": 95,
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2607:ba8b22cdb5",
+      "prefix_hash": "ba8b22cdb525b0c7",
+      "prefix_tokens": 1619,
+      "prefix_chars": 2028,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    },
+    "file": "A03-evm.md"
+  },
+  {
+    "order": 4,
+    "key": "diagrams",
+    "code": "A04",
+    "name": "图纸生成 Agent",
+    "tokens": 5405,
+    "chars": 7901,
+    "version": 1,
+    "quality": 75,
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2607:ba8b22cdb5",
+      "prefix_hash": "ba8b22cdb525b0c7",
+      "prefix_tokens": 1619,
+      "prefix_chars": 2028,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    },
+    "file": "A04-diagrams.md"
+  },
+  {
+    "order": 5,
+    "key": "database",
+    "code": "A05",
+    "name": "数据库设计 Agent",
+    "tokens": 5399,
+    "chars": 7956,
+    "version": 1,
+    "quality": 75,
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2607:ba8b22cdb5",
+      "prefix_hash": "ba8b22cdb525b0c7",
+      "prefix_tokens": 1619,
+      "prefix_chars": 2028,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    },
+    "file": "A05-database.md"
+  },
+  {
+    "order": 6,
+    "key": "frontend",
+    "code": "A06",
+    "name": "前端开发 Agent",
+    "tokens": 5105,
+    "chars": 7272,
+    "version": 1,
+    "quality": 75,
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2607:ba8b22cdb5",
+      "prefix_hash": "ba8b22cdb525b0c7",
+      "prefix_tokens": 1619,
+      "prefix_chars": 2028,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    },
+    "file": "A06-frontend.md"
+  },
+  {
+    "order": 7,
+    "key": "backend",
+    "code": "A07",
+    "name": "后端开发 Agent",
+    "tokens": 5086,
+    "chars": 7575,
+    "version": 1,
+    "quality": 75,
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2607:ba8b22cdb5",
+      "prefix_hash": "ba8b22cdb525b0c7",
+      "prefix_tokens": 1619,
+      "prefix_chars": 2028,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    },
+    "file": "A07-backend.md"
+  },
+  {
+    "order": 8,
+    "key": "version",
+    "code": "A08",
+    "name": "版本管理 Agent",
+    "tokens": 4775,
+    "chars": 7176,
+    "version": 1,
+    "quality": 80,
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2607:ba8b22cdb5",
+      "prefix_hash": "ba8b22cdb525b0c7",
+      "prefix_tokens": 1619,
+      "prefix_chars": 2028,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    },
+    "file": "A08-version.md"
+  },
+  {
+    "order": 9,
+    "key": "logging",
+    "code": "A09",
+    "name": "日志规范 Agent",
+    "tokens": 4996,
+    "chars": 7437,
+    "version": 1,
+    "quality": 80,
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2607:ba8b22cdb5",
+      "prefix_hash": "ba8b22cdb525b0c7",
+      "prefix_tokens": 1619,
+      "prefix_chars": 2028,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    },
+    "file": "A09-logging.md"
+  },
+  {
+    "order": 10,
+    "key": "security",
+    "code": "A10",
+    "name": "安全质量 Agent",
+    "tokens": 5458,
+    "chars": 7735,
+    "version": 1,
+    "quality": 75,
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2607:ba8b22cdb5",
+      "prefix_hash": "ba8b22cdb525b0c7",
+      "prefix_tokens": 1619,
+      "prefix_chars": 2028,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    },
+    "file": "A10-security.md"
+  },
+  {
+    "order": 11,
+    "key": "docs",
+    "code": "A11",
+    "name": "文档对齐 Agent",
+    "tokens": 5304,
+    "chars": 7401,
+    "version": 1,
+    "quality": 75,
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2607:ba8b22cdb5",
+      "prefix_hash": "ba8b22cdb525b0c7",
+      "prefix_tokens": 1619,
+      "prefix_chars": 2028,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    },
+    "file": "A11-docs.md"
+  },
+  {
+    "order": 12,
+    "key": "change",
+    "code": "A12",
+    "name": "变更感知 Agent",
+    "tokens": 5041,
+    "chars": 6972,
+    "version": 1,
+    "quality": 75,
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2607:ba8b22cdb5",
+      "prefix_hash": "ba8b22cdb525b0c7",
+      "prefix_tokens": 1619,
+      "prefix_chars": 2028,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    },
+    "file": "A12-change.md"
+  },
+  {
+    "order": 13,
+    "key": "feedback",
+    "code": "A13",
+    "name": "反馈迭代 Agent",
+    "tokens": 4155,
+    "chars": 5716,
+    "version": 1,
+    "quality": 80,
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2607:ba8b22cdb5",
+      "prefix_hash": "ba8b22cdb525b0c7",
+      "prefix_tokens": 1619,
+      "prefix_chars": 2028,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    },
+    "file": "A13-feedback.md"
+  }
+]

@@ -109,9 +109,9 @@ for _field, _options in (
 # 技术栈别名的短标签
 _STACK_SHORT: dict[str, dict[str, str]] = {
     "frontend_stack": {"vue3": "Vue 3", "react": "React 18", "uni": "uni-app", "vanilla": "原生 HTML/CSS/JS"},
-    "backend_stack": {"fastapi": "FastAPI", "spring": "Spring Boot 3", "express": "Express", "flask": "Flask"},
+    "backend_stack": {"stdlib": "Python 标准库", "fastapi": "FastAPI", "spring": "Spring Boot 3", "express": "Express", "flask": "Flask"},
     "database": {"postgres": "PostgreSQL", "mysql": "MySQL", "sqlite": "SQLite"},
-    "deployment": {"docker": "Docker Compose", "server": "Linux + systemd", "cloud": "云服务器", "serverless": "Serverless"},
+    "deployment": {"local": "本地单机进程", "docker": "Docker Compose", "server": "Linux + systemd", "cloud": "云服务器", "serverless": "Serverless"},
     "diagram_tool": {"both": "Mermaid + Draw.io", "mermaid": "Mermaid", "drawio": "Draw.io"},
 }
 _DEFAULT_STACK = {
@@ -138,8 +138,17 @@ def _fmt_size(size: int) -> str:
 
 
 def _strip_md(text: str) -> str:
-    """去掉 Markdown 强调/行内代码标记（保留正文）。"""
-    return re.sub(r"[*_`]+", "", text or "")
+    """去掉 Markdown 行内代码/加粗标记，保留正文与掩码星号。
+
+    旧实现用 ``[*_`]+`` 会把 ``138****8000``、``li***@example.edu.cn`` 的掩码
+    星号一并剥掉，导致脱敏值在入库前被还原；这里只移除成对加粗/行内代码，
+    不碰夹在数字或字母之间的掩码星号。
+    """
+    s = text or ""
+    s = re.sub(r"\*\*(.+?)\*\*", r"\1", s)
+    s = re.sub(r"__(.+?)__", r"\1", s)
+    s = re.sub(r"`([^`\n]+)`", r"\1", s)
+    return s
 
 
 def _one_line(text: str) -> str:
@@ -1332,6 +1341,29 @@ def _extract_scope(
     return joined, source
 
 
+def _split_entity_items(text: str) -> list[str]:
+    """按顿号/逗号/分号与顶层「与/和/及」切分实体清单；括号内的字不切。"""
+    parts: list[str] = []
+    buf: list[str] = []
+    depth = 0
+    for ch in text or "":
+        if ch in "（(":
+            depth += 1
+        elif ch in "）)":
+            depth = max(0, depth - 1)
+        if depth == 0 and (ch in "、，,；;" or ch in "与和及"):
+            piece = "".join(buf).strip()
+            if piece:
+                parts.append(piece)
+            buf = []
+        else:
+            buf.append(ch)
+    piece = "".join(buf).strip()
+    if piece:
+        parts.append(piece)
+    return parts
+
+
 def _extract_entities(
     kv: dict[str, list[tuple[str, str]]],
     sections: list[dict[str, Any]],
@@ -1396,11 +1428,11 @@ def _extract_entities(
         m = re.match(r"^([^：:]{2,16})[：:]", s)
         if m:
             s = m.group(1)
-        for part in re.split(r"[、，,；;]", s):
+        for part in _split_entity_items(s):
             item = part.strip(" \t。；;，,、：:等")
             item = re.sub(r"^(?:包括|包含|有|以及|和|及)\s*", "", item)
             item = _strip_wrapping(item)
-            if 1 <= len(item) <= 16 and item not in _SCOPE_GENERIC:
+            if 1 <= len(item) <= 24 and item not in _SCOPE_GENERIC:
                 items.append(item)
     items = _dedup(items)
     if not items:
@@ -1416,6 +1448,7 @@ _REACT_RE = re.compile(r"react|next\.?js|redux|zustand", re.I)
 _VANILLA_RE = re.compile(r"原生\s*(?:html|js|javascript|前端)|vanilla|html5|纯前端|无框架|jquery", re.I)
 
 _BACKEND_PATTERNS = [
+    ("stdlib", re.compile(r"python[^。；;\n]{0,16}标准库|python\s*stdlib|stdlib|http\.server|sqlite3|纯\s*python|零第三方依赖|无\s*(?:web\s*)?框架|无\s*orm", re.I)),
     ("fastapi", re.compile(r"fastapi", re.I)),
     ("flask", re.compile(r"flask", re.I)),
     ("spring", re.compile(r"spring\s*boot|spring|java(?![a-z])|mybatis|jpa|maven", re.I)),
@@ -1436,15 +1469,38 @@ _DEPLOY_PATTERNS = [
     ("docker", re.compile(r"docker|容器化|容器部署|k8s|kubernetes", re.I)),
     ("serverless", re.compile(r"serverless|函数计算|云函数|vercel|netlify|边缘函数|托管平台", re.I)),
     ("cloud", re.compile(r"云服务器|云主机|阿里云|腾讯云|华为云|aws|azure|gcp|ecs|oss|云数据库|托管数据库|云部署|上云|云存储", re.I)),
+    ("local", re.compile(r"本地单机|本地单进程|本地运行|本地启动|本地部署|本地进程|单进程|进程内运行|本机运行|本机直接运行|python\s+run\.py|run\.py|直接运行", re.I)),
     ("server", re.compile(r"systemd|宝塔|nginx|物理机|单机部署|服务器部署|传统部署|虚拟机|linux\s*单机", re.I)),
 ]
 
+# 技术栈句式中的否定/隔离语境：如「不引入 FastAPI」「不依赖 Nginx/容器/云服务」「无 Web 框架」。
+_STACK_CLAUSE_BREAK = re.compile(r"[。；;\n]")
+_STACK_NEGATION = re.compile(r"不引入|不使用|不采用|不依赖|不需要|不启用|不用|不得使用|禁止|避免|无需|零第三方|零依赖|无\s*(?:web\s*)?框架|无\s*orm|非\s*fastapi|不是\s*fastapi|不接\s*(?:真实)?支付", re.I)
+
+
+def _is_negated_stack(text: str, pos: int) -> bool:
+    """判断 pos 处的技术栈关键词是否处于同一小句的否定/排除语境。"""
+    before = text or ""
+    cut = 0
+    for m in _STACK_CLAUSE_BREAK.finditer(before, 0, pos):
+        cut = m.end()
+    clause = before[cut:pos]
+    return bool(_STACK_NEGATION.search(clause))
+
+
+def _first_unnegated(pattern: re.Pattern[str], text: str) -> re.Match[str] | None:
+    for m in pattern.finditer(text or ""):
+        if not _is_negated_stack(text or "", m.start()):
+            return m
+    return None
+
 
 def _match_ordered(text: str, patterns: list[tuple[str, re.Pattern[str]]]) -> tuple[str, str] | None:
-    """按出现位置最早优先；同位置按列表顺序。"""
+    """按出现位置最早优先；同位置按列表顺序；否定语境（不引入/不依赖）中的命中跳过。"""
+    t = text or ""
     best: tuple[int, int, str, str] | None = None
     for priority, (value, pattern) in enumerate(patterns):
-        m = pattern.search(text or "")
+        m = _first_unnegated(pattern, t)
         if not m:
             continue
         key = (m.start(), priority)
@@ -1457,17 +1513,17 @@ def _match_ordered(text: str, patterns: list[tuple[str, re.Pattern[str]]]) -> tu
 
 def _match_frontend(text: str) -> tuple[str, str] | None:
     t = text or ""
-    m = _MOBILE_FE_RE.search(t)
+    m = _first_unnegated(_MOBILE_FE_RE, t)
     if m:
         return "uni", m.group(0)
     best: tuple[int, int, str, str] | None = None
     for priority, (value, pattern) in enumerate([("vue3", _VUE_RE), ("react", _REACT_RE)]):
-        hit = pattern.search(t)
+        hit = _first_unnegated(pattern, t)
         if hit and (best is None or (hit.start(), priority) < (best[0], best[1])):
             best = (hit.start(), priority, value, hit.group(0))
     if best:
         return best[2], best[3]
-    m = _VANILLA_RE.search(t)
+    m = _first_unnegated(_VANILLA_RE, t)
     if m:
         return "vanilla", m.group(0)
     return None
@@ -1476,7 +1532,7 @@ def _match_frontend(text: str) -> tuple[str, str] | None:
 def _match_backend(text: str) -> tuple[str, str] | None:
     t = text or ""
     for value, pattern in _BACKEND_PATTERNS:
-        m = pattern.search(t)
+        m = _first_unnegated(pattern, t)
         if m:
             return value, m.group(0)
     return None
@@ -2647,9 +2703,8 @@ def _detect_fields(text: str, filename: str) -> tuple[dict[str, Any], list[dict[
         else:
             if actual_value > budget_value:
                 warnings.append(
-                    f"实际成本（{actual_value:g} 元）大于预算（{budget_value:g} 元），已按预算封顶，请核对"
+                    f"实际成本（{actual_value:g} 元）大于预算（{budget_value:g} 元）；已保留实际成本（AC 允许大于 BAC，将体现为成本超支），请核对"
                 )
-                actual_value = budget_value
             put("actual_cost", actual_value, actual_hit[1], display=f"{actual_value:g} 元")
 
     # 16. 合规要求

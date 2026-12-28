@@ -1,0 +1,732 @@
+{
+  "run": {
+    "id": "run_f8f1bc0c1f73",
+    "project_id": "p_237ad0b9bf58",
+    "kind": "generate_all",
+    "kind_label": "生成全部",
+    "trigger": "ui",
+    "trigger_label": "界面操作",
+    "status": "success",
+    "status_label": "成功",
+    "change_id": null,
+    "started_at": "2026-12-28T05:17:11+08:00",
+    "finished_at": "2026-12-28T05:17:11+08:00",
+    "duration_ms": 102,
+    "counts": {
+      "generated": 13,
+      "skipped": 0,
+      "failed": 0,
+      "total": 13
+    },
+    "summary": "生成 13 条，跳过 0 条，失败 0 条。",
+    "error": null
+  },
+  "steps": [
+    {
+      "seq": 1,
+      "agent_key": "privacy",
+      "agent_id": "A01",
+      "agent_name": "脱敏预检 Agent",
+      "agent_glyph": "脱",
+      "stage": "initiation",
+      "stage_label": "立项与规划",
+      "stage_verb": "立",
+      "status": "success",
+      "status_label": "已生成",
+      "started_at": "2026-12-28T05:17:11+08:00",
+      "finished_at": "2026-12-28T05:17:11+08:00",
+      "duration_ms": 5,
+      "prompt_version": 1,
+      "tokens": 5712,
+      "budget": 5000,
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "error": null,
+      "skip_reason": null,
+      "summary": "A01 脱敏预检 Agent · v1 · 5,712 tokens · 质检 95",
+      "tool_calls": [
+        {
+          "tool": "project.read",
+          "label": "读取项目档案",
+          "summary": "读取 22 个脱敏字段 · 脱敏 0 处"
+        },
+        {
+          "tool": "privacy.scan",
+          "label": "敏感字段扫描与掩码",
+          "summary": "扫描 22 个字段 · 命中 0 处敏感信息"
+        },
+        {
+          "tool": "masking.safe",
+          "label": "读取脱敏后的上下文",
+          "summary": "载入脱敏上下文（0 处已掩码）"
+        },
+        {
+          "tool": "quality.validate",
+          "label": "质检与预算校验",
+          "summary": "质检 95 分 · 5,712/5,000 tokens"
+        }
+      ]
+    },
+    {
+      "seq": 2,
+      "agent_key": "requirements",
+      "agent_id": "A02",
+      "agent_name": "需求立项 Agent",
+      "agent_glyph": "需",
+      "stage": "initiation",
+      "stage_label": "立项与规划",
+      "stage_verb": "立",
+      "status": "success",
+      "status_label": "已生成",
+      "started_at": "2026-12-28T05:17:11+08:00",
+      "finished_at": "2026-12-28T05:17:11+08:00",
+      "duration_ms": 5,
+      "prompt_version": 1,
+      "tokens": 5470,
+      "budget": 5000,
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "error": null,
+      "skip_reason": null,
+      "summary": "A02 需求立项 Agent · v1 · 5,470 tokens · 质检 95",
+      "tool_calls": [
+        {
+          "tool": "project.read",
+          "label": "读取项目档案",
+          "summary": "读取 22 个脱敏字段 · 脱敏 0 处"
+        },
+        {
+          "tool": "masking.safe",
+          "label": "读取脱敏后的上下文",
+          "summary": "载入脱敏上下文（0 处已掩码）"
+        },
+        {
+          "tool": "upstream.read",
+          "label": "读取上游产物",
+          "summary": "读取 1 份上游产物"
+        },
+        {
+          "tool": "quality.validate",
+          "label": "质检与预算校验",
+          "summary": "质检 95 分 · 5,470/5,000 tokens"
+        }
+      ]
+    },
+    {
+      "seq": 3,
+      "agent_key": "evm",
+      "agent_id": "A03",
+      "agent_name": "挣值分析 Agent",
+      "agent_glyph": "挣",
+      "stage": "initiation",
+      "stage_label": "立项与规划",
+      "stage_verb": "立",
+      "status": "success",
+      "status_label": "已生成",
+      "started_at": "2026-12-28T05:17:11+08:00",
+      "finished_at": "2026-12-28T05:17:11+08:00",
+      "duration_ms": 6,
+      "prompt_version": 1,
+      "tokens": 5353,
+      "budget": 5000,
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "error": null,
+      "skip_reason": null,
+      "summary": "A03 挣值分析 Agent · v1 · 5,353 tokens · 质检 95",
+      "tool_calls": [
+        {
+          "tool": "project.read",
+          "label": "读取项目档案",
+          "summary": "读取 22 个脱敏字段 · 脱敏 0 处"
+        },
+        {
+          "tool": "evm.compute",
+          "label": "挣值计算",
+          "summary": "计算 PV/EV/AC/SPI/CPI"
+        },
+        {
+          "tool": "upstream.read",
+          "label": "读取上游产物",
+          "summary": "读取 1 份上游产物"
+        },
+        {
+          "tool": "quality.validate",
+          "label": "质检与预算校验",
+          "summary": "质检 95 分 · 5,353/5,000 tokens"
+        }
+      ]
+    },
+    {
+      "seq": 4,
+      "agent_key": "diagrams",
+      "agent_id": "A04",
+      "agent_name": "图纸生成 Agent",
+      "agent_glyph": "图",
+      "stage": "design",
+      "stage_label": "规划设计",
+      "stage_verb": "绘",
+      "status": "success",
+      "status_label": "已生成",
+      "started_at": "2026-12-28T05:17:11+08:00",
+      "finished_at": "2026-12-28T05:17:11+08:00",
+      "duration_ms": 5,
+      "prompt_version": 1,
+      "tokens": 5296,
+      "budget": 5000,
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "error": null,
+      "skip_reason": null,
+      "summary": "A04 图纸生成 Agent · v1 · 5,296 tokens · 质检 95",
+      "tool_calls": [
+        {
+          "tool": "project.read",
+          "label": "读取项目档案",
+          "summary": "读取 22 个脱敏字段 · 脱敏 0 处"
+        },
+        {
+          "tool": "masking.safe",
+          "label": "读取脱敏后的上下文",
+          "summary": "载入脱敏上下文（0 处已掩码）"
+        },
+        {
+          "tool": "upstream.read",
+          "label": "读取上游产物",
+          "summary": "读取 2 份上游产物"
+        },
+        {
+          "tool": "quality.validate",
+          "label": "质检与预算校验",
+          "summary": "质检 95 分 · 5,296/5,000 tokens"
+        }
+      ]
+    },
+    {
+      "seq": 5,
+      "agent_key": "database",
+      "agent_id": "A05",
+      "agent_name": "数据库设计 Agent",
+      "agent_glyph": "库",
+      "stage": "design",
+      "stage_label": "规划设计",
+      "stage_verb": "绘",
+      "status": "success",
+      "status_label": "已生成",
+      "started_at": "2026-12-28T05:17:11+08:00",
+      "finished_at": "2026-12-28T05:17:11+08:00",
+      "duration_ms": 5,
+      "prompt_version": 1,
+      "tokens": 5355,
+      "budget": 5000,
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "error": null,
+      "skip_reason": null,
+      "summary": "A05 数据库设计 Agent · v1 · 5,355 tokens · 质检 95",
+      "tool_calls": [
+        {
+          "tool": "project.read",
+          "label": "读取项目档案",
+          "summary": "读取 22 个脱敏字段 · 脱敏 0 处"
+        },
+        {
+          "tool": "masking.safe",
+          "label": "读取脱敏后的上下文",
+          "summary": "载入脱敏上下文（0 处已掩码）"
+        },
+        {
+          "tool": "upstream.read",
+          "label": "读取上游产物",
+          "summary": "读取 2 份上游产物"
+        },
+        {
+          "tool": "quality.validate",
+          "label": "质检与预算校验",
+          "summary": "质检 95 分 · 5,355/5,000 tokens"
+        }
+      ]
+    },
+    {
+      "seq": 6,
+      "agent_key": "frontend",
+      "agent_id": "A06",
+      "agent_name": "前端开发 Agent",
+      "agent_glyph": "前",
+      "stage": "build",
+      "stage_label": "开发实现",
+      "stage_verb": "造",
+      "status": "success",
+      "status_label": "已生成",
+      "started_at": "2026-12-28T05:17:11+08:00",
+      "finished_at": "2026-12-28T05:17:11+08:00",
+      "duration_ms": 5,
+      "prompt_version": 1,
+      "tokens": 4908,
+      "budget": 5000,
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "error": null,
+      "skip_reason": null,
+      "summary": "A06 前端开发 Agent · v1 · 4,908 tokens · 质检 100",
+      "tool_calls": [
+        {
+          "tool": "project.read",
+          "label": "读取项目档案",
+          "summary": "读取 22 个脱敏字段 · 脱敏 0 处"
+        },
+        {
+          "tool": "masking.safe",
+          "label": "读取脱敏后的上下文",
+          "summary": "载入脱敏上下文（0 处已掩码）"
+        },
+        {
+          "tool": "upstream.read",
+          "label": "读取上游产物",
+          "summary": "读取 3 份上游产物"
+        },
+        {
+          "tool": "quality.validate",
+          "label": "质检与预算校验",
+          "summary": "质检 100 分 · 4,908/5,000 tokens"
+        }
+      ]
+    },
+    {
+      "seq": 7,
+      "agent_key": "backend",
+      "agent_id": "A07",
+      "agent_name": "后端开发 Agent",
+      "agent_glyph": "后",
+      "stage": "build",
+      "stage_label": "开发实现",
+      "stage_verb": "造",
+      "status": "success",
+      "status_label": "已生成",
+      "started_at": "2026-12-28T05:17:11+08:00",
+      "finished_at": "2026-12-28T05:17:11+08:00",
+      "duration_ms": 7,
+      "prompt_version": 1,
+      "tokens": 4990,
+      "budget": 5000,
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "error": null,
+      "skip_reason": null,
+      "summary": "A07 后端开发 Agent · v1 · 4,990 tokens · 质检 100",
+      "tool_calls": [
+        {
+          "tool": "project.read",
+          "label": "读取项目档案",
+          "summary": "读取 22 个脱敏字段 · 脱敏 0 处"
+        },
+        {
+          "tool": "masking.safe",
+          "label": "读取脱敏后的上下文",
+          "summary": "载入脱敏上下文（0 处已掩码）"
+        },
+        {
+          "tool": "upstream.read",
+          "label": "读取上游产物",
+          "summary": "读取 4 份上游产物"
+        },
+        {
+          "tool": "quality.validate",
+          "label": "质检与预算校验",
+          "summary": "质检 100 分 · 4,990/5,000 tokens"
+        }
+      ]
+    },
+    {
+      "seq": 8,
+      "agent_key": "version",
+      "agent_id": "A08",
+      "agent_name": "版本管理 Agent",
+      "agent_glyph": "版",
+      "stage": "build",
+      "stage_label": "开发实现",
+      "stage_verb": "造",
+      "status": "success",
+      "status_label": "已生成",
+      "started_at": "2026-12-28T05:17:11+08:00",
+      "finished_at": "2026-12-28T05:17:11+08:00",
+      "duration_ms": 5,
+      "prompt_version": 1,
+      "tokens": 4742,
+      "budget": 5000,
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "error": null,
+      "skip_reason": null,
+      "summary": "A08 版本管理 Agent · v1 · 4,742 tokens · 质检 100",
+      "tool_calls": [
+        {
+          "tool": "project.read",
+          "label": "读取项目档案",
+          "summary": "读取 22 个脱敏字段 · 脱敏 0 处"
+        },
+        {
+          "tool": "masking.safe",
+          "label": "读取脱敏后的上下文",
+          "summary": "载入脱敏上下文（0 处已掩码）"
+        },
+        {
+          "tool": "upstream.read",
+          "label": "读取上游产物",
+          "summary": "读取 4 份上游产物"
+        },
+        {
+          "tool": "quality.validate",
+          "label": "质检与预算校验",
+          "summary": "质检 100 分 · 4,742/5,000 tokens"
+        }
+      ]
+    },
+    {
+      "seq": 9,
+      "agent_key": "logging",
+      "agent_id": "A09",
+      "agent_name": "日志规范 Agent",
+      "agent_glyph": "日",
+      "stage": "build",
+      "stage_label": "开发实现",
+      "stage_verb": "造",
+      "status": "success",
+      "status_label": "已生成",
+      "started_at": "2026-12-28T05:17:11+08:00",
+      "finished_at": "2026-12-28T05:17:11+08:00",
+      "duration_ms": 5,
+      "prompt_version": 1,
+      "tokens": 4905,
+      "budget": 5000,
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "error": null,
+      "skip_reason": null,
+      "summary": "A09 日志规范 Agent · v1 · 4,905 tokens · 质检 100",
+      "tool_calls": [
+        {
+          "tool": "project.read",
+          "label": "读取项目档案",
+          "summary": "读取 22 个脱敏字段 · 脱敏 0 处"
+        },
+        {
+          "tool": "masking.safe",
+          "label": "读取脱敏后的上下文",
+          "summary": "载入脱敏上下文（0 处已掩码）"
+        },
+        {
+          "tool": "upstream.read",
+          "label": "读取上游产物",
+          "summary": "读取 5 份上游产物"
+        },
+        {
+          "tool": "quality.validate",
+          "label": "质检与预算校验",
+          "summary": "质检 100 分 · 4,905/5,000 tokens"
+        }
+      ]
+    },
+    {
+      "seq": 10,
+      "agent_key": "security",
+      "agent_id": "A10",
+      "agent_name": "安全质量 Agent",
+      "agent_glyph": "安",
+      "stage": "assure",
+      "stage_label": "测试运维",
+      "stage_verb": "守",
+      "status": "success",
+      "status_label": "已生成",
+      "started_at": "2026-12-28T05:17:11+08:00",
+      "finished_at": "2026-12-28T05:17:11+08:00",
+      "duration_ms": 7,
+      "prompt_version": 1,
+      "tokens": 5184,
+      "budget": 5000,
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "error": null,
+      "skip_reason": null,
+      "summary": "A10 安全质量 Agent · v1 · 5,184 tokens · 质检 95",
+      "tool_calls": [
+        {
+          "tool": "project.read",
+          "label": "读取项目档案",
+          "summary": "读取 22 个脱敏字段 · 脱敏 0 处"
+        },
+        {
+          "tool": "privacy.scan",
+          "label": "敏感字段扫描与掩码",
+          "summary": "扫描 22 个字段 · 命中 0 处敏感信息"
+        },
+        {
+          "tool": "masking.safe",
+          "label": "读取脱敏后的上下文",
+          "summary": "载入脱敏上下文（0 处已掩码）"
+        },
+        {
+          "tool": "upstream.read",
+          "label": "读取上游产物",
+          "summary": "读取 9 份上游产物"
+        },
+        {
+          "tool": "changes.read",
+          "label": "读取变更单与影响矩阵",
+          "summary": "当前无变更单"
+        },
+        {
+          "tool": "quality.validate",
+          "label": "质检与预算校验",
+          "summary": "质检 95 分 · 5,184/5,000 tokens"
+        }
+      ]
+    },
+    {
+      "seq": 11,
+      "agent_key": "docs",
+      "agent_id": "A11",
+      "agent_name": "文档对齐 Agent",
+      "agent_glyph": "档",
+      "stage": "assure",
+      "stage_label": "测试运维",
+      "stage_verb": "守",
+      "status": "success",
+      "status_label": "已生成",
+      "started_at": "2026-12-28T05:17:11+08:00",
+      "finished_at": "2026-12-28T05:17:11+08:00",
+      "duration_ms": 8,
+      "prompt_version": 1,
+      "tokens": 5217,
+      "budget": 5000,
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "error": null,
+      "skip_reason": null,
+      "summary": "A11 文档对齐 Agent · v1 · 5,217 tokens · 质检 95",
+      "tool_calls": [
+        {
+          "tool": "project.read",
+          "label": "读取项目档案",
+          "summary": "读取 22 个脱敏字段 · 脱敏 0 处"
+        },
+        {
+          "tool": "masking.safe",
+          "label": "读取脱敏后的上下文",
+          "summary": "载入脱敏上下文（0 处已掩码）"
+        },
+        {
+          "tool": "upstream.read",
+          "label": "读取上游产物",
+          "summary": "读取 9 份上游产物"
+        },
+        {
+          "tool": "changes.read",
+          "label": "读取变更单与影响矩阵",
+          "summary": "当前无变更单"
+        },
+        {
+          "tool": "quality.validate",
+          "label": "质检与预算校验",
+          "summary": "质检 95 分 · 5,217/5,000 tokens"
+        }
+      ]
+    },
+    {
+      "seq": 12,
+      "agent_key": "change",
+      "agent_id": "A12",
+      "agent_name": "变更感知 Agent",
+      "agent_glyph": "变",
+      "stage": "retro",
+      "stage_label": "复盘迭代",
+      "stage_verb": "炼",
+      "status": "success",
+      "status_label": "已生成",
+      "started_at": "2026-12-28T05:17:11+08:00",
+      "finished_at": "2026-12-28T05:17:11+08:00",
+      "duration_ms": 7,
+      "prompt_version": 1,
+      "tokens": 4961,
+      "budget": 5000,
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "error": null,
+      "skip_reason": null,
+      "summary": "A12 变更感知 Agent · v1 · 4,961 tokens · 质检 100",
+      "tool_calls": [
+        {
+          "tool": "project.read",
+          "label": "读取项目档案",
+          "summary": "读取 22 个脱敏字段 · 脱敏 0 处"
+        },
+        {
+          "tool": "masking.safe",
+          "label": "读取脱敏后的上下文",
+          "summary": "载入脱敏上下文（0 处已掩码）"
+        },
+        {
+          "tool": "upstream.read",
+          "label": "读取上游产物",
+          "summary": "读取 10 份上游产物"
+        },
+        {
+          "tool": "changes.read",
+          "label": "读取变更单与影响矩阵",
+          "summary": "当前无变更单"
+        },
+        {
+          "tool": "quality.validate",
+          "label": "质检与预算校验",
+          "summary": "质检 100 分 · 4,961/5,000 tokens"
+        }
+      ]
+    },
+    {
+      "seq": 13,
+      "agent_key": "feedback",
+      "agent_id": "A13",
+      "agent_name": "反馈迭代 Agent",
+      "agent_glyph": "馈",
+      "stage": "retro",
+      "stage_label": "复盘迭代",
+      "stage_verb": "炼",
+      "status": "success",
+      "status_label": "已生成",
+      "started_at": "2026-12-28T05:17:11+08:00",
+      "finished_at": "2026-12-28T05:17:11+08:00",
+      "duration_ms": 4,
+      "prompt_version": 1,
+      "tokens": 4081,
+      "budget": 5000,
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "error": null,
+      "skip_reason": null,
+      "summary": "A13 反馈迭代 Agent · v1 · 4,081 tokens · 质检 100",
+      "tool_calls": [
+        {
+          "tool": "project.read",
+          "label": "读取项目档案",
+          "summary": "读取 22 个脱敏字段 · 脱敏 0 处"
+        },
+        {
+          "tool": "masking.safe",
+          "label": "读取脱敏后的上下文",
+          "summary": "载入脱敏上下文（0 处已掩码）"
+        },
+        {
+          "tool": "upstream.read",
+          "label": "读取上游产物",
+          "summary": "读取 2 份上游产物"
+        },
+        {
+          "tool": "changes.read",
+          "label": "读取变更单与影响矩阵",
+          "summary": "当前无变更单"
+        },
+        {
+          "tool": "feedback.read",
+          "label": "读取反馈与模板建议",
+          "summary": "读取 0 条反馈 · 0 条建议待应用"
+        },
+        {
+          "tool": "quality.validate",
+          "label": "质检与预算校验",
+          "summary": "质检 100 分 · 4,081/5,000 tokens"
+        }
+      ]
+    }
+  ]
+}

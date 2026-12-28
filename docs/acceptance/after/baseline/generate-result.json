@@ -1,0 +1,554 @@
+{
+  "generated": [
+    {
+      "agent_key": "privacy",
+      "id": "A01",
+      "name": "脱敏预检 Agent",
+      "version": 8,
+      "tokens": 4558,
+      "budget": 5000,
+      "quality": {
+        "status": "pass",
+        "score": 100,
+        "warnings": 0,
+        "failed": 0
+      },
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "elapsed_ms": 23,
+      "cache": {
+        "layout": "zc-cache-v1",
+        "key": "zc1:ZC-2607:9c9ffcac82",
+        "prefix_hash": "9c9ffcac820b1046",
+        "prefix_tokens": 1702,
+        "prefix_chars": 2191,
+        "cacheable": true,
+        "shared_fields": [
+          "name",
+          "project_type",
+          "course_profile",
+          "description",
+          "scope",
+          "entities",
+          "extra_requirements"
+        ],
+        "detail": "standard"
+      }
+    },
+    {
+      "agent_key": "requirements",
+      "id": "A02",
+      "name": "需求立项 Agent",
+      "version": 8,
+      "tokens": 4648,
+      "budget": 5000,
+      "quality": {
+        "status": "pass",
+        "score": 100,
+        "warnings": 0,
+        "failed": 0
+      },
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "elapsed_ms": 9,
+      "cache": {
+        "layout": "zc-cache-v1",
+        "key": "zc1:ZC-2607:9c9ffcac82",
+        "prefix_hash": "9c9ffcac820b1046",
+        "prefix_tokens": 1702,
+        "prefix_chars": 2191,
+        "cacheable": true,
+        "shared_fields": [
+          "name",
+          "project_type",
+          "course_profile",
+          "description",
+          "scope",
+          "entities",
+          "extra_requirements"
+        ],
+        "detail": "standard"
+      }
+    },
+    {
+      "agent_key": "evm",
+      "id": "A03",
+      "name": "挣值分析 Agent",
+      "version": 8,
+      "tokens": 4992,
+      "budget": 5000,
+      "quality": {
+        "status": "pass",
+        "score": 100,
+        "warnings": 0,
+        "failed": 0
+      },
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "elapsed_ms": 8,
+      "cache": {
+        "layout": "zc-cache-v1",
+        "key": "zc1:ZC-2607:9c9ffcac82",
+        "prefix_hash": "9c9ffcac820b1046",
+        "prefix_tokens": 1702,
+        "prefix_chars": 2191,
+        "cacheable": true,
+        "shared_fields": [
+          "name",
+          "project_type",
+          "course_profile",
+          "description",
+          "scope",
+          "entities",
+          "extra_requirements"
+        ],
+        "detail": "standard"
+      }
+    },
+    {
+      "agent_key": "diagrams",
+      "id": "A04",
+      "name": "图纸生成 Agent",
+      "version": 8,
+      "tokens": 4935,
+      "budget": 5000,
+      "quality": {
+        "status": "pass",
+        "score": 100,
+        "warnings": 0,
+        "failed": 0
+      },
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "elapsed_ms": 8,
+      "cache": {
+        "layout": "zc-cache-v1",
+        "key": "zc1:ZC-2607:9c9ffcac82",
+        "prefix_hash": "9c9ffcac820b1046",
+        "prefix_tokens": 1702,
+        "prefix_chars": 2191,
+        "cacheable": true,
+        "shared_fields": [
+          "name",
+          "project_type",
+          "course_profile",
+          "description",
+          "scope",
+          "entities",
+          "extra_requirements"
+        ],
+        "detail": "standard"
+      }
+    },
+    {
+      "agent_key": "database",
+      "id": "A05",
+      "name": "数据库设计 Agent",
+      "version": 8,
+      "tokens": 4990,
+      "budget": 5000,
+      "quality": {
+        "status": "pass",
+        "score": 100,
+        "warnings": 0,
+        "failed": 0
+      },
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "elapsed_ms": 11,
+      "cache": {
+        "layout": "zc-cache-v1",
+        "key": "zc1:ZC-2607:9c9ffcac82",
+        "prefix_hash": "9c9ffcac820b1046",
+        "prefix_tokens": 1702,
+        "prefix_chars": 2191,
+        "cacheable": true,
+        "shared_fields": [
+          "name",
+          "project_type",
+          "course_profile",
+          "description",
+          "scope",
+          "entities",
+          "extra_requirements"
+        ],
+        "detail": "standard"
+      }
+    },
+    {
+      "agent_key": "frontend",
+      "id": "A06",
+      "name": "前端开发 Agent",
+      "version": 8,
+      "tokens": 4904,
+      "budget": 5000,
+      "quality": {
+        "status": "pass",
+        "score": 100,
+        "warnings": 0,
+        "failed": 0
+      },
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "elapsed_ms": 10,
+      "cache": {
+        "layout": "zc-cache-v1",
+        "key": "zc1:ZC-2607:9c9ffcac82",
+        "prefix_hash": "9c9ffcac820b1046",
+        "prefix_tokens": 1702,
+        "prefix_chars": 2191,
+        "cacheable": true,
+        "shared_fields": [
+          "name",
+          "project_type",
+          "course_profile",
+          "description",
+          "scope",
+          "entities",
+          "extra_requirements"
+        ],
+        "detail": "standard"
+      }
+    },
+    {
+      "agent_key": "backend",
+      "id": "A07",
+      "name": "后端开发 Agent",
+      "version": 8,
+      "tokens": 4970,
+      "budget": 5000,
+      "quality": {
+        "status": "pass",
+        "score": 100,
+        "warnings": 0,
+        "failed": 0
+      },
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "elapsed_ms": 9,
+      "cache": {
+        "layout": "zc-cache-v1",
+        "key": "zc1:ZC-2607:9c9ffcac82",
+        "prefix_hash": "9c9ffcac820b1046",
+        "prefix_tokens": 1702,
+        "prefix_chars": 2191,
+        "cacheable": true,
+        "shared_fields": [
+          "name",
+          "project_type",
+          "course_profile",
+          "description",
+          "scope",
+          "entities",
+          "extra_requirements"
+        ],
+        "detail": "standard"
+      }
+    },
+    {
+      "agent_key": "version",
+      "id": "A08",
+      "name": "版本管理 Agent",
+      "version": 8,
+      "tokens": 4586,
+      "budget": 5000,
+      "quality": {
+        "status": "pass",
+        "score": 100,
+        "warnings": 0,
+        "failed": 0
+      },
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "elapsed_ms": 9,
+      "cache": {
+        "layout": "zc-cache-v1",
+        "key": "zc1:ZC-2607:9c9ffcac82",
+        "prefix_hash": "9c9ffcac820b1046",
+        "prefix_tokens": 1702,
+        "prefix_chars": 2191,
+        "cacheable": true,
+        "shared_fields": [
+          "name",
+          "project_type",
+          "course_profile",
+          "description",
+          "scope",
+          "entities",
+          "extra_requirements"
+        ],
+        "detail": "standard"
+      }
+    },
+    {
+      "agent_key": "logging",
+      "id": "A09",
+      "name": "日志规范 Agent",
+      "version": 8,
+      "tokens": 4908,
+      "budget": 5000,
+      "quality": {
+        "status": "pass",
+        "score": 100,
+        "warnings": 0,
+        "failed": 0
+      },
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "elapsed_ms": 10,
+      "cache": {
+        "layout": "zc-cache-v1",
+        "key": "zc1:ZC-2607:9c9ffcac82",
+        "prefix_hash": "9c9ffcac820b1046",
+        "prefix_tokens": 1702,
+        "prefix_chars": 2191,
+        "cacheable": true,
+        "shared_fields": [
+          "name",
+          "project_type",
+          "course_profile",
+          "description",
+          "scope",
+          "entities",
+          "extra_requirements"
+        ],
+        "detail": "standard"
+      }
+    },
+    {
+      "agent_key": "security",
+      "id": "A10",
+      "name": "安全质量 Agent",
+      "version": 8,
+      "tokens": 4988,
+      "budget": 5000,
+      "quality": {
+        "status": "pass",
+        "score": 100,
+        "warnings": 0,
+        "failed": 0
+      },
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "elapsed_ms": 10,
+      "cache": {
+        "layout": "zc-cache-v1",
+        "key": "zc1:ZC-2607:9c9ffcac82",
+        "prefix_hash": "9c9ffcac820b1046",
+        "prefix_tokens": 1702,
+        "prefix_chars": 2191,
+        "cacheable": true,
+        "shared_fields": [
+          "name",
+          "project_type",
+          "course_profile",
+          "description",
+          "scope",
+          "entities",
+          "extra_requirements"
+        ],
+        "detail": "standard"
+      }
+    },
+    {
+      "agent_key": "docs",
+      "id": "A11",
+      "name": "文档对齐 Agent",
+      "version": 8,
+      "tokens": 4840,
+      "budget": 5000,
+      "quality": {
+        "status": "pass",
+        "score": 100,
+        "warnings": 0,
+        "failed": 0
+      },
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "elapsed_ms": 10,
+      "cache": {
+        "layout": "zc-cache-v1",
+        "key": "zc1:ZC-2607:9c9ffcac82",
+        "prefix_hash": "9c9ffcac820b1046",
+        "prefix_tokens": 1702,
+        "prefix_chars": 2191,
+        "cacheable": true,
+        "shared_fields": [
+          "name",
+          "project_type",
+          "course_profile",
+          "description",
+          "scope",
+          "entities",
+          "extra_requirements"
+        ],
+        "detail": "standard"
+      }
+    },
+    {
+      "agent_key": "change",
+      "id": "A12",
+      "name": "变更感知 Agent",
+      "version": 8,
+      "tokens": 4963,
+      "budget": 5000,
+      "quality": {
+        "status": "pass",
+        "score": 100,
+        "warnings": 0,
+        "failed": 0
+      },
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "elapsed_ms": 18,
+      "cache": {
+        "layout": "zc-cache-v1",
+        "key": "zc1:ZC-2607:9c9ffcac82",
+        "prefix_hash": "9c9ffcac820b1046",
+        "prefix_tokens": 1702,
+        "prefix_chars": 2191,
+        "cacheable": true,
+        "shared_fields": [
+          "name",
+          "project_type",
+          "course_profile",
+          "description",
+          "scope",
+          "entities",
+          "extra_requirements"
+        ],
+        "detail": "standard"
+      }
+    },
+    {
+      "agent_key": "feedback",
+      "id": "A13",
+      "name": "反馈迭代 Agent",
+      "version": 8,
+      "tokens": 4920,
+      "budget": 5000,
+      "quality": {
+        "status": "pass",
+        "score": 100,
+        "warnings": 0,
+        "failed": 0
+      },
+      "source": {
+        "provider": "deterministic",
+        "model": null,
+        "ai": false,
+        "requested_ai": false,
+        "fallback_reason": null,
+        "usage": null,
+        "elapsed_ms": 0
+      },
+      "elapsed_ms": 8,
+      "cache": {
+        "layout": "zc-cache-v1",
+        "key": "zc1:ZC-2607:9c9ffcac82",
+        "prefix_hash": "9c9ffcac820b1046",
+        "prefix_tokens": 1702,
+        "prefix_chars": 2191,
+        "cacheable": true,
+        "shared_fields": [
+          "name",
+          "project_type",
+          "course_profile",
+          "description",
+          "scope",
+          "entities",
+          "extra_requirements"
+        ],
+        "detail": "standard"
+      }
+    }
+  ],
+  "skipped": [],
+  "failed": [],
+  "change": null,
+  "run_id": "run_c71dd02d0aaf"
+}

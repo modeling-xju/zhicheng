@@ -1,0 +1,116 @@
+{
+  "project_id": "p_237ad0b9bf58",
+  "total": 5,
+  "items": [
+    {
+      "id": "run_31a1f57a159c",
+      "project_id": "p_237ad0b9bf58",
+      "kind": "generate_all",
+      "kind_label": "生成全部",
+      "trigger": "test",
+      "trigger_label": "自动化测试",
+      "status": "success",
+      "status_label": "成功",
+      "change_id": null,
+      "started_at": "2026-12-28T14:14:05+08:00",
+      "finished_at": "2026-12-28T14:14:05+08:00",
+      "duration_ms": 118,
+      "counts": {
+        "generated": 13,
+        "skipped": 0,
+        "failed": 0,
+        "total": 13
+      },
+      "summary": "生成 13 条，跳过 0 条，失败 0 条。",
+      "error": null
+    },
+    {
+      "id": "run_aa899a406006",
+      "project_id": "p_237ad0b9bf58",
+      "kind": "generate_all",
+      "kind_label": "生成全部",
+      "trigger": "test",
+      "trigger_label": "自动化测试",
+      "status": "success",
+      "status_label": "成功",
+      "change_id": null,
+      "started_at": "2026-12-28T10:38:47+08:00",
+      "finished_at": "2026-12-28T10:38:47+08:00",
+      "duration_ms": 89,
+      "counts": {
+        "generated": 13,
+        "skipped": 0,
+        "failed": 0,
+        "total": 13
+      },
+      "summary": "生成 13 条，跳过 0 条，失败 0 条。",
+      "error": null
+    },
+    {
+      "id": "run_d3f3b34184e2",
+      "project_id": "p_237ad0b9bf58",
+      "kind": "generate_all",
+      "kind_label": "生成全部",
+      "trigger": "test",
+      "trigger_label": "自动化测试",
+      "status": "success",
+      "status_label": "成功",
+      "change_id": null,
+      "started_at": "2026-12-28T10:33:45+08:00",
+      "finished_at": "2026-12-28T10:33:45+08:00",
+      "duration_ms": 136,
+      "counts": {
+        "generated": 13,
+        "skipped": 0,
+        "failed": 0,
+        "total": 13
+      },
+      "summary": "生成 13 条，跳过 0 条，失败 0 条。",
+      "error": null
+    },
+    {
+      "id": "run_83963115d977",
+      "project_id": "p_237ad0b9bf58",
+      "kind": "generate_all",
+      "kind_label": "生成全部",
+      "trigger": "test",
+      "trigger_label": "自动化测试",
+      "status": "success",
+      "status_label": "成功",
+      "change_id": null,
+      "started_at": "2026-12-28T09:55:46+08:00",
+      "finished_at": "2026-12-28T09:55:46+08:00",
+      "duration_ms": 124,
+      "counts": {
+        "generated": 13,
+        "skipped": 0,
+        "failed": 0,
+        "total": 13
+      },
+      "summary": "生成 13 条，跳过 0 条，失败 0 条。",
+      "error": null
+    },
+    {
+      "id": "run_f8f1bc0c1f73",
+      "project_id": "p_237ad0b9bf58",
+      "kind": "generate_all",
+      "kind_label": "生成全部",
+      "trigger": "ui",
+      "trigger_label": "界面操作",
+      "status": "success",
+      "status_label": "成功",
+      "change_id": null,
+      "started_at": "2026-12-28T05:17:11+08:00",
+      "finished_at": "2026-12-28T05:17:11+08:00",
+      "duration_ms": 102,
+      "counts": {
+        "generated": 13,
+        "skipped": 0,
+        "failed": 0,
+        "total": 13
+      },
+      "summary": "生成 13 条，跳过 0 条，失败 0 条。",
+      "error": null
+    }
+  ]
+}

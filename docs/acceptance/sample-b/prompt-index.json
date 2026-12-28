@@ -1,0 +1,185 @@
+[
+  {
+    "order": 1,
+    "key": "privacy",
+    "code": "A01",
+    "name": "脱敏预检 Agent",
+    "tokens": 5712,
+    "version": 1,
+    "quality": 95,
+    "status": "warn",
+    "failed": [],
+    "warn": [
+      "budget"
+    ],
+    "chars": 7573
+  },
+  {
+    "order": 2,
+    "key": "requirements",
+    "code": "A02",
+    "name": "需求立项 Agent",
+    "tokens": 5470,
+    "version": 1,
+    "quality": 95,
+    "status": "warn",
+    "failed": [],
+    "warn": [
+      "budget"
+    ],
+    "chars": 7608
+  },
+  {
+    "order": 3,
+    "key": "evm",
+    "code": "A03",
+    "name": "挣值分析 Agent",
+    "tokens": 5353,
+    "version": 1,
+    "quality": 95,
+    "status": "warn",
+    "failed": [],
+    "warn": [
+      "budget"
+    ],
+    "chars": 7669
+  },
+  {
+    "order": 4,
+    "key": "diagrams",
+    "code": "A04",
+    "name": "图纸生成 Agent",
+    "tokens": 5296,
+    "version": 1,
+    "quality": 95,
+    "status": "warn",
+    "failed": [],
+    "warn": [
+      "budget"
+    ],
+    "chars": 7743
+  },
+  {
+    "order": 5,
+    "key": "database",
+    "code": "A05",
+    "name": "数据库设计 Agent",
+    "tokens": 5355,
+    "version": 1,
+    "quality": 95,
+    "status": "warn",
+    "failed": [],
+    "warn": [
+      "budget"
+    ],
+    "chars": 8015
+  },
+  {
+    "order": 6,
+    "key": "frontend",
+    "code": "A06",
+    "name": "前端开发 Agent",
+    "tokens": 4908,
+    "version": 1,
+    "quality": 100,
+    "status": "pass",
+    "failed": [],
+    "warn": [],
+    "chars": 6952
+  },
+  {
+    "order": 7,
+    "key": "backend",
+    "code": "A07",
+    "name": "后端开发 Agent",
+    "tokens": 4990,
+    "version": 1,
+    "quality": 100,
+    "status": "pass",
+    "failed": [],
+    "warn": [],
+    "chars": 7416
+  },
+  {
+    "order": 8,
+    "key": "version",
+    "code": "A08",
+    "name": "版本管理 Agent",
+    "tokens": 4742,
+    "version": 1,
+    "quality": 100,
+    "status": "pass",
+    "failed": [],
+    "warn": [],
+    "chars": 7091
+  },
+  {
+    "order": 9,
+    "key": "logging",
+    "code": "A09",
+    "name": "日志规范 Agent",
+    "tokens": 4905,
+    "version": 1,
+    "quality": 100,
+    "status": "pass",
+    "failed": [],
+    "warn": [],
+    "chars": 7288
+  },
+  {
+    "order": 10,
+    "key": "security",
+    "code": "A10",
+    "name": "安全质量 Agent",
+    "tokens": 5184,
+    "version": 1,
+    "quality": 95,
+    "status": "warn",
+    "failed": [],
+    "warn": [
+      "budget"
+    ],
+    "chars": 7289
+  },
+  {
+    "order": 11,
+    "key": "docs",
+    "code": "A11",
+    "name": "文档对齐 Agent",
+    "tokens": 5217,
+    "version": 1,
+    "quality": 95,
+    "status": "warn",
+    "failed": [],
+    "warn": [
+      "budget"
+    ],
+    "chars": 7230
+  },
+  {
+    "order": 12,
+    "key": "change",
+    "code": "A12",
+    "name": "变更感知 Agent",
+    "tokens": 4961,
+    "version": 1,
+    "quality": 100,
+    "status": "pass",
+    "failed": [],
+    "warn": [],
+    "chars": 6806
+  },
+  {
+    "order": 13,
+    "key": "feedback",
+    "code": "A13",
+    "name": "反馈迭代 Agent",
+    "tokens": 4081,
+    "version": 1,
+    "quality": 100,
+    "status": "pass",
+    "failed": [],
+    "warn": [],
+    "chars": 5583
+  }
+]

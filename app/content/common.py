@@ -124,7 +124,7 @@ def _cell(value: Any, limit: int | None = None) -> str:
     text = "" if value is None else str(value)
     text = text.replace("\r\n", "\n").replace("\r", "\n").strip()
     if limit and len(text) > limit:
-        text = text[:limit].rstrip() + "…（已截断，完整内容见项目档案）"
+        text = text[:limit].rstrip() + "…（已截断；完整内容见随附/导出包中的项目档案原文）"
     text = text.replace("|", "\\|").replace("\n", "<br>")
     return text or "—"
 
@@ -132,7 +132,7 @@ def _cell(value: Any, limit: int | None = None) -> str:
 def _truncate(value: Any, limit: int) -> str:
     text = "" if value is None else str(value).strip()
     if len(text) > limit:
-        return text[:limit].rstrip() + "…（已截断，完整内容见项目档案）"
+        return text[:limit].rstrip() + "…（已截断；完整内容见随附/导出包中的项目档案原文）"
     return text
 
 
@@ -489,7 +489,7 @@ def _next_section(ctx: BuildContext, next_note: str = "") -> str:
         lines.append("")
         lines.append("完成后请把输出（或关键摘要与 ID）保留在项目中，再运行下游提示词；若项目档案发生变更，工坊将按影响矩阵触发相关提示词重生成。")
     else:
-        lines.append("本提示词是闭环终点，没有下游提示词。请把输出回填到复盘页，应用优化后将触发全链路重生成；如需回退，可在版本历史中恢复。")
+        lines.append("本提示词是闭环终点，没有下游提示词。请把输出回填到项目档案（或随附的导出包），应用优化后将触发全链路重生成；如需回退，可在版本历史中恢复。")
     if next_note:
         lines.extend(["", next_note.strip()])
     return "\n".join(lines)

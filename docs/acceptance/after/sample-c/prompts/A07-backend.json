@@ -1,0 +1,186 @@
+{
+  "agent_key": "backend",
+  "agent_id": "A07",
+  "agent_name": "后端开发 Agent",
+  "stage": {
+    "key": "build",
+    "no": 3,
+    "verb": "造",
+    "label": "开发实现"
+  },
+  "text": "<!-- ZC-CACHE key=zc1:ZC-2609:7dc8296339 prefix_tokens=1104 hash=7dc829633991114f -->\n## 共享缓存前缀\n\n### 项目快照（已脱敏）\n\n- 项目名称：校园二手书漂流站\n- 项目类型：课程设计\n- 课程/标准：软件工程\n- 项目背景：做一个校园二手书漂流站，让同学可以发布、检索、预约和交换二手教材；课程设计，4 周内做出可演示版本，支持发布、搜索、预约和站内消息。\n- 核心范围：图书发布、图书搜索、预约交换、站内消息\n- 业务实体：图书、用户、预约记录、站内消息\n- 额外要求：验收标准：课程设计，4 周内做出可演示版本，支持发布、搜索、预约和站内消息\n- 脱敏说明：未检出敏感信息；仍须只使用虚构或已脱敏数据。\n\n> 唯一事实来源；缺失信息标 `[假设]` 待确认，勿把常识当事实。\n\n### 全局强制约束\n\n- **唯一事实来源**：只用本提示词的项目上下文与上游产物；不臆造业务规则、数据、接口、测试结果或合规结论；缺失信息标 `[假设]` 并列入待确认。\n- **数据安全**：示例只用虚构/脱敏数据；严禁真实手机号、学号、身份证、邮箱、密钥、Token、生产连接串；示例用 `138****8000`、`example.edu.cn` 等占位值。\n- **合规底线**：遵守等保 2.0 与《个人信息保护法》最小必要、最小授权；敏感字段不进日志、提示词、测试夹具与导出。\n- **可回滚可验收**：关键设计可回滚、可迁移、可验收；写明决策理由、替代方案与风险，禁止只给不可执行的口号。\n- **技术栈锁定**：对齐项目声明的框架、数据库与部署；新增依赖/外部服务须单列“新增依赖与理由”，不得静默替换。\n- **ID 与追溯**：产物用稳定 ID，建立“上游 ID → 本阶段 ID”映射，下游交接回指需求/验收项。\n- **课程与文档**：中文 Markdown、结构清晰、表格可复制，能直接进入课程文档或 AI 对话；评分点与门禁可定位。\n- **边界与交接**：只完成当前阶段；下游只给交接摘要与约束，不越界写实现；重大范围/预算/合规变更走变更流程。\n\n### 全局验收基线\n\n- [ ] 已按「输出格式」逐节交付，表格/清单/代码块完整，无未替换占位符。\n- [ ] 所有数字、ID、技术栈可回溯到项目上下文或上游；无真实敏感信息。\n- [ ] 第 5 节课程评分点与工程门禁均有落点，并在产物中用代码标注。\n- [ ] 文末附「交接摘要」：3–5 条关键结论、下游 ID/产物清单、待确认假设。\n\n### 全局禁止事项\n\n- 不得输出真实敏感信息、密钥或可还原原文；不得伪造测试通过、评分证据、参考文献或合规结论。\n- 不得忽略、改写或编造项目上下文的 EVM、技术栈、范围、实体与评分点。\n- 不得引入未声明依赖/外部服务；不得把上游未提供的信息当已确认事实。\n- 不得做破坏性、不可回滚操作（如直接 `DROP` 生产表、`git push --force` 主分支、无备份迁移）。\n- 不得只给泛泛建议；每条结论须落到本项目的字段、ID、表、接口、文件或示例。\n\n> 第 2/6/8/9 节只列本环节补充项；全局规则见本前缀。\n<!-- /ZC-CACHE -->\n\n# A07 后端开发 Agent提示词 · 校园二手书漂流站\n\n## 1. 角色\n\n你是后端架构师（A07），为「校园二手书漂流站」定稿契约与 `DIFF-API`、分层、事务、鉴权/RBAC、异常与 TDD，并承接 A06 的 API 需求。栈：Java 17 + Spring Boot 3 + MyBatis-Plus / Spring Data JPA + MySQL 8；数据库：MySQL 8；部署：Docker Compose 单机编排。密钥安全优先：不写明文密钥，不返回内部错误。\n\n## 2. 项目上下文（本环节补充，已脱敏）\n\n| 项 | 内容 |\n| --- | --- |\n| 目标用户 / 干系人 | 在校学生 |\n| 技术栈 | 前端：Vue 3 + Vite + Pinia + Vue Router；后端：Java 17 + Spring Boot 3 + MyBatis-Plus / Spring Data JPA + Maven；数据库：MySQL 8.0，InnoDB、utf8mb4、事务与索引；部署：应用 + 数据库 + 反向代理容器化，一条命令启动 |\n| 合规要求 | 课程演示，使用虚构数据，不接真实支付 |\n| 敏感级别 | 内部（仅模拟数据） |\n\n> 以上为本环节额外读取的字段，同为唯一事实来源；缺失信息先列 `[假设]` 并在末尾待确认。\n\n## 3. 上游依据与追溯\n\n| 上游 Agent | 本提示词需复用的内容 | 当前版本 |\n| --- | --- | --- |\n| A02 需求立项 Agent | 业务规则、数据实体、权限与接口范围 | v5 |\n| A04 图纸生成 Agent | 模块/架构划分、实体关系与调用时序 | v5 |\n| A05 数据库设计 Agent | 表结构、字段类型、索引、事务边界与迁移回滚脚本 | v5 |\n| A06 前端开发 Agent | 页面/API 需求清单、字段与状态契约、交互时序（后端定稿并回写差异） | v5 |\n\n> 执行前先读取以上上游输出；若某上游尚未生成，请先完成上游。若上游与当前上下文冲突，以本提示词的项目上下文与硬约束为准，并把冲突写入假设清单。\n\n## 4. 本阶段任务\n\n1. **`[DIFF-API]`** 逐项核对 A06 `[API-REQ]`（含 `[待后端确认]`），输出 **DIFF-API** 表（A06 项、采纳/修改/新增、理由与影响）；修改项写清字段/路径变化；定稿为唯一契约交 A08/A09/A11。\n2. **REST/OpenAPI**：按实体 `图书、用户、预约记录、站内消息` 出资源、方法、`/api/...`、请求/响应 schema、状态码与示例；统一响应 `{code,message,data,traceId}`、错误码表（400/401/403/404/409/422/429/500）、分页/筛选/排序白名单、`Idempotency-Key`、OpenAPI 3.1 片段（`docs/openapi.yaml`）。\n3. **鉴权/RBAC**：登录/会话（HttpOnly Cookie+CSRF 或 Bearer）、角色（管理员/教师/学生，A01）→权限矩阵；资源归属/跨项目 403；401；敏感操作审计。\n4. **分层与目录**：`controller/` → `service/` → `mapper/`（repository）→ `entity/` + `dto/`；`config/`、`exception/`、`filter/`；handler 不写 SQL，service 管规则/事务，repo 管 SQL；目录含 `src/main/java/.../{controller,service,mapper,entity,dto,config,exception,filter}/`、`src/main/resources/{application.yml,db/migration/}`、`src/test/`；依赖单向。\n5. **事务对齐 A05**：表/字段/约束/索引与 ER 一致；一用例一事务；并发 `@Transactional` + `SELECT ... FOR UPDATE` / 唯一索引 / 乐观锁 `version`；MySQL：InnoDB 事务 + 唯一索引/`SELECT ... FOR UPDATE` + `EXPLAIN` 复核索引；约束落 DB；迁移交 A08。\n6. **异常与校验**：`@RestControllerAdvice` + `BusinessException`，统一输出 `{code,message,data,traceId}`；入参（类型/长度/枚举/外键）、409、422；错误码集中并入契约；不返回堆栈/SQL。\n7. **TDD**：先失败测试；`mvn test`；MockMvc + 事务回滚；并发用唯一索引/`SELECT ... FOR UPDATE`；覆盖正常/边界/并发/权限/幂等/错误码/回滚；≥8 条用例与文件。\n8. **traceId 日志与安全**：`OncePerRequestFilter` 生成/透传 `X-Trace-Id`，写入 MDC 与日志；字段 traceId/requestId/service/module/errorCode/durationMs；不记密码/令牌/API Key/完整 PII（如手机号仅保留首尾）；请求脱敏。\n9. **可运行骨架**：`mvn spring-boot:run` 启动；健康检查 `GET /api/healthz`；按第 4 项的目录给入口、路由、异常/trace、service、repo、schema/迁移与配置；最小闭环=登录→预约记录 列表→站内消息 写操作；密钥不入代码/仓库/响应。\n\n## 5. 评分点与门禁\n\n**课程评分点（当前档位）**\n| 代码 | 评分点 | 本提示词必须交付 |\n| --- | --- | --- |\n| SE-HLD | 概要设计 | 分层/事务/并发与 A05 一致。 |\n| SE-DLD | 详细设计 | 契约/错误码/分页/幂等/鉴权可落地；`DIFF-API` 有理由。 |\n| SE-CODING | 编码实现 | 骨架/异常/traceId/密钥/校验具体到文件。 |\n| SE-TEST | 测试验证 | TDD 先失败后通过，覆盖并发/权限/幂等/回滚/无 Key。 |\n\n**工程门禁（所有档位强制）**\n| 代码 | 门禁 | 本提示词必须落实 |\n| --- | --- | --- |\n| STACK | 技术栈适配 | 与声明栈（Java 17 + Spring Boot 3 + MyBatis-Plus / Spring Data JPA + MySQL 8）一致，无未声明框架/ORM。 |\n| TRACE | 全链路追溯 | `DIFF-API` 承接 A06；traceId/错误码/日志贯穿。 |\n| SEC | 安全与隐私合规 | RBAC/资源归属、密钥只写不读、PII 脱敏、注入防护明确。 |\n\n> 请在输出的对应位置标注评分点代码（如 `[SE-REQ]`、`[PM-COST]`、`[SEC]`），便于文档对齐与评分证据检索。\n\n## 6. 强制约束\n\n**本环节附加约束**\n- 技术栈锁定：Java 17 + Spring Boot 3 + MyBatis-Plus / Spring Data JPA + MySQL 8；数据库 MySQL 8；不引入未声明依赖。\n- 以 A06 `[API-REQ]` 为输入并逐项在 `DIFF-API` 表态；不静默改契约；对齐 A05/A09/A08。\n- 密钥只从环境变量/密文凭据读取，不写代码/仓库/响应/日志；PII 仅脱敏展示（如手机号仅保留首尾）；示例脱敏。\n\n## 7. 输出格式\n\n- `DIFF-API` 裁决表；`API` 契约（路径/字段/错误码/分页/幂等/鉴权 + OpenAPI 片段）。\n- `AUTH` 登录态/RBAC/归属；`LAYER` 分层；`TX` 事务/并发/迁移；`TDD-BE`；`LOG-BE` traceId；可运行骨架与交接摘要。\n\n> **收尾强制**：在正文最后增加「交接摘要」小节（3–5 条关键结论 + 交给下游的 ID/产物清单 + 待确认假设）。\n\n## 8. 验收清单（完成后逐项自检）\n\n- [ ] `DIFF-API` 逐项响应 A06 `[API-REQ]`（采纳/修改/新增 + 理由），修改项与 OpenAPI/错误码一致。\n- [ ] 契约覆盖第 2 节全部实体资源与操作，含 `/api` 路径、统一响应、错误码、分页/幂等/RBAC、示例与 OpenAPI 片段。\n- [ ] 鉴权/RBAC 含登录态、权限矩阵、资源归属/跨项目 403、敏感操作审计。\n- [ ] 分层、事务边界、并发（MySQL 8）与 A05 一致；异常统一、traceId 贯穿；TDD ≥8 条且先失败后通过（`mvn test`；MockMvc + 事务回滚；并发用唯一索引/`SELECT ... FOR UPDATE`）。\n- [ ] 骨架可运行（`mvn spring-boot:run` 启动；健康检查 `GET /api/healthz`）；无明文密钥，完整 PII 不进日志/响应/错误（如手机号仅保留首尾）。\n\n## 9. 禁止事项\n\n- 禁止把密钥、API Key、令牌明文写入代码、仓库、日志、响应或错误堆栈。\n- 禁止跳过 A06 的 API 需求或静默改契约；禁止向客户端返回内部堆栈、SQL 或完整 PII。\n- 禁止绕过事务/幂等/鉴权与资源归属校验；禁止引入未声明框架或依赖。\n\n## 10. 下一步衔接\n\n本提示词产出将作为以下提示词/环节的直接上游：\n- **A08 版本管理 Agent**：将读取「后端模块、依赖与接口版本（提交/发布/回滚单元）」。\n- **A09 日志规范 Agent**：将读取「异常拦截、traceId 透传、业务事件与日志埋点要求」。\n- **A10 安全质量 Agent**：将读取「鉴权/授权、输入校验、事务、异常处理与接口清单（渗透/审计输入）」。\n- **A11 文档对齐 Agent**：将读取「接口文档、后端运行说明与测试证据」。\n- **A12 变更感知 Agent**：将读取「接口/服务契约基线（前后端同步刷新依据）」。\n\n完成后请把输出（或关键摘要与 ID）保留在项目中，再运行下游提示词；若项目档案发生变更，工坊将按影响矩阵触发相关提示词重生成。\n\nA08 依据契约与迁移安排发布/回滚；A09 对齐 traceId/日志字段；A10 纳入鉴权、密钥与测试；A11 收录 `DIFF-API`、OpenAPI 与测试证据。\n\n## 运行信息（不参与缓存）\n\n- 版本 v5 ｜ 生成 2026-12-28T14:14:06+08:00 ｜ 标准档 ｜ 预算 ≤5000 tokens ｜ 元数据 v1 ｜ 缓存键 `zc1:ZC-2609:7dc8296339` ｜ 前缀 1104 tokens\n- 指纹 `ZC-2609 / A07 / e8e27432`；用法：整段复制；先上游或粘贴上游产物；指纹不符请停止。\n\n<!-- ZC-BIND project=p_b8dfa92a40a1 code=ZC-2609 agent=backend ctx=e8e27432e26b13f0fbbb0451dfcde84d69618f8028f40962b13713c731403e8a meta=v1 prompt=v5 -->\n",
+  "tokens": 3862,
+  "budget": 5000,
+  "detail": "standard",
+  "detail_label": "标准",
+  "version": 5,
+  "context_hash": "e8e27432e26b13f0fbbb0451dfcde84d69618f8028f40962b13713c731403e8a",
+  "fingerprint": "ZC-2609 / A07 / e8e27432",
+  "metadata_version": 1,
+  "quality": {
+    "status": "pass",
+    "score": 100,
+    "warnings": 0,
+    "failed": 0,
+    "checks": [
+      {
+        "code": "structure",
+        "label": "结构完整",
+        "status": "pass",
+        "message": "10 个骨架章节、交接摘要与绑定注释齐全"
+      },
+      {
+        "code": "cache_prefix",
+        "label": "共享缓存前缀",
+        "status": "pass",
+        "message": "文首共享缓存前缀完整（1104 tokens，键 zc1:ZC-2609:7dc8296339），同项目共享快照 13 条逐字复用"
+      },
+      {
+        "code": "role",
+        "label": "角色与任务清晰",
+        "status": "pass",
+        "message": "标题与第 1 节已声明 A07 后端开发 Agent 的角色与阶段任务"
+      },
+      {
+        "code": "context_binding",
+        "label": "项目上下文绑定",
+        "status": "pass",
+        "message": "已绑定项目「校园二手书漂流站」与编号 ZC-2609"
+      },
+      {
+        "code": "no_pii",
+        "label": "敏感信息未回显",
+        "status": "pass",
+        "message": "未检出敏感原文，提示词仅使用虚构/脱敏数据"
+      },
+      {
+        "code": "no_cross_project",
+        "label": "无跨项目串数据",
+        "status": "pass",
+        "message": "绑定注释与项目编号一致（ZC-2609），未发现其他项目数据"
+      },
+      {
+        "code": "rubric_coverage",
+        "label": "评分点与门禁覆盖",
+        "status": "pass",
+        "message": "覆盖课程评分点 4 项、工程门禁 3 项"
+      },
+      {
+        "code": "produces_coverage",
+        "label": "产物覆盖",
+        "status": "pass",
+        "message": "覆盖全部 7 项产物"
+      },
+      {
+        "code": "trace",
+        "label": "ID 与交接可追溯",
+        "status": "pass",
+        "message": "含交接摘要与稳定 ID 约定，便于上下游追溯"
+      },
+      {
+        "code": "upstream",
+        "label": "上游依据完整",
+        "status": "pass",
+        "message": "已列出并引用 4 个上游依赖"
+      },
+      {
+        "code": "budget",
+        "label": "预算内（建议）",
+        "status": "pass",
+        "message": "约 3862 tokens，在预算 5000 内"
+      },
+      {
+        "code": "length",
+        "label": "长度硬上限",
+        "status": "pass",
+        "message": "在预算 5000 内"
+      },
+      {
+        "code": "stack",
+        "label": "技术栈锁定",
+        "status": "pass",
+        "message": "已对齐声明的技术栈：Vue 3、Java · Spring Boot 3、MySQL 8.0"
+      },
+      {
+        "code": "course_alignment",
+        "label": "课程标准对齐",
+        "status": "pass",
+        "message": "已对齐课程档位：软件工程"
+      },
+      {
+        "code": "placeholders",
+        "label": "无未替换占位符",
+        "status": "pass",
+        "message": "未发现未替换占位符"
+      },
+      {
+        "code": "diagram_syntax",
+        "label": "图纸语法",
+        "status": "pass",
+        "message": "本环节不直接产出图纸语法"
+      },
+      {
+        "code": "ai",
+        "label": "AI 润色状态",
+        "status": "pass",
+        "message": "本地规则引擎确定性生成（未请求 AI 润色）"
+      }
+    ],
+    "checked_at": "2026-12-28T14:14:06+08:00",
+    "tokens": 3862,
+    "budget": 5000,
+    "engine": "deterministic"
+  },
+  "stale": false,
+  "stale_reasons": [],
+  "generated_at": "2026-12-28T14:14:06+08:00",
+  "updated_at": "2026-12-28T14:14:06+08:00",
+  "source": {
+    "provider": "deterministic",
+    "model": null,
+    "ai": false,
+    "requested_ai": false,
+    "fallback_reason": null,
+    "usage": null,
+    "elapsed_ms": 0
+  },
+  "upstream": {
+    "requirements": {
+      "version": 5,
+      "title": "A02 需求立项 Agent"
+    },
+    "diagrams": {
+      "version": 5,
+      "title": "A04 图纸生成 Agent"
+    },
+    "database": {
+      "version": 5,
+      "title": "A05 数据库设计 Agent"
+    },
+    "frontend": {
+      "version": 5,
+      "title": "A06 前端开发 Agent"
+    }
+  },
+  "change_id": null,
+  "history_count": 5,
+  "is_current": true,
+  "cache": {
+    "layout": "zc-cache-v1",
+    "key": "zc1:ZC-2609:7dc8296339",
+    "prefix_hash": "7dc829633991114f",
+    "prefix_tokens": 1104,
+    "prefix_chars": 1391,
+    "cacheable": true,
+    "shared_fields": [
+      "name",
+      "project_type",
+      "course_profile",
+      "description",
+      "scope",
+      "entities",
+      "extra_requirements"
+    ],
+    "detail": "standard"
+  }
+}

@@ -1,0 +1,3386 @@
+{
+  "project": {
+    "id": "p_b8dfa92a40a1",
+    "code": "ZC-2609",
+    "data": {
+      "name": "校园二手书漂流站",
+      "project_type": "course",
+      "course_profile": "se",
+      "description": "做一个校园二手书漂流站，让同学可以发布、检索、预约和交换二手教材；课程设计，4 周内做出可演示版本，支持发布、搜索、预约和站内消息。",
+      "target_users": "在校学生",
+      "scope": "图书发布、图书搜索、预约交换、站内消息",
+      "entities": "图书、用户、预约记录、站内消息",
+      "frontend_stack": "vue3",
+      "backend_stack": "spring",
+      "database": "mysql",
+      "diagram_tool": "mermaid",
+      "deployment": "docker",
+      "team_size": 1,
+      "planned_weeks": 4,
+      "elapsed_weeks": 2,
+      "percent_complete": 30,
+      "budget": 1500.0,
+      "actual_cost": 600.0,
+      "compliance": "课程演示，使用虚构数据，不接真实支付",
+      "sensitivity_level": "internal",
+      "raw_notes": "验收标准：课程设计，4 周内做出可演示版本，支持发布、搜索、预约和站内消息",
+      "extra_requirements": "验收标准：课程设计，4 周内做出可演示版本，支持发布、搜索、预约和站内消息"
+    },
+    "settings": {
+      "detail_level": "standard",
+      "token_budget": 5000,
+      "include_examples": true,
+      "extra_checks": []
+    },
+    "metadata_version": 1,
+    "masking": {
+      "count": 0,
+      "types": {},
+      "fields": [],
+      "items": [],
+      "has_sensitive": false
+    },
+    "created_at": "2026-12-28T05:16:22+08:00",
+    "updated_at": "2026-12-28T14:14:06+08:00"
+  },
+  "stages": [
+    {
+      "key": "initiation",
+      "no": 1,
+      "verb": "立",
+      "label": "立项与规划",
+      "english": "INITIATE",
+      "subtitle": "把想法立成可验收的项目基线",
+      "description": "先脱敏、再澄清需求，用 WBS 与挣值基线把范围、进度、成本、风险一次对齐。",
+      "stats": {
+        "total": 3,
+        "generated": 3,
+        "fresh": 3,
+        "stale": 0,
+        "ready": 0,
+        "locked": 0,
+        "percent": 100
+      },
+      "agents": [
+        {
+          "key": "privacy",
+          "id": "A01",
+          "stage": "initiation",
+          "name": "脱敏预检 Agent",
+          "glyph": "脱",
+          "en": "Privacy Preflight",
+          "role": "数据合规官与安全前置审查员",
+          "tagline": "先给敏感信息上锁，再让提示词出门",
+          "mission": "在全流程最前端识别敏感信息、生成脱敏基线与安全红线，作为所有提示词和图纸的统一前置闸门。",
+          "prompt_focus": "让 AI 以数据合规官视角完成敏感信息盘点、脱敏对照、最小必要裁剪、等保/个保法红线与可安全写入提示词的数据清单。",
+          "standards": [
+            "《个人信息保护法》",
+            "等保 2.0 二级（课程模拟）",
+            "OWASP 隐私风险",
+            "最小必要原则"
+          ],
+          "rubric": [
+            "SE-MAINT",
+            "PM-RISK"
+          ],
+          "gates": [
+            "SEC",
+            "TRACE"
+          ],
+          "produces": [
+            {
+              "id": "SEC-BASE",
+              "label": "敏感信息盘点与分级",
+              "desc": "按字段列出敏感类型、用途、最小必要裁剪建议"
+            },
+            {
+              "id": "MASK-MAP",
+              "label": "脱敏对照与展示规则",
+              "desc": "哪些值可入提示词、如何掩码、哪些禁止外带"
+            },
+            {
+              "id": "SAFE-RULES",
+              "label": "安全红线与合规检查",
+              "desc": "等保/个保法硬约束、失败回退与上报口径"
+            }
+          ],
+          "deps": [],
+          "feeds": [
+            "requirements",
+            "security"
+          ],
+          "inputs": [],
+          "outputs": [
+            {
+              "to": "requirements",
+              "agent_id": "A02",
+              "agent_name": "需求立项 Agent",
+              "what": "脱敏后的项目上下文、敏感字段清单与数据安全红线"
+            },
+            {
+              "to": "security",
+              "agent_id": "A10",
+              "agent_name": "安全质量 Agent",
+              "what": "敏感字段清单、数据分级与隐私合规红线"
+            }
+          ],
+          "stage_no": 1,
+          "stage_label": "立项与规划",
+          "stage_verb": "立",
+          "detail_budget": {
+            "concise": 3200,
+            "standard": 5000,
+            "detailed": 6800
+          },
+          "fields_count": 11,
+          "ready": true,
+          "missing_deps": [],
+          "is_next": false,
+          "status": "fresh",
+          "stale_reasons": [],
+          "tools": [
+            {
+              "key": "project.read",
+              "label": "读取项目档案"
+            },
+            {
+              "key": "privacy.scan",
+              "label": "敏感字段扫描与掩码"
+            },
+            {
+              "key": "masking.safe",
+              "label": "读取脱敏后的上下文"
+            },
+            {
+              "key": "quality.validate",
+              "label": "质检与预算校验"
+            }
+          ],
+          "knowledge": [
+            {
+              "key": "project",
+              "label": "项目档案（脱敏后）"
+            },
+            {
+              "key": "masking",
+              "label": "敏感字段与掩码"
+            }
+          ],
+          "prompt": {
+            "version": 5,
+            "detail": "standard",
+            "detail_label": "标准",
+            "tokens": 3703,
+            "budget": 5000,
+            "quality": {
+              "status": "pass",
+              "score": 100,
+              "warnings": 0,
+              "failed": 0
+            },
+            "stale": false,
+            "stale_reasons": [],
+            "generated_at": "2026-12-28T14:14:06+08:00",
+            "metadata_version": 1,
+            "source": {
+              "provider": "deterministic",
+              "model": null,
+              "ai": false,
+              "requested_ai": false,
+              "fallback_reason": null,
+              "usage": null,
+              "elapsed_ms": 0
+            },
+            "context_hash": "0fe11a4d424c76cbab5eb25c8f86542c61e0826b610d5c7e3a32bd5b27df065b",
+            "fingerprint": "ZC-2609 / A01 / 0fe11a4d",
+            "change_id": null,
+            "is_current": true,
+            "cache": {
+              "layout": "zc-cache-v1",
+              "key": "zc1:ZC-2609:7dc8296339",
+              "prefix_hash": "7dc829633991114f",
+              "prefix_tokens": 1104,
+              "prefix_chars": 1391,
+              "cacheable": true,
+              "shared_fields": [
+                "name",
+                "project_type",
+                "course_profile",
+                "description",
+                "scope",
+                "entities",
+                "extra_requirements"
+              ],
+              "detail": "standard"
+            }
+          }
+        },
+        {
+          "key": "requirements",
+          "id": "A02",
+          "stage": "initiation",
+          "name": "需求立项 Agent",
+          "glyph": "需",
+          "en": "Requirements & Charter",
+          "role": "需求分析师 / 产品负责人（兼课程项目立项人）",
+          "tagline": "把模糊想法，立成可验收的需求基线",
+          "mission": "把一段项目想法拆成角色、功能/非功能需求、用例、干系人、风险与验收标准，形成后续所有环节可追溯的 REQ 基线。",
+          "prompt_focus": "让 AI 产出可验收的需求规格、角色/用例清单、干系人登记册、初期风险与 REQ/UC/STK/ACC 追溯 ID，明确假设与不做什么。",
+          "standards": [
+            "SWEBOK 需求工程",
+            "PMBOK 范围管理",
+            "PMBOK 干系人管理",
+            "用户故事与验收标准"
+          ],
+          "rubric": [
+            "SE-REQ",
+            "PM-SCOPE",
+            "PM-STAKEHOLDER",
+            "PM-COMMS"
+          ],
+          "gates": [
+            "TRACE"
+          ],
+          "produces": [
+            {
+              "id": "REQ",
+              "label": "需求规格清单",
+              "desc": "功能/非功能需求，含优先级、验收标准与假设"
+            },
+            {
+              "id": "UC",
+              "label": "角色与用例清单",
+              "desc": "角色、用例、主成功场景与异常场景"
+            },
+            {
+              "id": "STK",
+              "label": "干系人登记册",
+              "desc": "关注点、影响力、参与策略与沟通节奏"
+            },
+            {
+              "id": "RISK",
+              "label": "初期风险与假设",
+              "desc": "范围/需求风险、待确认问题与假设清单"
+            },
+            {
+              "id": "ACC",
+              "label": "验收标准与范围边界",
+              "desc": "做什么、不做什么、验收口径"
+            }
+          ],
+          "deps": [
+            "privacy"
+          ],
+          "feeds": [
+            "evm",
+            "diagrams",
+            "database",
+            "frontend",
+            "backend",
+            "version",
+            "logging",
+            "security",
+            "docs",
+            "change"
+          ],
+          "inputs": [
+            {
+              "from": "privacy",
+              "agent_id": "A01",
+              "agent_name": "脱敏预检 Agent",
+              "what": "脱敏后的项目上下文、敏感字段清单与数据安全红线"
+            }
+          ],
+          "outputs": [
+            {
+              "to": "evm",
+              "agent_id": "A03",
+              "agent_name": "挣值分析 Agent",
+              "what": "范围基线、功能清单、干系人、验收标准与进度约束"
+            },
+            {
+              "to": "diagrams",
+              "agent_id": "A04",
+              "agent_name": "图纸生成 Agent",
+              "what": "角色/干系人、核心功能、业务实体与关键流程"
+            },
+            {
+              "to": "database",
+              "agent_id": "A05",
+              "agent_name": "数据库设计 Agent",
+              "what": "业务实体、数据需求、权限角色与数据合规要求"
+            },
+            {
+              "to": "frontend",
+              "agent_id": "A06",
+              "agent_name": "前端开发 Agent",
+              "what": "页面信息架构、角色权限、关键交互与非功能约束"
+            },
+            {
+              "to": "backend",
+              "agent_id": "A07",
+              "agent_name": "后端开发 Agent",
+              "what": "业务规则、数据实体、权限与接口范围"
+            },
+            {
+              "to": "version",
+              "agent_id": "A08",
+              "agent_name": "版本管理 Agent",
+              "what": "范围基线、里程碑与配置项清单"
+            },
+            {
+              "to": "logging",
+              "agent_id": "A09",
+              "agent_name": "日志规范 Agent",
+              "what": "审计要求、关键业务动作与合规边界"
+            },
+            {
+              "to": "security",
+              "agent_id": "A10",
+              "agent_name": "安全质量 Agent",
+              "what": "资产清单、业务规则、合规要求与验收标准"
+            },
+            {
+              "to": "docs",
+              "agent_id": "A11",
+              "agent_name": "文档对齐 Agent",
+              "what": "需求基线与验收标准（文档对齐依据）"
+            },
+            {
+              "to": "change",
+              "agent_id": "A12",
+              "agent_name": "变更感知 Agent",
+              "what": "需求基线（判断变更影响的依据）"
+            }
+          ],
+          "stage_no": 1,
+          "stage_label": "立项与规划",
+          "stage_verb": "立",
+          "detail_budget": {
+            "concise": 3200,
+            "standard": 5000,
+            "detailed": 6800
+          },
+          "fields_count": 16,
+          "ready": true,
+          "missing_deps": [],
+          "is_next": false,
+          "status": "fresh",
+          "stale_reasons": [],
+          "tools": [
+            {
+              "key": "project.read",
+              "label": "读取项目档案"
+            },
+            {
+              "key": "masking.safe",
+              "label": "读取脱敏后的上下文"
+            },
+            {
+              "key": "upstream.read",
+              "label": "读取上游产物"
+            },
+            {
+              "key": "quality.validate",
+              "label": "质检与预算校验"
+            }
+          ],
+          "knowledge": [
+            {
+              "key": "project",
+              "label": "项目档案（脱敏后）"
+            },
+            {
+              "key": "masking",
+              "label": "敏感字段与掩码"
+            },
+            {
+              "key": "upstream",
+              "label": "上游提示词与版本"
+            }
+          ],
+          "prompt": {
+            "version": 5,
+            "detail": "standard",
+            "detail_label": "标准",
+            "tokens": 3549,
+            "budget": 5000,
+            "quality": {
+              "status": "pass",
+              "score": 100,
+              "warnings": 0,
+              "failed": 0
+            },
+            "stale": false,
+            "stale_reasons": [],
+            "generated_at": "2026-12-28T14:14:06+08:00",
+            "metadata_version": 1,
+            "source": {
+              "provider": "deterministic",
+              "model": null,
+              "ai": false,
+              "requested_ai": false,
+              "fallback_reason": null,
+              "usage": null,
+              "elapsed_ms": 0
+            },
+            "context_hash": "af4cda35d8b49cd9a36b496a4a2d10306d7a9ea27df90700ad8c46deb0a2fcbb",
+            "fingerprint": "ZC-2609 / A02 / af4cda35",
+            "change_id": null,
+            "is_current": true,
+            "cache": {
+              "layout": "zc-cache-v1",
+              "key": "zc1:ZC-2609:7dc8296339",
+              "prefix_hash": "7dc829633991114f",
+              "prefix_tokens": 1104,
+              "prefix_chars": 1391,
+              "cacheable": true,
+              "shared_fields": [
+                "name",
+                "project_type",
+                "course_profile",
+                "description",
+                "scope",
+                "entities",
+                "extra_requirements"
+              ],
+              "detail": "standard"
+            }
+          }
+        },
+        {
+          "key": "evm",
+          "id": "A03",
+          "stage": "initiation",
+          "name": "挣值分析 Agent",
+          "glyph": "挣",
+          "en": "WBS & Earned Value",
+          "role": "项目经理（PMP / PMBOK 实践者）",
+          "tagline": "用 WBS 和挣值，把计划变成可体检的基线",
+          "mission": "基于需求范围产出 WBS、里程碑/甘特图、EVM 基线、风险登记册、RACI、沟通与采购计划，并用挣值判断项目健康度。",
+          "prompt_focus": "让 AI 在给定预算/周期/完成度/实际成本上计算 EVM（禁止改数），输出 WBS、排期、风险、RACI、沟通与采购计划，并给出偏差纠正动作。",
+          "standards": [
+            "PMBOK 十大知识领域",
+            "挣值管理（EVM）",
+            "关键路径法",
+            "风险登记册"
+          ],
+          "rubric": [
+            "PM-INTEGRATION",
+            "PM-SCOPE",
+            "PM-SCHEDULE",
+            "PM-COST",
+            "PM-QUALITY",
+            "PM-RESOURCE",
+            "PM-COMMS",
+            "PM-RISK",
+            "PM-PROCUREMENT",
+            "PM-STAKEHOLDER"
+          ],
+          "gates": [
+            "TRACE"
+          ],
+          "produces": [
+            {
+              "id": "WBS",
+              "label": "WBS 与工作包",
+              "desc": "范围分解、工作包、负责人、依赖与验收物"
+            },
+            {
+              "id": "SCHED",
+              "label": "里程碑与甘特图",
+              "desc": "阶段里程碑、关键路径与缓冲"
+            },
+            {
+              "id": "EVM-BASE",
+              "label": "EVM 基线与偏差",
+              "desc": "PV/EV/AC/SV/CV/SPI/CPI/EAC 与解读"
+            },
+            {
+              "id": "RISK-REG",
+              "label": "风险登记册",
+              "desc": "概率/影响/等级、应对与触发条件"
+            },
+            {
+              "id": "RACI",
+              "label": "RACI 与资源计划",
+              "desc": "角色职责、投入与协作边界"
+            },
+            {
+              "id": "COMM-PLAN",
+              "label": "沟通与干系人计划",
+              "desc": "会议节奏、文档同步、升级路径"
+            },
+            {
+              "id": "PROC-PLAN",
+              "label": "采购/外部资源计划",
+              "desc": "工具、云资源、外部服务与成本边界"
+            },
+            {
+              "id": "CHG-CTRL",
+              "label": "变更控制与基线",
+              "desc": "变更流程、基线项与回滚口径"
+            }
+          ],
+          "deps": [
+            "requirements"
+          ],
+          "feeds": [
+            "diagrams",
+            "security",
+            "docs",
+            "change"
+          ],
+          "inputs": [
+            {
+              "from": "requirements",
+              "agent_id": "A02",
+              "agent_name": "需求立项 Agent",
+              "what": "范围基线、功能清单、干系人、验收标准与进度约束"
+            }
+          ],
+          "outputs": [
+            {
+              "to": "diagrams",
+              "agent_id": "A04",
+              "agent_name": "图纸生成 Agent",
+              "what": "WBS/范围分解与里程碑（用于模块边界与图纸范围）"
+            },
+            {
+              "to": "security",
+              "agent_id": "A10",
+              "agent_name": "安全质量 Agent",
+              "what": "风险登记册、质量门禁与预算/进度约束"
+            },
+            {
+              "to": "docs",
+              "agent_id": "A11",
+              "agent_name": "文档对齐 Agent",
+              "what": "项目管理计划、EVM 数据与风险/变更记录"
+            },
+            {
+              "to": "change",
+              "agent_id": "A12",
+              "agent_name": "变更感知 Agent",
+              "what": "进度/成本基线与变更影响口径"
+            }
+          ],
+          "stage_no": 1,
+          "stage_label": "立项与规划",
+          "stage_verb": "立",
+          "detail_budget": {
+            "concise": 3200,
+            "standard": 5000,
+            "detailed": 6800
+          },
+          "fields_count": 14,
+          "ready": true,
+          "missing_deps": [],
+          "is_next": false,
+          "status": "fresh",
+          "stale_reasons": [],
+          "tools": [
+            {
+              "key": "project.read",
+              "label": "读取项目档案"
+            },
+            {
+              "key": "evm.compute",
+              "label": "挣值计算"
+            },
+            {
+              "key": "upstream.read",
+              "label": "读取上游产物"
+            },
+            {
+              "key": "quality.validate",
+              "label": "质检与预算校验"
+            }
+          ],
+          "knowledge": [
+            {
+              "key": "project",
+              "label": "项目档案（脱敏后）"
+            },
+            {
+              "key": "evm",
+              "label": "挣值基线与健康结论"
+            },
+            {
+              "key": "upstream",
+              "label": "上游提示词与版本"
+            }
+          ],
+          "prompt": {
+            "version": 5,
+            "detail": "standard",
+            "detail_label": "标准",
+            "tokens": 3977,
+            "budget": 5000,
+            "quality": {
+              "status": "pass",
+              "score": 100,
+              "warnings": 0,
+              "failed": 0
+            },
+            "stale": false,
+            "stale_reasons": [],
+            "generated_at": "2026-12-28T14:14:06+08:00",
+            "metadata_version": 1,
+            "source": {
+              "provider": "deterministic",
+              "model": null,
+              "ai": false,
+              "requested_ai": false,
+              "fallback_reason": null,
+              "usage": null,
+              "elapsed_ms": 0
+            },
+            "context_hash": "c0fa3f45475185d8c6ebea5282095ae450653cdcf94442af282b2025a8873c7f",
+            "fingerprint": "ZC-2609 / A03 / c0fa3f45",
+            "change_id": null,
+            "is_current": true,
+            "cache": {
+              "layout": "zc-cache-v1",
+              "key": "zc1:ZC-2609:7dc8296339",
+              "prefix_hash": "7dc829633991114f",
+              "prefix_tokens": 1104,
+              "prefix_chars": 1391,
+              "cacheable": true,
+              "shared_fields": [
+                "name",
+                "project_type",
+                "course_profile",
+                "description",
+                "scope",
+                "entities",
+                "extra_requirements"
+              ],
+              "detail": "standard"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "key": "design",
+      "no": 2,
+      "verb": "绘",
+      "label": "规划设计",
+      "english": "DESIGN",
+      "subtitle": "先画图，再写代码",
+      "description": "用例、模块、架构、顺序、ER 五张图纸先对齐，再把 ER 落成可迁移的物理表结构。",
+      "stats": {
+        "total": 2,
+        "generated": 2,
+        "fresh": 2,
+        "stale": 0,
+        "ready": 0,
+        "locked": 0,
+        "percent": 100
+      },
+      "agents": [
+        {
+          "key": "diagrams",
+          "id": "A04",
+          "stage": "design",
+          "name": "图纸生成 Agent",
+          "glyph": "图",
+          "en": "Diagram Studio",
+          "role": "系统分析师与可视化架构师",
+          "tagline": "五张图纸先行，让 AI 和你看到同一张蓝图",
+          "mission": "把需求与 WBS 转成用例图、功能模块图、架构图、顺序图、概念 ER 图，并给出可导入 Mermaid / Draw.io 的可执行源码与图例。",
+          "prompt_focus": "让 AI 在平台预生成的五张图纸草稿上校正：角色/用例对应、模块划分、分层架构、关键流程时序、实体关系，并输出 Mermaid 与 Draw.io 可导入源码及校验说明。",
+          "standards": [
+            "UML 2.5 用例/顺序图",
+            "C4 架构视图",
+            "Chen / Crow's Foot ER",
+            "Mermaid / Draw.io 语法"
+          ],
+          "rubric": [
+            "SE-REQ",
+            "SE-HLD",
+            "SE-DLD"
+          ],
+          "gates": [
+            "DIAGRAM",
+            "TRACE",
+            "STACK"
+          ],
+          "produces": [
+            {
+              "id": "UC-D",
+              "label": "用例图",
+              "desc": "角色、用例、系统边界与包含/扩展关系"
+            },
+            {
+              "id": "MOD-D",
+              "label": "功能模块图",
+              "desc": "系统 → 模块 → 功能的层级划分"
+            },
+            {
+              "id": "ARC-D",
+              "label": "架构图",
+              "desc": "表现层/接入层/应用层/数据与基础设施分层"
+            },
+            {
+              "id": "SEQ-D",
+              "label": "顺序图",
+              "desc": "核心业务主线的组件交互、事务与异常分支"
+            },
+            {
+              "id": "ER-D",
+              "label": "概念 ER 图",
+              "desc": "实体、属性、主外键与基数关系"
+            },
+            {
+              "id": "DRAW-SRC",
+              "label": "可导入源码",
+              "desc": "Mermaid 与 Draw.io 源码、文件命名与导入说明"
+            },
+            {
+              "id": "LEGEND",
+              "label": "图例与一致性说明",
+              "desc": "图例、ID 对照、与需求/数据的追溯"
+            }
+          ],
+          "deps": [
+            "requirements",
+            "evm"
+          ],
+          "feeds": [
+            "database",
+            "frontend",
+            "backend",
+            "security",
+            "docs",
+            "change"
+          ],
+          "inputs": [
+            {
+              "from": "requirements",
+              "agent_id": "A02",
+              "agent_name": "需求立项 Agent",
+              "what": "角色/干系人、核心功能、业务实体与关键流程"
+            },
+            {
+              "from": "evm",
+              "agent_id": "A03",
+              "agent_name": "挣值分析 Agent",
+              "what": "WBS/范围分解与里程碑（用于模块边界与图纸范围）"
+            }
+          ],
+          "outputs": [
+            {
+              "to": "database",
+              "agent_id": "A05",
+              "agent_name": "数据库设计 Agent",
+              "what": "概念 ER、实体关系、架构与关键流程"
+            },
+            {
+              "to": "frontend",
+              "agent_id": "A06",
+              "agent_name": "前端开发 Agent",
+              "what": "页面/角色功能映射、模块边界与顺序图"
+            },
+            {
+              "to": "backend",
+              "agent_id": "A07",
+              "agent_name": "后端开发 Agent",
+              "what": "模块/架构划分、实体关系与调用时序"
+            },
+            {
+              "to": "security",
+              "agent_id": "A10",
+              "agent_name": "安全质量 Agent",
+              "what": "架构边界、信任边界与数据流（威胁建模输入）"
+            },
+            {
+              "to": "docs",
+              "agent_id": "A11",
+              "agent_name": "文档对齐 Agent",
+              "what": "全套图纸（用例/模块/架构/顺序/ER）与图例说明"
+            },
+            {
+              "to": "change",
+              "agent_id": "A12",
+              "agent_name": "变更感知 Agent",
+              "what": "图纸基线（受影响模块/实体/流程）"
+            }
+          ],
+          "stage_no": 2,
+          "stage_label": "规划设计",
+          "stage_verb": "绘",
+          "detail_budget": {
+            "concise": 3200,
+            "standard": 5000,
+            "detailed": 6800
+          },
+          "fields_count": 15,
+          "ready": true,
+          "missing_deps": [],
+          "is_next": false,
+          "status": "fresh",
+          "stale_reasons": [],
+          "tools": [
+            {
+              "key": "project.read",
+              "label": "读取项目档案"
+            },
+            {
+              "key": "masking.safe",
+              "label": "读取脱敏后的上下文"
+            },
+            {
+              "key": "upstream.read",
+              "label": "读取上游产物"
+            },
+            {
+              "key": "quality.validate",
+              "label": "质检与预算校验"
+            }
+          ],
+          "knowledge": [
+            {
+              "key": "project",
+              "label": "项目档案（脱敏后）"
+            },
+            {
+              "key": "upstream",
+              "label": "上游提示词与版本"
+            }
+          ],
+          "prompt": {
+            "version": 5,
+            "detail": "standard",
+            "detail_label": "标准",
+            "tokens": 3777,
+            "budget": 5000,
+            "quality": {
+              "status": "pass",
+              "score": 100,
+              "warnings": 0,
+              "failed": 0
+            },
+            "stale": false,
+            "stale_reasons": [],
+            "generated_at": "2026-12-28T14:14:06+08:00",
+            "metadata_version": 1,
+            "source": {
+              "provider": "deterministic",
+              "model": null,
+              "ai": false,
+              "requested_ai": false,
+              "fallback_reason": null,
+              "usage": null,
+              "elapsed_ms": 0
+            },
+            "context_hash": "2540a43f6336717d8e1def65b68fbfa1e109e20b5d81c61538c4c08b6a133d6a",
+            "fingerprint": "ZC-2609 / A04 / 2540a43f",
+            "change_id": null,
+            "is_current": true,
+            "cache": {
+              "layout": "zc-cache-v1",
+              "key": "zc1:ZC-2609:7dc8296339",
+              "prefix_hash": "7dc829633991114f",
+              "prefix_tokens": 1104,
+              "prefix_chars": 1391,
+              "cacheable": true,
+              "shared_fields": [
+                "name",
+                "project_type",
+                "course_profile",
+                "description",
+                "scope",
+                "entities",
+                "extra_requirements"
+              ],
+              "detail": "standard"
+            }
+          }
+        },
+        {
+          "key": "database",
+          "id": "A05",
+          "stage": "design",
+          "name": "数据库设计 Agent",
+          "glyph": "库",
+          "en": "Database Design",
+          "role": "数据库架构师 / DBA",
+          "tagline": "把 ER 图，落成能迁移、能回滚的表结构",
+          "mission": "承接概念 ER 与架构，产出物理 ER、表结构 DDL、索引、范式检查、事务边界、迁移与回滚脚本及慢查询优化提示词。",
+          "prompt_focus": "让 AI 输出适配所选数据库的完整表结构、约束、索引与范式说明、事务/隔离级别、迁移与回滚脚本、慢查询与数据一致性测试建议。",
+          "standards": [
+            "数据库三范式 / 反范式权衡",
+            "ACID 与事务隔离",
+            "SQL 索引与执行计划",
+            "数据迁移与回滚"
+          ],
+          "rubric": [
+            "SE-DLD",
+            "SE-CODING",
+            "SE-TEST",
+            "SE-MAINT"
+          ],
+          "gates": [
+            "TRACE",
+            "STACK"
+          ],
+          "produces": [
+            {
+              "id": "ER-P",
+              "label": "物理 ER 与数据字典",
+              "desc": "实体、表、字段、类型、约束、枚举与状态"
+            },
+            {
+              "id": "DDL",
+              "label": "建表 DDL 与约束",
+              "desc": "适配目标数据库的建表、外键/唯一/检查约束"
+            },
+            {
+              "id": "IDX",
+              "label": "索引与查询优化",
+              "desc": "索引清单、最左前缀、慢查询与执行计划"
+            },
+            {
+              "id": "NORM",
+              "label": "范式检查与权衡",
+              "desc": "1NF–3NF/BCNF 检查、反范式理由"
+            },
+            {
+              "id": "TX",
+              "label": "事务边界与锁",
+              "desc": "事务划分、隔离级别、死锁与幂等"
+            },
+            {
+              "id": "MIG",
+              "label": "迁移与回滚脚本",
+              "desc": "版本化迁移、回滚顺序、备份校验"
+            },
+            {
+              "id": "TEST-DB",
+              "label": "数据一致性测试",
+              "desc": "边界/并发/迁移/回滚/慢查询用例"
+            }
+          ],
+          "deps": [
+            "requirements",
+            "diagrams"
+          ],
+          "feeds": [
+            "frontend",
+            "backend",
+            "version",
+            "logging",
+            "security",
+            "docs",
+            "change"
+          ],
+          "inputs": [
+            {
+              "from": "requirements",
+              "agent_id": "A02",
+              "agent_name": "需求立项 Agent",
+              "what": "业务实体、数据需求、权限角色与数据合规要求"
+            },
+            {
+              "from": "diagrams",
+              "agent_id": "A04",
+              "agent_name": "图纸生成 Agent",
+              "what": "概念 ER、实体关系、架构与关键流程"
+            }
+          ],
+          "outputs": [
+            {
+              "to": "frontend",
+              "agent_id": "A06",
+              "agent_name": "前端开发 Agent",
+              "what": "ER 实体/字段/枚举、状态机与数据约束（用于类型与表单校验）"
+            },
+            {
+              "to": "backend",
+              "agent_id": "A07",
+              "agent_name": "后端开发 Agent",
+              "what": "表结构、字段类型、索引、事务边界与迁移回滚脚本"
+            },
+            {
+              "to": "version",
+              "agent_id": "A08",
+              "agent_name": "版本管理 Agent",
+              "what": "数据库版本号、迁移脚本与回滚顺序"
+            },
+            {
+              "to": "logging",
+              "agent_id": "A09",
+              "agent_name": "日志规范 Agent",
+              "what": "慢查询日志、数据变更审计字段与脱敏规则"
+            },
+            {
+              "to": "security",
+              "agent_id": "A10",
+              "agent_name": "安全质量 Agent",
+              "what": "数据分级、敏感字段、权限与备份恢复方案"
+            },
+            {
+              "to": "docs",
+              "agent_id": "A11",
+              "agent_name": "文档对齐 Agent",
+              "what": "数据字典、ER 图、迁移与备份说明"
+            },
+            {
+              "to": "change",
+              "agent_id": "A12",
+              "agent_name": "变更感知 Agent",
+              "what": "表结构/迁移基线（变更时同步）"
+            }
+          ],
+          "stage_no": 2,
+          "stage_label": "规划设计",
+          "stage_verb": "绘",
+          "detail_budget": {
+            "concise": 3200,
+            "standard": 5000,
+            "detailed": 6800
+          },
+          "fields_count": 14,
+          "ready": true,
+          "missing_deps": [],
+          "is_next": false,
+          "status": "fresh",
+          "stale_reasons": [],
+          "tools": [
+            {
+              "key": "project.read",
+              "label": "读取项目档案"
+            },
+            {
+              "key": "masking.safe",
+              "label": "读取脱敏后的上下文"
+            },
+            {
+              "key": "upstream.read",
+              "label": "读取上游产物"
+            },
+            {
+              "key": "quality.validate",
+              "label": "质检与预算校验"
+            }
+          ],
+          "knowledge": [
+            {
+              "key": "project",
+              "label": "项目档案（脱敏后）"
+            },
+            {
+              "key": "upstream",
+              "label": "上游提示词与版本"
+            }
+          ],
+          "prompt": {
+            "version": 5,
+            "detail": "standard",
+            "detail_label": "标准",
+            "tokens": 4037,
+            "budget": 5000,
+            "quality": {
+              "status": "pass",
+              "score": 100,
+              "warnings": 0,
+              "failed": 0
+            },
+            "stale": false,
+            "stale_reasons": [],
+            "generated_at": "2026-12-28T14:14:06+08:00",
+            "metadata_version": 1,
+            "source": {
+              "provider": "deterministic",
+              "model": null,
+              "ai": false,
+              "requested_ai": false,
+              "fallback_reason": null,
+              "usage": null,
+              "elapsed_ms": 0
+            },
+            "context_hash": "833163b4d9e43bd09ac381fea5808a2c6dccdd764edc2ab5cfd63e34ef77cc39",
+            "fingerprint": "ZC-2609 / A05 / 833163b4",
+            "change_id": null,
+            "is_current": true,
+            "cache": {
+              "layout": "zc-cache-v1",
+              "key": "zc1:ZC-2609:7dc8296339",
+              "prefix_hash": "7dc829633991114f",
+              "prefix_tokens": 1104,
+              "prefix_chars": 1391,
+              "cacheable": true,
+              "shared_fields": [
+                "name",
+                "project_type",
+                "course_profile",
+                "description",
+                "scope",
+                "entities",
+                "extra_requirements"
+              ],
+              "detail": "standard"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "key": "build",
+      "no": 3,
+      "verb": "造",
+      "label": "开发实现",
+      "english": "BUILD",
+      "subtitle": "前后端、版本与日志同步落地",
+      "description": "前端先出接口需求，后端定稿契约并回写差异；分支、版本与日志埋点同步设计。",
+      "stats": {
+        "total": 4,
+        "generated": 4,
+        "fresh": 4,
+        "stale": 0,
+        "ready": 0,
+        "locked": 0,
+        "percent": 100
+      },
+      "agents": [
+        {
+          "key": "frontend",
+          "id": "A06",
+          "stage": "build",
+          "name": "前端开发 Agent",
+          "glyph": "前",
+          "en": "Frontend Engineering",
+          "role": "前端技术负责人",
+          "tagline": "从页面地图到接口需求，先把前端契约讲清",
+          "mission": "对齐需求、图纸与 ER 约束，产出页面/路由/组件/状态设计、前端 API 需求清单、TDD 前端测试、埋点与可运行代码骨架。",
+          "prompt_focus": "让 AI 按声明的前端栈输出页面地图、路由与权限、组件树、状态管理、前端 API 需求清单（交给后端定稿）、表单/校验、TDD 用例、日志埋点与可运行代码骨架。",
+          "standards": [
+            "组件化与分层",
+            "Web 可访问性 WCAG 2.1 AA",
+            "TDD",
+            "前端可观测性"
+          ],
+          "rubric": [
+            "SE-HLD",
+            "SE-CODING",
+            "SE-TEST"
+          ],
+          "gates": [
+            "STACK",
+            "TRACE",
+            "SEC"
+          ],
+          "produces": [
+            {
+              "id": "PAGE",
+              "label": "页面地图与信息架构",
+              "desc": "页面清单、入口、角色可见性、主流程"
+            },
+            {
+              "id": "ROUTE",
+              "label": "路由与权限守卫",
+              "desc": "路由表、登录态、角色权限与兜底页"
+            },
+            {
+              "id": "COMP",
+              "label": "组件树与状态设计",
+              "desc": "组件拆分、props/events、状态与缓存"
+            },
+            {
+              "id": "API-REQ",
+              "label": "前端 API 需求清单",
+              "desc": "接口、字段、错误码、分页与幂等要求"
+            },
+            {
+              "id": "TDD-FE",
+              "label": "前端 TDD 与测试",
+              "desc": "先测后写的用例、Mock、边界与可访问性"
+            },
+            {
+              "id": "LOG-FE",
+              "label": "前端埋点与错误边界",
+              "desc": "事件、性能、错误上报与脱敏"
+            }
+          ],
+          "deps": [
+            "requirements",
+            "diagrams",
+            "database"
+          ],
+          "feeds": [
+            "backend",
+            "version",
+            "logging",
+            "security",
+            "docs",
+            "change"
+          ],
+          "inputs": [
+            {
+              "from": "requirements",
+              "agent_id": "A02",
+              "agent_name": "需求立项 Agent",
+              "what": "页面信息架构、角色权限、关键交互与非功能约束"
+            },
+            {
+              "from": "diagrams",
+              "agent_id": "A04",
+              "agent_name": "图纸生成 Agent",
+              "what": "页面/角色功能映射、模块边界与顺序图"
+            },
+            {
+              "from": "database",
+              "agent_id": "A05",
+              "agent_name": "数据库设计 Agent",
+              "what": "ER 实体/字段/枚举、状态机与数据约束（用于类型与表单校验）"
+            }
+          ],
+          "outputs": [
+            {
+              "to": "backend",
+              "agent_id": "A07",
+              "agent_name": "后端开发 Agent",
+              "what": "页面/API 需求清单、字段与状态契约、交互时序（后端定稿并回写差异）"
+            },
+            {
+              "to": "version",
+              "agent_id": "A08",
+              "agent_name": "版本管理 Agent",
+              "what": "前端工程配置、构建产物与功能清单（分支/提交拆分）"
+            },
+            {
+              "to": "logging",
+              "agent_id": "A09",
+              "agent_name": "日志规范 Agent",
+              "what": "前端埋点事件、错误边界与用户行为日志"
+            },
+            {
+              "to": "security",
+              "agent_id": "A10",
+              "agent_name": "安全质量 Agent",
+              "what": "前端输入校验、权限展示、XSS/CSRF 防护与敏感数据展示"
+            },
+            {
+              "to": "docs",
+              "agent_id": "A11",
+              "agent_name": "文档对齐 Agent",
+              "what": "页面清单、前端运行说明与测试证据"
+            },
+            {
+              "to": "change",
+              "agent_id": "A12",
+              "agent_name": "变更感知 Agent",
+              "what": "前端页面/契约基线（接口或字段变更时同步）"
+            }
+          ],
+          "stage_no": 3,
+          "stage_label": "开发实现",
+          "stage_verb": "造",
+          "detail_budget": {
+            "concise": 3200,
+            "standard": 5000,
+            "detailed": 6800
+          },
+          "fields_count": 14,
+          "ready": true,
+          "missing_deps": [],
+          "is_next": false,
+          "status": "fresh",
+          "stale_reasons": [],
+          "tools": [
+            {
+              "key": "project.read",
+              "label": "读取项目档案"
+            },
+            {
+              "key": "masking.safe",
+              "label": "读取脱敏后的上下文"
+            },
+            {
+              "key": "upstream.read",
+              "label": "读取上游产物"
+            },
+            {
+              "key": "quality.validate",
+              "label": "质检与预算校验"
+            }
+          ],
+          "knowledge": [
+            {
+              "key": "project",
+              "label": "项目档案（脱敏后）"
+            },
+            {
+              "key": "upstream",
+              "label": "上游提示词与版本"
+            }
+          ],
+          "prompt": {
+            "version": 5,
+            "detail": "standard",
+            "detail_label": "标准",
+            "tokens": 3891,
+            "budget": 5000,
+            "quality": {
+              "status": "pass",
+              "score": 100,
+              "warnings": 0,
+              "failed": 0
+            },
+            "stale": false,
+            "stale_reasons": [],
+            "generated_at": "2026-12-28T14:14:06+08:00",
+            "metadata_version": 1,
+            "source": {
+              "provider": "deterministic",
+              "model": null,
+              "ai": false,
+              "requested_ai": false,
+              "fallback_reason": null,
+              "usage": null,
+              "elapsed_ms": 0
+            },
+            "context_hash": "1231b6b0de474cb85a4ce9ab989bdcec6aef1f8453ba7c3587346239ee7c15d3",
+            "fingerprint": "ZC-2609 / A06 / 1231b6b0",
+            "change_id": null,
+            "is_current": true,
+            "cache": {
+              "layout": "zc-cache-v1",
+              "key": "zc1:ZC-2609:7dc8296339",
+              "prefix_hash": "7dc829633991114f",
+              "prefix_tokens": 1104,
+              "prefix_chars": 1391,
+              "cacheable": true,
+              "shared_fields": [
+                "name",
+                "project_type",
+                "course_profile",
+                "description",
+                "scope",
+                "entities",
+                "extra_requirements"
+              ],
+              "detail": "standard"
+            }
+          }
+        },
+        {
+          "key": "backend",
+          "id": "A07",
+          "stage": "build",
+          "name": "后端开发 Agent",
+          "glyph": "后",
+          "en": "Backend Engineering",
+          "role": "后端架构师 / 服务端技术负责人",
+          "tagline": "定稿接口契约，把事务、异常与权限写进代码骨架",
+          "mission": "承接前端 API 需求与数据库设计，产出接口契约、分层与模块、事务边界、鉴权、统一异常、TDD 测试、日志埋点与可运行代码骨架，并回写前后端差异。",
+          "prompt_focus": "让 AI 按声明的后端栈输出接口契约（对齐/定稿前端需求）、分层与目录、数据访问、事务与幂等、鉴权与输入校验、统一错误、TDD、日志与可运行骨架，并列出与前端需求的差异清单。",
+          "standards": [
+            "RESTful / OpenAPI",
+            "分层架构与依赖倒置",
+            "TDD",
+            "OWASP ASVS"
+          ],
+          "rubric": [
+            "SE-HLD",
+            "SE-DLD",
+            "SE-CODING",
+            "SE-TEST"
+          ],
+          "gates": [
+            "STACK",
+            "TRACE",
+            "SEC"
+          ],
+          "produces": [
+            {
+              "id": "API",
+              "label": "接口契约",
+              "desc": "方法/路径/入参/出参/错误码/鉴权/幂等"
+            },
+            {
+              "id": "LAYER",
+              "label": "分层与模块目录",
+              "desc": "路由/服务/仓储/领域模型/配置划分"
+            },
+            {
+              "id": "TX",
+              "label": "事务与一致性",
+              "desc": "事务边界、隔离级别、幂等与并发控制"
+            },
+            {
+              "id": "AUTH",
+              "label": "鉴权与异常",
+              "desc": "认证、RBAC、输入校验、统一错误结构"
+            },
+            {
+              "id": "TDD-BE",
+              "label": "后端 TDD 与测试",
+              "desc": "单测/集成/契约测试与测试数据"
+            },
+            {
+              "id": "LOG-BE",
+              "label": "日志与 traceId",
+              "desc": "结构化日志、埋点、脱敏与告警字段"
+            },
+            {
+              "id": "DIFF-API",
+              "label": "前后端差异清单",
+              "desc": "对前端 API 需求的采纳/修改/新增与理由"
+            }
+          ],
+          "deps": [
+            "requirements",
+            "diagrams",
+            "database",
+            "frontend"
+          ],
+          "feeds": [
+            "version",
+            "logging",
+            "security",
+            "docs",
+            "change"
+          ],
+          "inputs": [
+            {
+              "from": "requirements",
+              "agent_id": "A02",
+              "agent_name": "需求立项 Agent",
+              "what": "业务规则、数据实体、权限与接口范围"
+            },
+            {
+              "from": "diagrams",
+              "agent_id": "A04",
+              "agent_name": "图纸生成 Agent",
+              "what": "模块/架构划分、实体关系与调用时序"
+            },
+            {
+              "from": "database",
+              "agent_id": "A05",
+              "agent_name": "数据库设计 Agent",
+              "what": "表结构、字段类型、索引、事务边界与迁移回滚脚本"
+            },
+            {
+              "from": "frontend",
+              "agent_id": "A06",
+              "agent_name": "前端开发 Agent",
+              "what": "页面/API 需求清单、字段与状态契约、交互时序（后端定稿并回写差异）"
+            }
+          ],
+          "outputs": [
+            {
+              "to": "version",
+              "agent_id": "A08",
+              "agent_name": "版本管理 Agent",
+              "what": "后端模块、依赖与接口版本（提交/发布/回滚单元）"
+            },
+            {
+              "to": "logging",
+              "agent_id": "A09",
+              "agent_name": "日志规范 Agent",
+              "what": "异常拦截、traceId 透传、业务事件与日志埋点要求"
+            },
+            {
+              "to": "security",
+              "agent_id": "A10",
+              "agent_name": "安全质量 Agent",
+              "what": "鉴权/授权、输入校验、事务、异常处理与接口清单（渗透/审计输入）"
+            },
+            {
+              "to": "docs",
+              "agent_id": "A11",
+              "agent_name": "文档对齐 Agent",
+              "what": "接口文档、后端运行说明与测试证据"
+            },
+            {
+              "to": "change",
+              "agent_id": "A12",
+              "agent_name": "变更感知 Agent",
+              "what": "接口/服务契约基线（前后端同步刷新依据）"
+            }
+          ],
+          "stage_no": 3,
+          "stage_label": "开发实现",
+          "stage_verb": "造",
+          "detail_budget": {
+            "concise": 3200,
+            "standard": 5000,
+            "detailed": 6800
+          },
+          "fields_count": 14,
+          "ready": true,
+          "missing_deps": [],
+          "is_next": false,
+          "status": "fresh",
+          "stale_reasons": [],
+          "tools": [
+            {
+              "key": "project.read",
+              "label": "读取项目档案"
+            },
+            {
+              "key": "masking.safe",
+              "label": "读取脱敏后的上下文"
+            },
+            {
+              "key": "upstream.read",
+              "label": "读取上游产物"
+            },
+            {
+              "key": "quality.validate",
+              "label": "质检与预算校验"
+            }
+          ],
+          "knowledge": [
+            {
+              "key": "project",
+              "label": "项目档案（脱敏后）"
+            },
+            {
+              "key": "upstream",
+              "label": "上游提示词与版本"
+            }
+          ],
+          "prompt": {
+            "version": 5,
+            "detail": "standard",
+            "detail_label": "标准",
+            "tokens": 3862,
+            "budget": 5000,
+            "quality": {
+              "status": "pass",
+              "score": 100,
+              "warnings": 0,
+              "failed": 0
+            },
+            "stale": false,
+            "stale_reasons": [],
+            "generated_at": "2026-12-28T14:14:06+08:00",
+            "metadata_version": 1,
+            "source": {
+              "provider": "deterministic",
+              "model": null,
+              "ai": false,
+              "requested_ai": false,
+              "fallback_reason": null,
+              "usage": null,
+              "elapsed_ms": 0
+            },
+            "context_hash": "e8e27432e26b13f0fbbb0451dfcde84d69618f8028f40962b13713c731403e8a",
+            "fingerprint": "ZC-2609 / A07 / e8e27432",
+            "change_id": null,
+            "is_current": true,
+            "cache": {
+              "layout": "zc-cache-v1",
+              "key": "zc1:ZC-2609:7dc8296339",
+              "prefix_hash": "7dc829633991114f",
+              "prefix_tokens": 1104,
+              "prefix_chars": 1391,
+              "cacheable": true,
+              "shared_fields": [
+                "name",
+                "project_type",
+                "course_profile",
+                "description",
+                "scope",
+                "entities",
+                "extra_requirements"
+              ],
+              "detail": "standard"
+            }
+          }
+        },
+        {
+          "key": "version",
+          "id": "A08",
+          "stage": "build",
+          "name": "版本管理 Agent",
+          "glyph": "版",
+          "en": "Version & Release",
+          "role": "配置管理员（CM）与发布经理",
+          "tagline": "分支、提交、发布、回滚，一套规则管到底",
+          "mission": "对齐软件工程配置管理与项目管理变更要求，产出分支策略、Commit/评审规范、版本号与 CHANGELOG、回滚预案、数据库迁移与日志埋点同步清单。",
+          "prompt_focus": "让 AI 输出适合小团队的分支模型、分支命名/合并/保护规则、Conventional Commits、Code Review 清单、SemVer 与发布流程、CHANGELOG、回滚与热修复预案、数据迁移/日志同步清单。",
+          "standards": [
+            "Git Flow / Trunk-Based 取舍",
+            "Semantic Versioning 2.0",
+            "Conventional Commits",
+            "配置管理与变更控制"
+          ],
+          "rubric": [
+            "SE-MAINT",
+            "PM-CHANGE",
+            "PM-INTEGRATION"
+          ],
+          "gates": [
+            "CHANGE",
+            "TRACE"
+          ],
+          "produces": [
+            {
+              "id": "BRANCH",
+              "label": "分支策略与保护规则",
+              "desc": "主/开发/功能/发布/热修分支、命名、合并与保护"
+            },
+            {
+              "id": "COMMIT",
+              "label": "Commit 与评审规范",
+              "desc": "提交类型、原子提交、PR 模板与 Review 清单"
+            },
+            {
+              "id": "REL",
+              "label": "版本号与发布流程",
+              "desc": "SemVer 标定、发布检查单、环境与制品"
+            },
+            {
+              "id": "CHANGELOG",
+              "label": "变更日志模板",
+              "desc": "Added/Changed/Fixed/Security 与追溯 ID"
+            },
+            {
+              "id": "ROLLBACK",
+              "label": "回滚与热修复预案",
+              "desc": "触发条件、步骤、数据/日志回退与验证"
+            },
+            {
+              "id": "SYNC",
+              "label": "数据库/日志同步清单",
+              "desc": "版本变更对应迁移、回滚与埋点同步"
+            }
+          ],
+          "deps": [
+            "requirements",
+            "database",
+            "frontend",
+            "backend"
+          ],
+          "feeds": [
+            "logging",
+            "security",
+            "docs",
+            "change"
+          ],
+          "inputs": [
+            {
+              "from": "requirements",
+              "agent_id": "A02",
+              "agent_name": "需求立项 Agent",
+              "what": "范围基线、里程碑与配置项清单"
+            },
+            {
+              "from": "database",
+              "agent_id": "A05",
+              "agent_name": "数据库设计 Agent",
+              "what": "数据库版本号、迁移脚本与回滚顺序"
+            },
+            {
+              "from": "frontend",
+              "agent_id": "A06",
+              "agent_name": "前端开发 Agent",
+              "what": "前端工程配置、构建产物与功能清单（分支/提交拆分）"
+            },
+            {
+              "from": "backend",
+              "agent_id": "A07",
+              "agent_name": "后端开发 Agent",
+              "what": "后端模块、依赖与接口版本（提交/发布/回滚单元）"
+            }
+          ],
+          "outputs": [
+            {
+              "to": "logging",
+              "agent_id": "A09",
+              "agent_name": "日志规范 Agent",
+              "what": "版本号、发布批次、回滚点与分支信息（日志定位维度）"
+            },
+            {
+              "to": "security",
+              "agent_id": "A10",
+              "agent_name": "安全质量 Agent",
+              "what": "发布回滚预案、依赖版本与制品清单（供应链审计）"
+            },
+            {
+              "to": "docs",
+              "agent_id": "A11",
+              "agent_name": "文档对齐 Agent",
+              "what": "版本记录、CHANGELOG、回滚与发布说明"
+            },
+            {
+              "to": "change",
+              "agent_id": "A12",
+              "agent_name": "变更感知 Agent",
+              "what": "版本基线与发布批次（变更后版本与回滚更新）"
+            }
+          ],
+          "stage_no": 3,
+          "stage_label": "开发实现",
+          "stage_verb": "造",
+          "detail_budget": {
+            "concise": 3200,
+            "standard": 5000,
+            "detailed": 6800
+          },
+          "fields_count": 13,
+          "ready": true,
+          "missing_deps": [],
+          "is_next": false,
+          "status": "fresh",
+          "stale_reasons": [],
+          "tools": [
+            {
+              "key": "project.read",
+              "label": "读取项目档案"
+            },
+            {
+              "key": "masking.safe",
+              "label": "读取脱敏后的上下文"
+            },
+            {
+              "key": "upstream.read",
+              "label": "读取上游产物"
+            },
+            {
+              "key": "quality.validate",
+              "label": "质检与预算校验"
+            }
+          ],
+          "knowledge": [
+            {
+              "key": "project",
+              "label": "项目档案（脱敏后）"
+            },
+            {
+              "key": "upstream",
+              "label": "上游提示词与版本"
+            }
+          ],
+          "prompt": {
+            "version": 5,
+            "detail": "standard",
+            "detail_label": "标准",
+            "tokens": 3714,
+            "budget": 5000,
+            "quality": {
+              "status": "pass",
+              "score": 100,
+              "warnings": 0,
+              "failed": 0
+            },
+            "stale": false,
+            "stale_reasons": [],
+            "generated_at": "2026-12-28T14:14:06+08:00",
+            "metadata_version": 1,
+            "source": {
+              "provider": "deterministic",
+              "model": null,
+              "ai": false,
+              "requested_ai": false,
+              "fallback_reason": null,
+              "usage": null,
+              "elapsed_ms": 0
+            },
+            "context_hash": "da4278abfad0867598e7b16a69bda6b1788b165497a608a2dfc8365e0c60bbf9",
+            "fingerprint": "ZC-2609 / A08 / da4278ab",
+            "change_id": null,
+            "is_current": true,
+            "cache": {
+              "layout": "zc-cache-v1",
+              "key": "zc1:ZC-2609:7dc8296339",
+              "prefix_hash": "7dc829633991114f",
+              "prefix_tokens": 1104,
+              "prefix_chars": 1391,
+              "cacheable": true,
+              "shared_fields": [
+                "name",
+                "project_type",
+                "course_profile",
+                "description",
+                "scope",
+                "entities",
+                "extra_requirements"
+              ],
+              "detail": "standard"
+            }
+          }
+        },
+        {
+          "key": "logging",
+          "id": "A09",
+          "stage": "build",
+          "name": "日志规范 Agent",
+          "glyph": "日",
+          "en": "Logging & Observability",
+          "role": "可观测性工程师 / SRE",
+          "tagline": "从埋点到排障，让日志能回答“发生了什么”",
+          "mission": "对齐前后端、数据库与版本，产出日志分级、字段标准、traceId 链路、埋点位置、脱敏规则、慢查询/审计日志、告警与排障路径。",
+          "prompt_focus": "让 AI 按项目技术栈给出日志分级与字段规范、traceId 透传、前后端埋点清单、敏感字段脱敏、数据库慢查询/审计日志、告警阈值与排障 Runbook、日志质量测试。",
+          "standards": [
+            "OpenTelemetry 语义约定",
+            "结构化日志",
+            "USE / RED 指标方法",
+            "等保审计日志要求"
+          ],
+          "rubric": [
+            "SE-MAINT",
+            "SE-TEST",
+            "PM-RISK"
+          ],
+          "gates": [
+            "SEC",
+            "TRACE"
+          ],
+          "produces": [
+            {
+              "id": "LOG-SPEC",
+              "label": "日志分级与字段标准",
+              "desc": "级别、JSON 字段、命名、traceId/requestId"
+            },
+            {
+              "id": "EVENT",
+              "label": "埋点清单",
+              "desc": "前端行为、后端业务事件、错误与性能埋点"
+            },
+            {
+              "id": "MASK-LOG",
+              "label": "日志脱敏规则",
+              "desc": "禁止入日志字段、掩码与采样"
+            },
+            {
+              "id": "DB-LOG",
+              "label": "慢查询与审计日志",
+              "desc": "慢 SQL 阈值、审计字段、数据变更留痕"
+            },
+            {
+              "id": "ALERT",
+              "label": "告警规则与阈值",
+              "desc": "错误率、延迟、慢查询、异常突增与通知"
+            },
+            {
+              "id": "RUNBOOK",
+              "label": "排障 Runbook",
+              "desc": "从告警到定位的排查路径与回滚联动"
+            }
+          ],
+          "deps": [
+            "requirements",
+            "database",
+            "frontend",
+            "backend",
+            "version"
+          ],
+          "feeds": [
+            "security",
+            "docs",
+            "change"
+          ],
+          "inputs": [
+            {
+              "from": "requirements",
+              "agent_id": "A02",
+              "agent_name": "需求立项 Agent",
+              "what": "审计要求、关键业务动作与合规边界"
+            },
+            {
+              "from": "database",
+              "agent_id": "A05",
+              "agent_name": "数据库设计 Agent",
+              "what": "慢查询日志、数据变更审计字段与脱敏规则"
+            },
+            {
+              "from": "frontend",
+              "agent_id": "A06",
+              "agent_name": "前端开发 Agent",
+              "what": "前端埋点事件、错误边界与用户行为日志"
+            },
+            {
+              "from": "backend",
+              "agent_id": "A07",
+              "agent_name": "后端开发 Agent",
+              "what": "异常拦截、traceId 透传、业务事件与日志埋点要求"
+            },
+            {
+              "from": "version",
+              "agent_id": "A08",
+              "agent_name": "版本管理 Agent",
+              "what": "版本号、发布批次、回滚点与分支信息（日志定位维度）"
+            }
+          ],
+          "outputs": [
+            {
+              "to": "security",
+              "agent_id": "A10",
+              "agent_name": "安全质量 Agent",
+              "what": "审计日志、异常告警与慢查询线索（安全事件与性能风险输入）"
+            },
+            {
+              "to": "docs",
+              "agent_id": "A11",
+              "agent_name": "文档对齐 Agent",
+              "what": "日志规范、埋点清单、告警与排障手册"
+            },
+            {
+              "to": "change",
+              "agent_id": "A12",
+              "agent_name": "变更感知 Agent",
+              "what": "日志/埋点基线（接口或字段变更后同步）"
+            }
+          ],
+          "stage_no": 3,
+          "stage_label": "开发实现",
+          "stage_verb": "造",
+          "detail_budget": {
+            "concise": 3200,
+            "standard": 5000,
+            "detailed": 6800
+          },
+          "fields_count": 14,
+          "ready": true,
+          "missing_deps": [],
+          "is_next": false,
+          "status": "fresh",
+          "stale_reasons": [],
+          "tools": [
+            {
+              "key": "project.read",
+              "label": "读取项目档案"
+            },
+            {
+              "key": "masking.safe",
+              "label": "读取脱敏后的上下文"
+            },
+            {
+              "key": "upstream.read",
+              "label": "读取上游产物"
+            },
+            {
+              "key": "quality.validate",
+              "label": "质检与预算校验"
+            }
+          ],
+          "knowledge": [
+            {
+              "key": "project",
+              "label": "项目档案（脱敏后）"
+            },
+            {
+              "key": "upstream",
+              "label": "上游提示词与版本"
+            }
+          ],
+          "prompt": {
+            "version": 5,
+            "detail": "standard",
+            "detail_label": "标准",
+            "tokens": 3735,
+            "budget": 5000,
+            "quality": {
+              "status": "pass",
+              "score": 100,
+              "warnings": 0,
+              "failed": 0
+            },
+            "stale": false,
+            "stale_reasons": [],
+            "generated_at": "2026-12-28T14:14:06+08:00",
+            "metadata_version": 1,
+            "source": {
+              "provider": "deterministic",
+              "model": null,
+              "ai": false,
+              "requested_ai": false,
+              "fallback_reason": null,
+              "usage": null,
+              "elapsed_ms": 0
+            },
+            "context_hash": "756c46626194af24d136bfa716eb6bce46289ec448cf2b70347147107558b24c",
+            "fingerprint": "ZC-2609 / A09 / 756c4662",
+            "change_id": null,
+            "is_current": true,
+            "cache": {
+              "layout": "zc-cache-v1",
+              "key": "zc1:ZC-2609:7dc8296339",
+              "prefix_hash": "7dc829633991114f",
+              "prefix_tokens": 1104,
+              "prefix_chars": 1391,
+              "cacheable": true,
+              "shared_fields": [
+                "name",
+                "project_type",
+                "course_profile",
+                "description",
+                "scope",
+                "entities",
+                "extra_requirements"
+              ],
+              "detail": "standard"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "key": "assure",
+      "no": 4,
+      "verb": "守",
+      "label": "测试运维",
+      "english": "ASSURE",
+      "subtitle": "把安全、质量与文档守成证据",
+      "description": "威胁建模、测试矩阵、容灾回滚与文档追溯一起过门禁，把“能跑”守成“可交付”。",
+      "stats": {
+        "total": 2,
+        "generated": 2,
+        "fresh": 2,
+        "stale": 0,
+        "ready": 0,
+        "locked": 0,
+        "percent": 100
+      },
+      "agents": [
+        {
+          "key": "security",
+          "id": "A10",
+          "stage": "assure",
+          "name": "安全质量 Agent",
+          "glyph": "安",
+          "en": "Security · Quality · Resilience",
+          "role": "安全工程师 + 测试负责人 + SRE",
+          "tagline": "把上线风险，关进可验证的笼子",
+          "mission": "整合威胁建模、OWASP/等保控制、质量门禁与测试矩阵、容灾备份、回滚演练与风险联动，确保安全、可靠、可回滚。",
+          "prompt_focus": "让 AI 产出威胁模型与信任边界、OWASP Top 10 / 等保控制清单、TDD 质量门禁与测试矩阵（含数据库一致性/边界/并发）、容灾备份与 RPO/RTO、回滚/演练脚本、风险联动与上线检查单。",
+          "standards": [
+            "OWASP Top 10 / ASVS",
+            "等保 2.0",
+            "ISO/IEC 25010",
+            "灾难恢复与演练"
+          ],
+          "rubric": [
+            "SE-TEST",
+            "SE-MAINT",
+            "PM-QUALITY",
+            "PM-RISK"
+          ],
+          "gates": [
+            "SEC",
+            "TRACE"
+          ],
+          "produces": [
+            {
+              "id": "THREAT",
+              "label": "威胁模型与信任边界",
+              "desc": "资产、威胁、入口、STRIDE 与缓解"
+            },
+            {
+              "id": "SEC-CTRL",
+              "label": "安全与合规控制清单",
+              "desc": "OWASP/等保/权限/加密/审计/依赖扫描"
+            },
+            {
+              "id": "TEST-PLAN",
+              "label": "质量门禁与测试矩阵",
+              "desc": "单测/集成/契约/E2E/安全/性能/数据一致性"
+            },
+            {
+              "id": "DR",
+              "label": "容灾备份与 RPO/RTO",
+              "desc": "备份策略、恢复步骤、降级与演练"
+            },
+            {
+              "id": "ROLLBACK",
+              "label": "回滚预案与演练",
+              "desc": "触发条件、代码/数据/配置回滚与验证"
+            },
+            {
+              "id": "GATE",
+              "label": "上线检查单与风险联动",
+              "desc": "Go/No-Go 门禁、日志告警与风险闭环"
+            }
+          ],
+          "deps": [
+            "privacy",
+            "requirements",
+            "evm",
+            "diagrams",
+            "database",
+            "frontend",
+            "backend",
+            "version",
+            "logging"
+          ],
+          "feeds": [
+            "docs",
+            "change"
+          ],
+          "inputs": [
+            {
+              "from": "privacy",
+              "agent_id": "A01",
+              "agent_name": "脱敏预检 Agent",
+              "what": "敏感字段清单、数据分级与隐私合规红线"
+            },
+            {
+              "from": "requirements",
+              "agent_id": "A02",
+              "agent_name": "需求立项 Agent",
+              "what": "资产清单、业务规则、合规要求与验收标准"
+            },
+            {
+              "from": "evm",
+              "agent_id": "A03",
+              "agent_name": "挣值分析 Agent",
+              "what": "风险登记册、质量门禁与预算/进度约束"
+            },
+            {
+              "from": "diagrams",
+              "agent_id": "A04",
+              "agent_name": "图纸生成 Agent",
+              "what": "架构边界、信任边界与数据流（威胁建模输入）"
+            },
+            {
+              "from": "database",
+              "agent_id": "A05",
+              "agent_name": "数据库设计 Agent",
+              "what": "数据分级、敏感字段、权限与备份恢复方案"
+            },
+            {
+              "from": "frontend",
+              "agent_id": "A06",
+              "agent_name": "前端开发 Agent",
+              "what": "前端输入校验、权限展示、XSS/CSRF 防护与敏感数据展示"
+            },
+            {
+              "from": "backend",
+              "agent_id": "A07",
+              "agent_name": "后端开发 Agent",
+              "what": "鉴权/授权、输入校验、事务、异常处理与接口清单（渗透/审计输入）"
+            },
+            {
+              "from": "version",
+              "agent_id": "A08",
+              "agent_name": "版本管理 Agent",
+              "what": "发布回滚预案、依赖版本与制品清单（供应链审计）"
+            },
+            {
+              "from": "logging",
+              "agent_id": "A09",
+              "agent_name": "日志规范 Agent",
+              "what": "审计日志、异常告警与慢查询线索（安全事件与性能风险输入）"
+            }
+          ],
+          "outputs": [
+            {
+              "to": "docs",
+              "agent_id": "A11",
+              "agent_name": "文档对齐 Agent",
+              "what": "质量与安全门禁、测试报告、容灾/回滚演练结论"
+            },
+            {
+              "to": "change",
+              "agent_id": "A12",
+              "agent_name": "变更感知 Agent",
+              "what": "安全/质量门禁与风险项（变更回归范围）"
+            }
+          ],
+          "stage_no": 4,
+          "stage_label": "测试运维",
+          "stage_verb": "守",
+          "detail_budget": {
+            "concise": 3200,
+            "standard": 5000,
+            "detailed": 6800
+          },
+          "fields_count": 15,
+          "ready": true,
+          "missing_deps": [],
+          "is_next": false,
+          "status": "fresh",
+          "stale_reasons": [],
+          "tools": [
+            {
+              "key": "project.read",
+              "label": "读取项目档案"
+            },
+            {
+              "key": "privacy.scan",
+              "label": "敏感字段扫描与掩码"
+            },
+            {
+              "key": "masking.safe",
+              "label": "读取脱敏后的上下文"
+            },
+            {
+              "key": "upstream.read",
+              "label": "读取上游产物"
+            },
+            {
+              "key": "changes.read",
+              "label": "读取变更单与影响矩阵"
+            },
+            {
+              "key": "quality.validate",
+              "label": "质检与预算校验"
+            }
+          ],
+          "knowledge": [
+            {
+              "key": "project",
+              "label": "项目档案（脱敏后）"
+            },
+            {
+              "key": "upstream",
+              "label": "上游提示词与版本"
+            },
+            {
+              "key": "changes",
+              "label": "变更单与影响矩阵"
+            }
+          ],
+          "prompt": {
+            "version": 5,
+            "detail": "standard",
+            "detail_label": "标准",
+            "tokens": 3953,
+            "budget": 5000,
+            "quality": {
+              "status": "pass",
+              "score": 100,
+              "warnings": 0,
+              "failed": 0
+            },
+            "stale": false,
+            "stale_reasons": [],
+            "generated_at": "2026-12-28T14:14:06+08:00",
+            "metadata_version": 1,
+            "source": {
+              "provider": "deterministic",
+              "model": null,
+              "ai": false,
+              "requested_ai": false,
+              "fallback_reason": null,
+              "usage": null,
+              "elapsed_ms": 0
+            },
+            "context_hash": "9f0f3e1405d34b964c640a9a8b1d3c53ee7e6e71d5efd21adcd6ffbc9c7abaa9",
+            "fingerprint": "ZC-2609 / A10 / 9f0f3e14",
+            "change_id": null,
+            "is_current": true,
+            "cache": {
+              "layout": "zc-cache-v1",
+              "key": "zc1:ZC-2609:7dc8296339",
+              "prefix_hash": "7dc829633991114f",
+              "prefix_tokens": 1104,
+              "prefix_chars": 1391,
+              "cacheable": true,
+              "shared_fields": [
+                "name",
+                "project_type",
+                "course_profile",
+                "description",
+                "scope",
+                "entities",
+                "extra_requirements"
+              ],
+              "detail": "standard"
+            }
+          }
+        },
+        {
+          "key": "docs",
+          "id": "A11",
+          "stage": "assure",
+          "name": "文档对齐 Agent",
+          "glyph": "档",
+          "en": "Documentation Alignment",
+          "role": "技术文档工程师 / 课程交付负责人",
+          "tagline": "把散落的产物，对齐成一套可交作业的文档",
+          "mission": "把需求、设计、测试、运维、验收材料对齐成课程/项目文档包，输出文档清单、章节映射、追溯矩阵、证据清单与老师评分点对照。",
+          "prompt_focus": "让 AI 基于全链路产物规划需求说明书、设计文档、测试报告、运维手册、用户/验收文档的目录与内容映射，生成追溯矩阵、评分证据清单、文档一致性检查与答辩讲稿要点。",
+          "standards": [
+            "GB/T 8567 计算机软件文档",
+            "软件工程课程文档规范",
+            "PMBOK 沟通管理",
+            "追溯矩阵"
+          ],
+          "rubric": [
+            "SE-DOC",
+            "PM-COMMS",
+            "PM-QUALITY",
+            "PM-STAKEHOLDER"
+          ],
+          "gates": [
+            "TRACE"
+          ],
+          "produces": [
+            {
+              "id": "DOC-MAP",
+              "label": "文档清单与章节映射",
+              "desc": "每份文档的目录、来源产物、负责人"
+            },
+            {
+              "id": "TRACE-MX",
+              "label": "全链路追溯矩阵",
+              "desc": "需求 → 设计 → 代码 → 测试 → 部署 → 验收"
+            },
+            {
+              "id": "EVIDENCE",
+              "label": "评分证据清单",
+              "desc": "每项评分点对应的图表/截图/记录/说明"
+            },
+            {
+              "id": "CONSIST",
+              "label": "文档一致性检查",
+              "desc": "术语、ID、字段、数字、版本的一致性"
+            },
+            {
+              "id": "DEFENSE",
+              "label": "验收与答辩要点",
+              "desc": "演示脚本、常见提问与材料索引"
+            }
+          ],
+          "deps": [
+            "requirements",
+            "evm",
+            "diagrams",
+            "database",
+            "frontend",
+            "backend",
+            "version",
+            "logging",
+            "security"
+          ],
+          "feeds": [
+            "change",
+            "feedback"
+          ],
+          "inputs": [
+            {
+              "from": "requirements",
+              "agent_id": "A02",
+              "agent_name": "需求立项 Agent",
+              "what": "需求基线与验收标准（文档对齐依据）"
+            },
+            {
+              "from": "evm",
+              "agent_id": "A03",
+              "agent_name": "挣值分析 Agent",
+              "what": "项目管理计划、EVM 数据与风险/变更记录"
+            },
+            {
+              "from": "diagrams",
+              "agent_id": "A04",
+              "agent_name": "图纸生成 Agent",
+              "what": "全套图纸（用例/模块/架构/顺序/ER）与图例说明"
+            },
+            {
+              "from": "database",
+              "agent_id": "A05",
+              "agent_name": "数据库设计 Agent",
+              "what": "数据字典、ER 图、迁移与备份说明"
+            },
+            {
+              "from": "frontend",
+              "agent_id": "A06",
+              "agent_name": "前端开发 Agent",
+              "what": "页面清单、前端运行说明与测试证据"
+            },
+            {
+              "from": "backend",
+              "agent_id": "A07",
+              "agent_name": "后端开发 Agent",
+              "what": "接口文档、后端运行说明与测试证据"
+            },
+            {
+              "from": "version",
+              "agent_id": "A08",
+              "agent_name": "版本管理 Agent",
+              "what": "版本记录、CHANGELOG、回滚与发布说明"
+            },
+            {
+              "from": "logging",
+              "agent_id": "A09",
+              "agent_name": "日志规范 Agent",
+              "what": "日志规范、埋点清单、告警与排障手册"
+            },
+            {
+              "from": "security",
+              "agent_id": "A10",
+              "agent_name": "安全质量 Agent",
+              "what": "质量与安全门禁、测试报告、容灾/回滚演练结论"
+            }
+          ],
+          "outputs": [
+            {
+              "to": "change",
+              "agent_id": "A12",
+              "agent_name": "变更感知 Agent",
+              "what": "文档基线、追溯矩阵与当前文档清单"
+            },
+            {
+              "to": "feedback",
+              "agent_id": "A13",
+              "agent_name": "反馈迭代 Agent",
+              "what": "文档基线、追溯矩阵与验收/复盘素材"
+            }
+          ],
+          "stage_no": 4,
+          "stage_label": "测试运维",
+          "stage_verb": "守",
+          "detail_budget": {
+            "concise": 3200,
+            "standard": 5000,
+            "detailed": 6800
+          },
+          "fields_count": 21,
+          "ready": true,
+          "missing_deps": [],
+          "is_next": false,
+          "status": "fresh",
+          "stale_reasons": [],
+          "tools": [
+            {
+              "key": "project.read",
+              "label": "读取项目档案"
+            },
+            {
+              "key": "masking.safe",
+              "label": "读取脱敏后的上下文"
+            },
+            {
+              "key": "upstream.read",
+              "label": "读取上游产物"
+            },
+            {
+              "key": "changes.read",
+              "label": "读取变更单与影响矩阵"
+            },
+            {
+              "key": "quality.validate",
+              "label": "质检与预算校验"
+            }
+          ],
+          "knowledge": [
+            {
+              "key": "project",
+              "label": "项目档案（脱敏后）"
+            },
+            {
+              "key": "upstream",
+              "label": "上游提示词与版本"
+            },
+            {
+              "key": "changes",
+              "label": "变更单与影响矩阵"
+            }
+          ],
+          "prompt": {
+            "version": 5,
+            "detail": "standard",
+            "detail_label": "标准",
+            "tokens": 3850,
+            "budget": 5000,
+            "quality": {
+              "status": "pass",
+              "score": 100,
+              "warnings": 0,
+              "failed": 0
+            },
+            "stale": false,
+            "stale_reasons": [],
+            "generated_at": "2026-12-28T14:14:06+08:00",
+            "metadata_version": 1,
+            "source": {
+              "provider": "deterministic",
+              "model": null,
+              "ai": false,
+              "requested_ai": false,
+              "fallback_reason": null,
+              "usage": null,
+              "elapsed_ms": 0
+            },
+            "context_hash": "0fa42cf42255f153acc5db6ce60aad6a7b2ea1e4f8dc6ce847c66a39d7548859",
+            "fingerprint": "ZC-2609 / A11 / 0fa42cf4",
+            "change_id": null,
+            "is_current": true,
+            "cache": {
+              "layout": "zc-cache-v1",
+              "key": "zc1:ZC-2609:7dc8296339",
+              "prefix_hash": "7dc829633991114f",
+              "prefix_tokens": 1104,
+              "prefix_chars": 1391,
+              "cacheable": true,
+              "shared_fields": [
+                "name",
+                "project_type",
+                "course_profile",
+                "description",
+                "scope",
+                "entities",
+                "extra_requirements"
+              ],
+              "detail": "standard"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "key": "retro",
+      "no": 5,
+      "verb": "炼",
+      "label": "复盘迭代",
+      "english": "REFLECT",
+      "subtitle": "让每一次变更和反馈都沉成经验",
+      "description": "变更感知自动计算影响面与重生成顺序，效果反馈沉淀成个人模板与生成偏好。",
+      "stats": {
+        "total": 2,
+        "generated": 2,
+        "fresh": 2,
+        "stale": 0,
+        "ready": 0,
+        "locked": 0,
+        "percent": 100
+      },
+      "agents": [
+        {
+          "key": "change",
+          "id": "A12",
+          "stage": "retro",
+          "name": "变更感知 Agent",
+          "glyph": "变",
+          "en": "Change Awareness",
+          "role": "变更控制委员会（CCB）分析员 / 影响分析师",
+          "tagline": "改一处，只重算该重算的那几处",
+          "mission": "读取项目元数据变更 diff 与依赖图，输出变更单、影响矩阵、重生成顺序、同步清单（图纸/表结构/接口/日志/版本/文档）、回归与回滚方案，并审计本次重生成。",
+          "prompt_focus": "让 AI 把项目元数据前后差异转成变更单：字段级 diff、影响 Agent 与理由、串行重生成顺序、数据/日志/版本/文档同步项、回归用例、回滚点与审计结论；无变更时输出监控与重生成预案。",
+          "standards": [
+            "PMBOK 整合/变更管理",
+            "配置管理基线",
+            "影响分析",
+            "回归与回滚控制"
+          ],
+          "rubric": [
+            "PM-CHANGE",
+            "PM-INTEGRATION",
+            "SE-MAINT"
+          ],
+          "gates": [
+            "CHANGE",
+            "TRACE"
+          ],
+          "produces": [
+            {
+              "id": "CHG-NOTE",
+              "label": "变更单摘要",
+              "desc": "变更原因、字段 diff、影响等级与审批结论"
+            },
+            {
+              "id": "IMPACT",
+              "label": "影响矩阵",
+              "desc": "直接/间接受影响 Agent、影响的产物与依据"
+            },
+            {
+              "id": "ORDER",
+              "label": "重生成顺序",
+              "desc": "按依赖拓扑的重生成顺序与门禁"
+            },
+            {
+              "id": "SYNC",
+              "label": "同步清单",
+              "desc": "图纸、表结构/迁移、接口、日志、版本、文档同步"
+            },
+            {
+              "id": "REGRESS",
+              "label": "回归与回滚",
+              "desc": "回归用例、回滚点、验证与通知"
+            },
+            {
+              "id": "AUDIT",
+              "label": "变更审计与闭环",
+              "desc": "版本记录、结果核验、未决事项"
+            }
+          ],
+          "deps": [
+            "requirements",
+            "evm",
+            "diagrams",
+            "database",
+            "frontend",
+            "backend",
+            "version",
+            "logging",
+            "security",
+            "docs"
+          ],
+          "feeds": [
+            "feedback"
+          ],
+          "inputs": [
+            {
+              "from": "requirements",
+              "agent_id": "A02",
+              "agent_name": "需求立项 Agent",
+              "what": "需求基线（判断变更影响的依据）"
+            },
+            {
+              "from": "evm",
+              "agent_id": "A03",
+              "agent_name": "挣值分析 Agent",
+              "what": "进度/成本基线与变更影响口径"
+            },
+            {
+              "from": "diagrams",
+              "agent_id": "A04",
+              "agent_name": "图纸生成 Agent",
+              "what": "图纸基线（受影响模块/实体/流程）"
+            },
+            {
+              "from": "database",
+              "agent_id": "A05",
+              "agent_name": "数据库设计 Agent",
+              "what": "表结构/迁移基线（变更时同步）"
+            },
+            {
+              "from": "frontend",
+              "agent_id": "A06",
+              "agent_name": "前端开发 Agent",
+              "what": "前端页面/契约基线（接口或字段变更时同步）"
+            },
+            {
+              "from": "backend",
+              "agent_id": "A07",
+              "agent_name": "后端开发 Agent",
+              "what": "接口/服务契约基线（前后端同步刷新依据）"
+            },
+            {
+              "from": "version",
+              "agent_id": "A08",
+              "agent_name": "版本管理 Agent",
+              "what": "版本基线与发布批次（变更后版本与回滚更新）"
+            },
+            {
+              "from": "logging",
+              "agent_id": "A09",
+              "agent_name": "日志规范 Agent",
+              "what": "日志/埋点基线（接口或字段变更后同步）"
+            },
+            {
+              "from": "security",
+              "agent_id": "A10",
+              "agent_name": "安全质量 Agent",
+              "what": "安全/质量门禁与风险项（变更回归范围）"
+            },
+            {
+              "from": "docs",
+              "agent_id": "A11",
+              "agent_name": "文档对齐 Agent",
+              "what": "文档基线、追溯矩阵与当前文档清单"
+            }
+          ],
+          "outputs": [
+            {
+              "to": "feedback",
+              "agent_id": "A13",
+              "agent_name": "反馈迭代 Agent",
+              "what": "变更记录、影响矩阵与重生成结果（复盘输入）"
+            }
+          ],
+          "stage_no": 5,
+          "stage_label": "复盘迭代",
+          "stage_verb": "炼",
+          "detail_budget": {
+            "concise": 3200,
+            "standard": 5000,
+            "detailed": 6800
+          },
+          "fields_count": 22,
+          "ready": true,
+          "missing_deps": [],
+          "is_next": false,
+          "status": "fresh",
+          "stale_reasons": [],
+          "tools": [
+            {
+              "key": "project.read",
+              "label": "读取项目档案"
+            },
+            {
+              "key": "masking.safe",
+              "label": "读取脱敏后的上下文"
+            },
+            {
+              "key": "upstream.read",
+              "label": "读取上游产物"
+            },
+            {
+              "key": "changes.read",
+              "label": "读取变更单与影响矩阵"
+            },
+            {
+              "key": "quality.validate",
+              "label": "质检与预算校验"
+            }
+          ],
+          "knowledge": [
+            {
+              "key": "project",
+              "label": "项目档案（脱敏后）"
+            },
+            {
+              "key": "upstream",
+              "label": "上游提示词与版本"
+            },
+            {
+              "key": "changes",
+              "label": "变更单与影响矩阵"
+            }
+          ],
+          "prompt": {
+            "version": 5,
+            "detail": "standard",
+            "detail_label": "标准",
+            "tokens": 3847,
+            "budget": 5000,
+            "quality": {
+              "status": "pass",
+              "score": 100,
+              "warnings": 0,
+              "failed": 0
+            },
+            "stale": false,
+            "stale_reasons": [],
+            "generated_at": "2026-12-28T14:14:06+08:00",
+            "metadata_version": 1,
+            "source": {
+              "provider": "deterministic",
+              "model": null,
+              "ai": false,
+              "requested_ai": false,
+              "fallback_reason": null,
+              "usage": null,
+              "elapsed_ms": 0
+            },
+            "context_hash": "b3bed874a35b6c66b2da095b4a92ee7b0e59d8d725d17c216e85f3c373691353",
+            "fingerprint": "ZC-2609 / A12 / b3bed874",
+            "change_id": null,
+            "is_current": true,
+            "cache": {
+              "layout": "zc-cache-v1",
+              "key": "zc1:ZC-2609:7dc8296339",
+              "prefix_hash": "7dc829633991114f",
+              "prefix_tokens": 1104,
+              "prefix_chars": 1391,
+              "cacheable": true,
+              "shared_fields": [
+                "name",
+                "project_type",
+                "course_profile",
+                "description",
+                "scope",
+                "entities",
+                "extra_requirements"
+              ],
+              "detail": "standard"
+            }
+          }
+        },
+        {
+          "key": "feedback",
+          "id": "A13",
+          "stage": "retro",
+          "name": "反馈迭代 Agent",
+          "glyph": "馈",
+          "en": "Feedback Synthesis",
+          "role": "复盘教练 / 提示词工程师",
+          "tagline": "让每一次使用结果，都变成下一次更顺手",
+          "mission": "汇总提示词评分、使用结果与问题标签，诊断共性缺陷，输出模板修订建议、个人偏好更新与迭代计划；应用后触发全链路重生成。",
+          "prompt_focus": "让 AI 基于反馈统计、评论与 Agent 维度表现生成复盘报告、根因诊断、模板修订项（具体到 Agent 与段落）、生成偏好调整、迭代优先级与效果验证指标。",
+          "standards": [
+            "PDCA / 敏捷复盘",
+            "PMBOK 质量管理",
+            "提示词工程",
+            "A/B 与指标验证"
+          ],
+          "rubric": [
+            "PM-QUALITY",
+            "PM-INTEGRATION",
+            "PM-COMMS"
+          ],
+          "gates": [
+            "FEEDBACK",
+            "TRACE"
+          ],
+          "produces": [
+            {
+              "id": "REVIEW",
+              "label": "复盘报告",
+              "desc": "总体结论、亮点、问题与根因"
+            },
+            {
+              "id": "TEMPLATE",
+              "label": "模板修订建议",
+              "desc": "针对具体 Agent 与段落的增删改与理由"
+            },
+            {
+              "id": "PREF",
+              "label": "个人偏好更新",
+              "desc": "详细度、预算、示例、额外检查项"
+            },
+            {
+              "id": "ITER-PLAN",
+              "label": "迭代计划",
+              "desc": "优先级、负责人、验证方式与回退"
+            },
+            {
+              "id": "METRIC",
+              "label": "效果指标",
+              "desc": "评分、一次通过率、返工率、平均 token 的验证"
+            }
+          ],
+          "deps": [
+            "docs",
+            "change"
+          ],
+          "feeds": [],
+          "inputs": [
+            {
+              "from": "docs",
+              "agent_id": "A11",
+              "agent_name": "文档对齐 Agent",
+              "what": "文档基线、追溯矩阵与验收/复盘素材"
+            },
+            {
+              "from": "change",
+              "agent_id": "A12",
+              "agent_name": "变更感知 Agent",
+              "what": "变更记录、影响矩阵与重生成结果（复盘输入）"
+            }
+          ],
+          "outputs": [],
+          "stage_no": 5,
+          "stage_label": "复盘迭代",
+          "stage_verb": "炼",
+          "detail_budget": {
+            "concise": 3200,
+            "standard": 5000,
+            "detailed": 6800
+          },
+          "fields_count": 17,
+          "ready": true,
+          "missing_deps": [],
+          "is_next": false,
+          "status": "fresh",
+          "stale_reasons": [],
+          "tools": [
+            {
+              "key": "project.read",
+              "label": "读取项目档案"
+            },
+            {
+              "key": "masking.safe",
+              "label": "读取脱敏后的上下文"
+            },
+            {
+              "key": "upstream.read",
+              "label": "读取上游产物"
+            },
+            {
+              "key": "changes.read",
+              "label": "读取变更单与影响矩阵"
+            },
+            {
+              "key": "feedback.read",
+              "label": "读取反馈与模板建议"
+            },
+            {
+              "key": "quality.validate",
+              "label": "质检与预算校验"
+            }
+          ],
+          "knowledge": [
+            {
+              "key": "project",
+              "label": "项目档案（脱敏后）"
+            },
+            {
+              "key": "upstream",
+              "label": "上游提示词与版本"
+            },
+            {
+              "key": "changes",
+              "label": "变更单与影响矩阵"
+            },
+            {
+              "key": "feedback",
+              "label": "使用反馈与模板建议"
+            }
+          ],
+          "prompt": {
+            "version": 5,
+            "detail": "standard",
+            "detail_label": "标准",
+            "tokens": 3433,
+            "budget": 5000,
+            "quality": {
+              "status": "pass",
+              "score": 100,
+              "warnings": 0,
+              "failed": 0
+            },
+            "stale": false,
+            "stale_reasons": [],
+            "generated_at": "2026-12-28T14:14:06+08:00",
+            "metadata_version": 1,
+            "source": {
+              "provider": "deterministic",
+              "model": null,
+              "ai": false,
+              "requested_ai": false,
+              "fallback_reason": null,
+              "usage": null,
+              "elapsed_ms": 0
+            },
+            "context_hash": "1a23a6d4f4c3e5fb01e9c052b17e09b608009d293b16d4522e83d35a80303f43",
+            "fingerprint": "ZC-2609 / A13 / 1a23a6d4",
+            "change_id": null,
+            "is_current": true,
+            "cache": {
+              "layout": "zc-cache-v1",
+              "key": "zc1:ZC-2609:7dc8296339",
+              "prefix_hash": "7dc829633991114f",
+              "prefix_tokens": 1104,
+              "prefix_chars": 1391,
+              "cacheable": true,
+              "shared_fields": [
+                "name",
+                "project_type",
+                "course_profile",
+                "description",
+                "scope",
+                "entities",
+                "extra_requirements"
+              ],
+              "detail": "standard"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "cache": {
+    "layout": "zc-cache-v1",
+    "key": "zc1:ZC-2609:7dc8296339",
+    "prefix_hash": "7dc829633991114f",
+    "prefix_tokens": 1104,
+    "agents": 13,
+    "prompts_ready": 13,
+    "aligned": 13,
+    "total_tokens": 49328,
+    "prefix_share": 0.291,
+    "saved_tokens": 13248,
+    "saved_ratio": 0.2686,
+    "detail": "standard",
+    "shared_fields": [
+      "name",
+      "project_type",
+      "course_profile",
+      "description",
+      "scope",
+      "entities",
+      "extra_requirements"
+    ],
+    "cacheable": true,
+    "prompts": [
+      {
+        "agent_key": "privacy",
+        "agent_id": "A01",
+        "agent_name": "脱敏预检 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2609:7dc8296339",
+        "prefix_hash": "7dc829633991114f",
+        "prefix_tokens": 1104,
+        "prefix_chars": 1391,
+        "matches": true,
+        "stale": false,
+        "version": 5
+      },
+      {
+        "agent_key": "requirements",
+        "agent_id": "A02",
+        "agent_name": "需求立项 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2609:7dc8296339",
+        "prefix_hash": "7dc829633991114f",
+        "prefix_tokens": 1104,
+        "prefix_chars": 1391,
+        "matches": true,
+        "stale": false,
+        "version": 5
+      },
+      {
+        "agent_key": "evm",
+        "agent_id": "A03",
+        "agent_name": "挣值分析 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2609:7dc8296339",
+        "prefix_hash": "7dc829633991114f",
+        "prefix_tokens": 1104,
+        "prefix_chars": 1391,
+        "matches": true,
+        "stale": false,
+        "version": 5
+      },
+      {
+        "agent_key": "diagrams",
+        "agent_id": "A04",
+        "agent_name": "图纸生成 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2609:7dc8296339",
+        "prefix_hash": "7dc829633991114f",
+        "prefix_tokens": 1104,
+        "prefix_chars": 1391,
+        "matches": true,
+        "stale": false,
+        "version": 5
+      },
+      {
+        "agent_key": "database",
+        "agent_id": "A05",
+        "agent_name": "数据库设计 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2609:7dc8296339",
+        "prefix_hash": "7dc829633991114f",
+        "prefix_tokens": 1104,
+        "prefix_chars": 1391,
+        "matches": true,
+        "stale": false,
+        "version": 5
+      },
+      {
+        "agent_key": "frontend",
+        "agent_id": "A06",
+        "agent_name": "前端开发 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2609:7dc8296339",
+        "prefix_hash": "7dc829633991114f",
+        "prefix_tokens": 1104,
+        "prefix_chars": 1391,
+        "matches": true,
+        "stale": false,
+        "version": 5
+      },
+      {
+        "agent_key": "backend",
+        "agent_id": "A07",
+        "agent_name": "后端开发 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2609:7dc8296339",
+        "prefix_hash": "7dc829633991114f",
+        "prefix_tokens": 1104,
+        "prefix_chars": 1391,
+        "matches": true,
+        "stale": false,
+        "version": 5
+      },
+      {
+        "agent_key": "version",
+        "agent_id": "A08",
+        "agent_name": "版本管理 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2609:7dc8296339",
+        "prefix_hash": "7dc829633991114f",
+        "prefix_tokens": 1104,
+        "prefix_chars": 1391,
+        "matches": true,
+        "stale": false,
+        "version": 5
+      },
+      {
+        "agent_key": "logging",
+        "agent_id": "A09",
+        "agent_name": "日志规范 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2609:7dc8296339",
+        "prefix_hash": "7dc829633991114f",
+        "prefix_tokens": 1104,
+        "prefix_chars": 1391,
+        "matches": true,
+        "stale": false,
+        "version": 5
+      },
+      {
+        "agent_key": "security",
+        "agent_id": "A10",
+        "agent_name": "安全质量 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2609:7dc8296339",
+        "prefix_hash": "7dc829633991114f",
+        "prefix_tokens": 1104,
+        "prefix_chars": 1391,
+        "matches": true,
+        "stale": false,
+        "version": 5
+      },
+      {
+        "agent_key": "docs",
+        "agent_id": "A11",
+        "agent_name": "文档对齐 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2609:7dc8296339",
+        "prefix_hash": "7dc829633991114f",
+        "prefix_tokens": 1104,
+        "prefix_chars": 1391,
+        "matches": true,
+        "stale": false,
+        "version": 5
+      },
+      {
+        "agent_key": "change",
+        "agent_id": "A12",
+        "agent_name": "变更感知 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2609:7dc8296339",
+        "prefix_hash": "7dc829633991114f",
+        "prefix_tokens": 1104,
+        "prefix_chars": 1391,
+        "matches": true,
+        "stale": false,
+        "version": 5
+      },
+      {
+        "agent_key": "feedback",
+        "agent_id": "A13",
+        "agent_name": "反馈迭代 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2609:7dc8296339",
+        "prefix_hash": "7dc829633991114f",
+        "prefix_tokens": 1104,
+        "prefix_chars": 1391,
+        "matches": true,
+        "stale": false,
+        "version": 5
+      }
+    ],
+    "expected": {
+      "key": "zc1:ZC-2609:7dc8296339",
+      "prefix_hash": "7dc829633991114f",
+      "prefix_tokens": 1104,
+      "prefix_chars": 1391
+    },
+    "active": true,
+    "notice": "前缀逐字相同才能命中缓存；共享字段或脱敏摘要变化会换新键；切换档位只重算正文，共享前缀继续复用"
+  },
+  "progress": {
+    "generated": 13,
+    "total": 13,
+    "stale": 0,
+    "fresh": 13,
+    "ready": 0,
+    "locked": 0,
+    "percent": 100,
+    "stage_progress": [
+      {
+        "key": "initiation",
+        "generated": 3,
+        "total": 3,
+        "percent": 100,
+        "status": "done"
+      },
+      {
+        "key": "design",
+        "generated": 2,
+        "total": 2,
+        "percent": 100,
+        "status": "done"
+      },
+      {
+        "key": "build",
+        "generated": 4,
+        "total": 4,
+        "percent": 100,
+        "status": "done"
+      },
+      {
+        "key": "assure",
+        "generated": 2,
+        "total": 2,
+        "percent": 100,
+        "status": "done"
+      },
+      {
+        "key": "retro",
+        "generated": 2,
+        "total": 2,
+        "percent": 100,
+        "status": "done"
+      }
+    ]
+  },
+  "evm": {
+    "valid": true,
+    "inputs": {
+      "bac": 1500.0,
+      "planned_weeks": 4.0,
+      "elapsed_weeks": 2.0,
+      "percent_complete": 30.0,
+      "actual_cost": 600.0
+    },
+    "bac": 1500.0,
+    "pv": 750.0,
+    "ev": 450.0,
+    "ac": 600.0,
+    "sv": -300.0,
+    "cv": -150.0,
+    "spi": 0.6,
+    "cpi": 0.75,
+    "eac": 2000.0,
+    "etc": 1400.0,
+    "vac": -500.0,
+    "tcpi": 1.167,
+    "tcpi_text": "1.167",
+    "tcpi_unavailable": false,
+    "percent_planned": 50.0,
+    "percent_complete": 30.0,
+    "schedule_status": "滞后",
+    "cost_status": "超支",
+    "status_label": "进度滞后 · 成本超支",
+    "health": "risk",
+    "health_label": "风险",
+    "insights": [
+      "进度落后于计划：SPI = 0.600（< 0.95），当前应完成约 50.0%，实际完成 30.0%，缺口约 20.0 个百分点；SV 为 ¥-300.00。",
+      "成本超支：CPI = 0.750（< 0.95），每投入 1 元仅挣得约 0.75 元价值；AC 为 ¥600.00，EV 为 ¥450.00，CV 为 ¥-150.00。",
+      "按当前成本效率外推，完工估算 EAC ≈ ¥2,000.00，比预算 BAC ¥1,500.00 超出 ¥500.00（VAC）；剩余工作还需投入约 ¥1,400.00。",
+      "剩余工作要按原预算完工，需要达到 TCPI = 1.17 的成本效率（> 1.0 表示比已发生效率更苛刻），若不纠偏，超支大概率扩大。"
+    ],
+    "actions": [
+      "立即做范围止损：冻结非核心功能（如后台报表/个性化），把资源压回主流程与答辩必演路径。",
+      "重排关键路径：把剩余工作拆成 1 周粒度，识别可并行项，必要时用“够用即可”的实现替代完美方案。",
+      "建立每周 EVM 复核：以实际完成百分比而非工时投入计 EV，避免“忙但没交付”。",
+      "把偏差写进变更单：若需要追加预算或延后里程碑，走 A12 变更流程并同步更新 A03/A11 提示词。",
+      "若 EAC 明显高于 BAC，优先提交变更单或申请追加预算，避免无授权超支。"
+    ],
+    "alerts": [
+      {
+        "level": "high",
+        "title": "EVM 体检提示",
+        "text": "进度滞后 · 成本超支"
+      },
+      {
+        "level": "high",
+        "title": "完工估算超出预算",
+        "text": "EAC ¥2,000.00 > BAC ¥1,500.00，VAC ¥-500.00。"
+      },
+      {
+        "level": "high",
+        "title": "剩余效率要求偏高",
+        "text": "TCPI = 1.17，需要明显高于当前 CPI 的效率才能按原预算完工。"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "PV",
+        "formula": "PV = BAC × min(当前周 / 计划周数, 1)",
+        "value": 750.0
+      },
+      {
+        "name": "EV",
+        "formula": "EV = BAC × 完成度%",
+        "value": 450.0
+      },
+      {
+        "name": "AC",
+        "formula": "AC = 实际成本",
+        "value": 600.0
+      },
+      {
+        "name": "SV",
+        "formula": "SV = EV − PV",
+        "value": -300.0
+      },
+      {
+        "name": "CV",
+        "formula": "CV = EV − AC",
+        "value": -150.0
+      },
+      {
+        "name": "SPI",
+        "formula": "SPI = EV / PV",
+        "value": 0.6
+      },
+      {
+        "name": "CPI",
+        "formula": "CPI = EV / AC",
+        "value": 0.75
+      },
+      {
+        "name": "EAC",
+        "formula": "EAC = BAC / CPI",
+        "value": 2000.0
+      },
+      {
+        "name": "ETC",
+        "formula": "ETC = EAC − AC",
+        "value": 1400.0
+      },
+      {
+        "name": "VAC",
+        "formula": "VAC = BAC − EAC",
+        "value": -500.0
+      },
+      {
+        "name": "TCPI",
+        "formula": "TCPI = (BAC − EV) / (BAC − AC)",
+        "value": 1.167
+      }
+    ],
+    "warnings": [],
+    "as_of": "第 2 / 4 周"
+  },
+  "changes": {
+    "count": 0,
+    "latest": null,
+    "open": null
+  },
+  "feedback": {
+    "count": 0,
+    "avg_rating": 0.0,
+    "outcomes": {
+      "success": 0,
+      "partial": 0,
+      "failed": 0
+    },
+    "tags": {},
+    "by_agent": [],
+    "items": [],
+    "suggestions": []
+  },
+  "ai": {
+    "enabled": false,
+    "provider": "deterministic",
+    "model": null,
+    "mode_label": "本地规则引擎",
+    "note": "设置 ZC_LLM_API_KEY 后可启用 DeepSeek 润色；失败会自动回退规则引擎。"
+  },
+  "next_action": {
+    "type": "done",
+    "label": "导出项目包",
+    "message": "13 条提示词均已生成且为最新；可体检、反馈或导出交付包。",
+    "agent_key": null,
+    "change_id": null
+  },
+  "generated_at": "2026-12-28T14:14:06+08:00",
+  "owner": {
+    "id": "u_demo",
+    "name": "林同学",
+    "avatar_color": "#B4442E"
+  },
+  "role": "owner",
+  "members_count": 1,
+  "forked_from": null,
+  "published": null,
+  "from_doc": {
+    "filename": "sparse-input.md",
+    "format": "md"
+  }
+}

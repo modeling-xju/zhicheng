@@ -171,6 +171,7 @@ FRONTEND_STACKS = [
 ]
 
 BACKEND_STACKS = [
+    {"value": "stdlib", "label": "Python · 标准库", "detail": "Python 3.12 标准库（http.server + sqlite3），零第三方依赖、无 ORM、无 Web 框架"},
     {"value": "fastapi", "label": "Python · FastAPI", "detail": "Python 3.11+ + FastAPI + SQLAlchemy 2.0 + Pydantic v2"},
     {"value": "spring", "label": "Java · Spring Boot 3", "detail": "Java 17 + Spring Boot 3 + MyBatis-Plus / Spring Data JPA + Maven"},
     {"value": "express", "label": "Node.js · Express", "detail": "Node.js 20 + Express + Prisma + Zod"},
@@ -190,6 +191,7 @@ DIAGRAM_TOOLS = [
 ]
 
 DEPLOYMENTS = [
+    {"value": "local", "label": "本地单机进程", "detail": "本机直接运行（如 python run.py），监听 127.0.0.1，无 Nginx、容器或云服务"},
     {"value": "docker", "label": "Docker Compose 单机编排", "detail": "应用 + 数据库 + 反向代理容器化，一条命令启动"},
     {"value": "server", "label": "Linux 单机 + systemd", "detail": "传统单机部署，Nginx + 进程守护"},
     {"value": "cloud", "label": "云服务器 / 托管服务", "detail": "云主机、托管数据库与对象存储"},
@@ -334,7 +336,7 @@ AGENT_FIELDS = {
     "requirements": [
         "name", "project_type", "course_profile", "description", "target_users", "scope", "entities",
         "frontend_stack", "backend_stack", "database", "deployment", "compliance", "sensitivity_level",
-        "team_size", "extra_requirements",
+        "team_size", "raw_notes", "extra_requirements",
     ],
     "evm": [
         "name", "project_type", "course_profile", "description", "target_users", "scope", "entities",

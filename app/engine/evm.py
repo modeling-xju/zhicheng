@@ -19,7 +19,9 @@ def _num(value: Any, default: float = 0.0) -> float:
         return default
 
 
-def _round(value: float, digits: int = 2) -> float:
+def _round(value: float | None, digits: int = 2) -> float | None:
+    if value is None:
+        return None
     return round(float(value), digits)
 
 
@@ -59,7 +61,9 @@ def compute_evm(project: dict) -> dict:
     vac = (bac - eac) if eac > 0 else 0.0
     remaining_budget = bac - ac
     remaining_work = bac - ev
-    tcpi = (remaining_work / remaining_budget) if remaining_budget > 0 else 0.0
+    # 剩余预算 ≤ 0 时 TCPI 分母为 0：无数学定义，返回 None（展示为 N/A），
+    # 不能伪装成 0.000 —— 那会让读者误以为剩余工作零成本。
+    tcpi: float | None = (remaining_work / remaining_budget) if remaining_budget > 0 else None
 
     if spi == 0 or cpi == 0:
         health = "unknown"
@@ -135,7 +139,12 @@ def compute_evm(project: dict) -> dict:
                     f"按当前成本效率外推，完工估算 EAC ≈ {_fmt_money(eac)}，预计可控制在 BAC {_fmt_money(bac)} 内，"
                     f"VAC 为 {_fmt_money(vac)}。"
                 )
-        if tcpi > 1.0 and remaining_budget > 0:
+        if tcpi is None:
+            insights.append(
+                f"实际成本 AC（{_fmt_money(ac)}）已达到或超过预算 BAC（{_fmt_money(bac)}），剩余预算 ≤ 0，"
+                "TCPI 无定义（N/A）；按原预算完工已不可行，应提交追加预算或范围变更，再用新基线重算。"
+            )
+        elif tcpi > 1.0:
             insights.append(
                 f"剩余工作要按原预算完工，需要达到 TCPI = {tcpi:.2f} 的成本效率（> 1.0 表示比已发生效率更苛刻），"
                 "若不纠偏，超支大概率扩大。"
@@ -183,11 +192,17 @@ def compute_evm(project: dict) -> dict:
             "title": "完工估算超出预算",
             "text": f"EAC {_fmt_money(eac)} > BAC {_fmt_money(bac)}，VAC {_fmt_money(vac)}。",
         })
-    if tcpi > 1.0 and remaining_budget > 0:
+    if tcpi is not None and tcpi > 1.0:
         alerts.append({
             "level": "high" if tcpi > 1.1 else "medium",
             "title": "剩余效率要求偏高",
             "text": f"TCPI = {tcpi:.2f}，需要明显高于当前 CPI 的效率才能按原预算完工。",
+        })
+    if tcpi is None and health != "unknown":
+        alerts.append({
+            "level": "high",
+            "title": "预算已用尽",
+            "text": f"AC {_fmt_money(ac)} ≥ BAC {_fmt_money(bac)}，剩余预算 ≤ 0；TCPI 无定义（N/A），需追加预算或缩减范围。",
         })
 
     formulas = [
@@ -225,6 +240,8 @@ def compute_evm(project: dict) -> dict:
         "etc": _round(etc),
         "vac": _round(vac),
         "tcpi": _round(tcpi, 3),
+        "tcpi_text": "N/A（剩余预算 ≤ 0，无定义）" if tcpi is None else f"{tcpi:.3f}",
+        "tcpi_unavailable": tcpi is None,
         "percent_planned": _round(pct_planned),
         "percent_complete": _round(percent),
         "schedule_status": schedule_label,
@@ -256,6 +273,7 @@ def evm_brief(evm: dict) -> dict:
         "etc": evm["etc"],
         "vac": evm["vac"],
         "tcpi": evm["tcpi"],
+        "tcpi_text": evm.get("tcpi_text", "N/A（剩余预算 ≤ 0，无定义）" if evm["tcpi"] is None else f"{evm['tcpi']:.3f}"),
         "percent_planned": evm["percent_planned"],
         "percent_complete": evm["percent_complete"],
         "status_label": evm["status_label"],
@@ -269,11 +287,13 @@ def evm_bullets(evm: dict) -> list[str]:
     """给 A03 / A11 等提示词嵌入的确定性数字要点（防止模型改数）。"""
     if not evm.get("valid"):
         return ["EVM 数据不完整：预算或计划周数缺失，以下数字不可用；请先补全档案。"]
+    tcpi = evm.get("tcpi")
+    tcpi_text = "N/A（剩余预算 ≤ 0，无定义）" if tcpi is None else f"{tcpi:.3f}"
     return [
         f"BAC（预算）= {_fmt_money(evm['bac'])}；计划周期 {evm['inputs']['planned_weeks']:g} 周，当前第 {evm['inputs']['elapsed_weeks']:g} 周；完成度 {evm['percent_complete']:g}%。",
         f"PV = {_fmt_money(evm['pv'])}；EV = {_fmt_money(evm['ev'])}；AC = {_fmt_money(evm['ac'])}。",
         f"SV = {_fmt_money(evm['sv'])}；CV = {_fmt_money(evm['cv'])}；SPI = {evm['spi']:.3f}；CPI = {evm['cpi']:.3f}。",
-        f"EAC ≈ {_fmt_money(evm['eac'])}；ETC ≈ {_fmt_money(evm['etc'])}；VAC = {_fmt_money(evm['vac'])}；TCPI = {evm['tcpi']:.3f}。",
+        f"EAC ≈ {_fmt_money(evm['eac'])}；ETC ≈ {_fmt_money(evm['etc'])}；VAC = {_fmt_money(evm['vac'])}；TCPI = {tcpi_text}。",
         f"健康状态：{evm['status_label']}（{evm['health_label']}）。",
     ]
 

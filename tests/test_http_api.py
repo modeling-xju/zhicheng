@@ -403,8 +403,10 @@ class HttpApiTests(unittest.TestCase):
         st, err, _ = self.c.call("POST", "/api/projects", {"data": {"name": ""}}, expect=400)
         self.assertEqual(err["error"]["code"], "VALIDATION_ERROR")
         self.assertTrue(err["error"]["details"])
-        st, err, _ = self.c.call("PATCH", f"/api/projects/{pid}", {"data": {"budget": 1000, "actual_cost": 5000}}, expect=400)
-        self.assertEqual(err["error"]["code"], "VALIDATION_ERROR")
+        # 实际成本 AC 允许大于预算 BAC（成本超支），不再作为校验错误拒绝
+        st, over, _ = self.c.call("PATCH", f"/api/projects/{pid}", {"data": {"budget": 1000, "actual_cost": 5000}}, expect=200)
+        self.assertEqual(over["project"]["project"]["data"]["actual_cost"], 5000)
+        self.assertEqual(over["project"]["project"]["data"]["budget"], 1000)
         st, err, _ = self.c.call("PATCH", "/api/projects/nope", {"data": {"name": "x"}}, expect=404)
         self.assertEqual(err["error"]["code"], "NOT_FOUND")
 
