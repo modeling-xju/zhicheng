@@ -162,6 +162,10 @@ def _masking_line(ctx: BuildContext) -> str:
     if masking.get("has_sensitive"):
         types = "、".join(f"{k}×{v}" for k, v in masking.get("types", {}).items())
         return f"已自动脱敏 {masking.get('count', 0)} 处（{types or '敏感信息'}），原文未进入本提示词；不得尝试还原。"
+    raw = str(ctx.project.get("raw_notes", ""))
+    if "源文档含" in raw and ("脱敏" in raw or "不写入" in raw):
+        # 源文档里的身份信息在解析阶段已被拦截，不进入档案与上下文；不能让提示词误称“未检出”。
+        return "项目档案字段未检出敏感信息；源文档中的身份信息（如姓名、学号、指导教师）已在解析阶段脱敏且原文未进入本提示词；仍须只使用虚构或已脱敏数据。"
     return "未检出敏感信息；仍须只使用虚构或已脱敏数据。"
 
 
@@ -241,7 +245,9 @@ def _context_section(ctx: BuildContext, extra_rows: list[tuple[str, str]] | None
 
     raw_fields = project.get("raw_notes", "")
     if "raw_notes" in agent_fields and raw_fields:
-        rows.append(("补充信息（已脱敏）", _cell(raw_fields, 420)))
+        # A12 已通过变更块展示字段 diff，补充信息只留摘录，避免长文本重复占预算。
+        raw_cap = 160 if ctx.agent["key"] == "change" else 420
+        rows.append(("补充信息（已脱敏）", _cell(raw_fields, raw_cap)))
 
     if extra_rows:
         for label, value in extra_rows:
@@ -602,7 +608,7 @@ def masking_lines(ctx: BuildContext) -> str:
     """把脱敏报告渲染为可读清单（A01 专用，也适用于 A10/A11 引用）。"""
     masking = ctx.masking or {}
     if not masking.get("has_sensitive"):
-        return "- 自动扫描未发现手机号、邮箱、身份证、学号、姓名、密钥/凭证等高敏模式；仍须按“虚构/脱敏数据”执行。"
+        return "- 项目档案字段自动扫描未发现手机号、邮箱、身份证、学号、姓名、密钥/凭证等高敏模式；源文档或上游中的身份信息由解析/脱敏环节处理，以「补充信息」脱敏备注为准；仍须按“虚构/脱敏数据”执行。"
     lines = []
     for item in masking.get("fields", []):
         types = "、".join(f"{k}×{v}" for k, v in item.get("types", {}).items())

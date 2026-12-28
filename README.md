@@ -11,6 +11,8 @@
 
 **V3.2 新增（真实端到端验收修复）**：按一份真实的「流程改进」文档完成建档 → 解析 → 13 条提示词 → AI 执行 → 反馈 → 变更 → 复盘全链路，并逐条人工审计、对照三份不同项目。修复 6 类 P0：跨项目校验误报（约束里的「不要读写 ZC-2604/2605」被当成串项）、文档解析取反/吞星号/AC 被截断/TCPI 除零、以及通用模板串戏（电商字段、ER 仅 2 表、表名截断、A04 引用不存在的"平台草稿"、A10/A11 字面 `\n`、A13 占位符）；新增 `Python 标准库` 与 `本地运行` 技术栈；A02 补齐验收与 `raw_notes`，A03 呈现 AC>BAC 与 TCPI N/A，A13 证据源改为缺陷/评测/评分卡。**改进前 0/13 条 100 分、10 条超 5000；改进后 13/13 条 100 分、全部 4,558–4,992 tokens，三项目 39/39 通过；测试 507；V3 E2E 147/147、V3.1 E2E 55/55。** 完整实测报告、逐条审计、P0/P1/P2 清单与原始证据见 [`docs/acceptance/REPORT.md`](docs/acceptance/REPORT.md)、[`docs/acceptance/PRIORITIES.md`](docs/acceptance/PRIORITIES.md)。
 
+**金凤鸣开题报告实测（V3.2 追加验收）**：以真实开题报告（旧版 `.doc` 伪装 `.docx`）为输入完成 文档导入 → 解析（22 字段：13 自动 + 9 假设；3 处 PII 识别并脱敏）→ 建档 `ZC-2608` → 13 条提示词全链路。修复带单位/`BAC`/`AC` 标签、负向技术栈、脱敏星号、签名噪声、PII 透明报告，以及角色/版本/部署/表映射/预算等 10 类问题；最终 13 条全部通过且 4,280–4,967 tokens（合计 61,593），507 测试 + V3 E2E 147/147 + V3.1 E2E 55/55；`ZC-2604/2605` 未改动。全文与缺口：[`docs/acceptance/jinfengming/REPORT.md`](docs/acceptance/jinfengming/REPORT.md) · 提示词全文 [`PROMPTS-FULL.md`](docs/acceptance/jinfengming/PROMPTS-FULL.md) / [`after/prompts/`](docs/acceptance/jinfengming/after/prompts/)。无真实 LLM Key，仅验证到规则/演示层。
+
 **V3 新增**（在 V2 之上）：**账号与角色**（邮箱/手机验证码、密码、微信/QQ 扫码沙箱、admin/user、项目 owner/editor/viewer）；**文档导入建档**（txt/md/docx/doc/pdf；兼容 OLE 伪装的 .docx → 抽取 22 个字段回填表单）；**社区**（提示词 × 项目成果两栏对照、README、Star/Fork、公开/私有、管理员下架）；**钱包与密钥**（充值套餐、沙箱收银台二维码、积分流水、平台 API Key、BYOK Provider Key）；**AI 同步执行**（把提示词交给外部 AI：Bridge API + MCP 7 工具认领/回传，或平台内直接用平台积分 / 自己的 Key / 演示引擎执行）；**管理后台**。V2 的**项目画布、运行账本、工坊 Agent** 与 V1 的确定性 13 Agent 闭环全部保留。
 
 **V2 参考**：画布、运行账本、工坊 Agent 待确认动作卡吸收了 [n8n](https://github.com/n8n-io/n8n) 前端与 Agent 交互的做法——读了什么、吸收什么、刻意不搬什么，逐条记在 [`docs/N8N-NOTES.md`](docs/N8N-NOTES.md)（参考 commit `06cd6372`，只读，未复制代码）。

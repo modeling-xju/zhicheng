@@ -291,8 +291,10 @@ def _state_lines(
         if not isinstance(change, dict):
             continue
         label = clean_text(change.get("label") or change.get("field") or "字段")
-        old = clean_text(change.get("old", "")) or "—"
-        new = clean_text(change.get("new", "")) or "—"
+        # 变更清单只用于闭环对账，长字段（如补充信息）保留代表性前缀即可；
+        # 完整旧/新值由项目档案与变更记录承载，避免把整段长文本塞进 A12 预算。
+        old = _clip(clean_text(change.get("old", "")), 72) or "—"
+        new = _clip(clean_text(change.get("new", "")), 72) or "—"
         if val_clip:
             old = _clip(old, val_clip)
             new = _clip(new, val_clip)

@@ -59,6 +59,11 @@ def _version() -> str:
     return clean_text(getattr(app, "version", "")) or "3.1.0"
 
 
+def _project_version(ctx: BuildContext) -> str:
+    """被交付项目自身的版本基线：优先档案 app_version，缺省 0.1.0，避免误把工坊版本写进交付物。"""
+    return clean_text(ctx.project.get("app_version")) or "0.1.0"
+
+
 def _cmd(ctx: BuildContext) -> str:
     be = stack_raw(ctx, "backend")
     if be == "stdlib":
@@ -237,7 +242,6 @@ def build_security(ctx: BuildContext) -> str:
 def _a11_ctx(ctx: BuildContext) -> dict[str, str]:
     d = domain(ctx)
     ri = res_info(ctx)
-    ver = _version()
     if d == AI:
         return {
             "docs": "README（运行/目录/贡献指南/复现步骤/API 文档入口）、贡献指南、评测方法与复现、API 文档（OpenAPI/接口说明）、需求说明书、概要设计、详细设计、测试报告、运维手册、用户手册、验收报告、项目总结",
@@ -264,7 +268,7 @@ def _a11_example(ctx: BuildContext) -> str:
         + row
         + "\n\n**② 评分点→证据表示例**\n\n| 评分点 | 证据 | 位置 | 状态 |\n| --- | --- | --- | --- |\n"
         + "| 文档完整性 | README/需求/设计/测试/运维/验收/总结 | `docs/` | 已有 |\n"
-        + f"| 一致性 | EVM、实体、接口、版本 {_version()}、术语核对表 | `docs/consistency.md` | 已有 |\n\n"
+        + f"| 一致性 | EVM、实体、接口、版本 {_project_version(ctx)}、术语核对表 | `docs/consistency.md` | 已有 |\n\n"
         + "**③ 一致性核对示例**："
         + (f"BAC {_money(evm.get('bac'))}、AC {_money(evm.get('ac'))}、SPI {_ratio(evm.get('spi'))}、CPI {_ratio(evm.get('cpi'))}、EAC {_money(evm.get('eac'))}、TCPI {_tcpi(evm)} 与项目档案/A03 一致；未验证项单列。" if evm else "EVM 待完善，不写具体数字；未验证项单列。")
     )
@@ -281,7 +285,7 @@ def _a11_extended(ctx: BuildContext) -> list[str]:
         "只引用 A01–A10 与项目档案，不依赖下游产物；示例仅用脱敏/虚构数据。",
     ]
     if ai:
-        items[3] = "一致性检查含 EVM 数字（AC≥BAC 时 TCPI 为 `N/A（剩余预算≤0，无定义）`）、实体/接口（与 A05/A07 `DIFF-API`）、版本 `3.1.0`、术语，以及评测/缺陷单证据的对应关系。"
+        items[3] = f"一致性检查含 EVM 数字（AC≥BAC 时 TCPI 为 `N/A（剩余预算≤0，无定义）`）、实体/接口（与 A05/A07 `DIFF-API`）、版本 `{_project_version(ctx)}`、术语，以及评测/缺陷单证据的对应关系。"
         items[0] = "文档包覆盖 README/贡献指南/评测方法与复现/API 文档/需求/概要/详细设计/测试/运维/用户/验收/总结，且每类有章节与来源。"
     return items
 
@@ -291,7 +295,7 @@ def build_docs(ctx: BuildContext) -> str:
     c = _a11_ctx(ctx)
     ri = res_info(ctx)
     ai = domain(ctx) == AI
-    ver = _version()
+    ver = _project_version(ctx)
     evm_long = _evm_long(ctx)
     evm_short = _evm_short(ctx)
     deploy = deploy_brief(ctx)

@@ -102,6 +102,17 @@ def project_scope(ctx: BuildContext) -> list[str]:
     return split_items(ctx.project.get("scope"))
 
 
+def role_phrase(ctx: BuildContext) -> str:
+    """角色只取项目档案的目标用户/干系人，禁止用通用「管理员/教师/学生」覆盖真实项目角色。"""
+    users = project_users(ctx)
+    return "、".join(users) if users else "项目档案目标用户/干系人"
+
+
+def module_phrase(ctx: BuildContext) -> str:
+    mods = project_scope(ctx)[:8]
+    return "、".join(f"`{m}`" for m in mods)
+
+
 def project_entities(ctx: BuildContext) -> list[str]:
     """实体清单既可能是多行/分号分隔，也可能是表单保存的「、」串；逐项拆开，
     否则资源选择会把整串实体当成一个资源，导致提示词里重复整段实体清单。"""
@@ -271,10 +282,26 @@ def service_names(ctx: BuildContext) -> tuple[str, str]:
     return f"{code}-api", f"{code}-web"
 
 
+def _local_start_cmd(ctx: BuildContext) -> str:
+    """本机启动命令随后端栈变化，避免把工坊自身的 Python 启动方式套给 Spring/Express 项目。"""
+    be = stack_key(ctx, "backend")
+    if be == "spring":
+        return "`mvn spring-boot:run` 或 `java -jar target/*.jar`（默认 8080）"
+    if be == "fastapi":
+        return "`uvicorn app.main:app --host 127.0.0.1 --port 8000`"
+    if be == "flask":
+        return "`flask run --host 127.0.0.1`"
+    if be == "express":
+        return "`node server.js`（默认 3000）"
+    if be == "stdlib":
+        return "`python run.py`（默认 8787）"
+    return "项目自身启动命令（仅监听 127.0.0.1）"
+
+
 def deploy_brief(ctx: BuildContext) -> str:
     raw = stack_raw(ctx, "deployment")
     if raw == "local":
-        return "本地单机进程（`python run.py`，监听 `127.0.0.1:8787`）"
+        return f"本地单机进程（{_local_start_cmd(ctx)}，仅监听 127.0.0.1，无 Nginx/容器/云服务）"
     if raw == "docker":
         return "Docker Compose 单机编排"
     if raw == "server":
@@ -379,6 +406,9 @@ def _fe_demo(ctx: BuildContext) -> str:
         return "`商品` 列表/详情/发布、`订单` 下单与状态、`评价`"
     if d == "booking":
         return "`设备` 列表/详情、`预约` 申请与审批、`报修`"
+    mods = module_phrase(ctx)
+    if mods:
+        return f"项目档案全部模块（{mods}）"
     return f"`{ri['p_cn']}` 列表/详情、`{ri['s_cn']}` 流程、`{ri['t_cn']}`"
 
 
@@ -388,20 +418,22 @@ def build_frontend(ctx: BuildContext) -> str:
     env = _fe_env(ctx)
     ents = "、".join(_ent_names(ctx)) or ri["pair"]
     demo = _fe_demo(ctx)
+    roles = role_phrase(ctx)
+    mods = module_phrase(ctx) or demo
     deploy = deploy_brief(ctx)
     role = (
         f"你是前端技术负责人（A06），为「{name}」产出页面地图、路由/RBAC、组件树/状态、API 需求清单、表单校验、TDD 与可运行骨架。"
         f"栈：{env['label']}（{env['detail']}）；部署：{deploy}。API 需求逐项标 `[待后端确认]`，以 A07 的 `DIFF-API` 定稿；前端不写密钥。"
     )
     tasks = (
-        f"1. **`[PAGE]`** 角色（管理员/教师/学生）→页面清单（路由/任务/入口/权限），覆盖 {demo}、登录/个人中心、403/404；标答辩路径与移动断点。\n"
+        f"1. **`[PAGE]`** 角色（{roles}）→页面清单（路由/任务/入口/权限），覆盖 {demo}、登录/个人中心、403/404；标答辩路径与移动断点。\n"
         f"2. **`[ROUTE]`** {env['route']}；路由表含路径/页面/角色/守卫；未登录→登录、越权→403；菜单由路由表生成；按钮级权限。\n"
         f"3. **`[COMP]`** {env['tree']}；页面→容器→展示三层；状态分服务端/表单/UI/会话；分页筛选进 URL；给 props/事件契约。\n"
         f"4. **`[API-REQ]`** 以 `{ents}` 列资源与操作（列表/详情/增删改/状态流转），逐项写方法、`/api/...`、字段、错误码、分页/排序、幂等键、角色；**每项标 `[待后端确认]`**，以 A07 `DIFF-API` 为准；含 {demo} 闭环；统一消费 `{{code,message,data,traceId}}`。\n"
-        f"5. **表单校验对齐 ER**：按 A05 ER（类型/必填/唯一/长度/枚举/外键）写即时/提交校验与错误落点；对齐 {ri['p_cn']}/{ri['s_cn']}；前端不复制后端规则。\n"
+        f"5. **表单校验对齐 ER**：按 A05 ER（类型/必填/唯一/长度/枚举/外键）写即时/提交校验与错误落点；覆盖 {ents} 与全部模块；前端不复制后端规则。\n"
         f"6. **`[TDD-FE]`** 先写失败测试：渲染/守卫/校验/API 错误/四态；{env['test']}；≥6 条 Given/When/Then。\n"
         f"7. **四态/可访问性/埋点**：加载/空/错误重试/无权限；语义标签、键盘、focus、对比度、label、aria；`[LOG-FE]` 事件/时机/字段/traceId，不采 PII；错误边界。\n"
-        f"8. **骨架与安全**：{env['files']}；{env['run']}；最小闭环=打开 {ri['p_cn']} 列表并调一次 `/api`；{env['nochain']}；密钥零写入、渲染转义；`[API-REQ]`→A07、`[LOG-FE]`→A09、`[TDD-FE]`→A10。"
+        f"8. **骨架与安全**：{env['files']}；{env['run']}；最小闭环=登录后打开核心模块（{mods} 中的主流程）并调一次 `/api`；{env['nochain']}；密钥零写入、渲染转义；`[API-REQ]`→A07、`[LOG-FE]`→A09、`[TDD-FE]`→A10。"
     )
     output = (
         "- `PAGE` 页面地图；`ROUTE` 路由表/RBAC/403/按钮权限；`COMP` 组件树/状态/契约。\n"
@@ -409,14 +441,14 @@ def build_frontend(ctx: BuildContext) -> str:
     )
     acceptance = [
         f"页面地图覆盖全部角色与 {demo}，每页含路由、权限、四态与演示路径。",
-        "路由与 RBAC 可执行：未登录跳登录、越权 403、按钮级权限与 A01 一致。",
+        "路由与 RBAC 可执行：未登录跳登录、越权 403、按钮级权限与 A02 角色/权限一致。",
         f"`[API-REQ]` 逐项标 `[待后端确认]`，覆盖 `{ents}` 的资源与操作，A07 可直接据此出 `DIFF-API`。",
         f"表单校验对齐 A05 ER；`[TDD-FE]` ≥6 条且先失败后通过（{env['test']}）。",
         f"骨架可运行（{env['run']}），目录与 {env['files']} 一致；{env['nochain']}；无密钥/PII，埋点带 traceId。",
     ]
     constraints = [
         f"技术栈锁定：{env['label']}（{env['detail']}）；{env['nochain']}。",
-        "只消费 `/api` 契约，API 需求标 `[待后端确认]` 并以 A07 `DIFF-API` 定稿；校验以 A05 ER、角色以 A01、埋点以 A09 为准。",
+        "只消费 `/api` 契约，API 需求标 `[待后端确认]` 并以 A07 `DIFF-API` 定稿；校验以 A05 ER、角色以 A02、埋点以 A09 为准。",
         "示例只用虚构/脱敏数据；不写真实密钥、令牌、密码或 PII。",
     ]
     forbidden = [
@@ -435,13 +467,13 @@ def build_frontend(ctx: BuildContext) -> str:
     ]
     concise_constraints = [
         f"技术栈锁定 {env['label']}；{env['nochain']}；只消费 `/api` 且逐项标 `[待后端确认]`。",
-        "校验对齐 A05 ER，角色对齐 A01，埋点对齐 A09；示例脱敏，不写密钥。",
+        "校验对齐 A05 ER，角色对齐 A02，埋点对齐 A09；示例脱敏，不写密钥。",
     ]
     concise_forbidden = [
         "禁止写入真实密钥/令牌；禁止未标 `[待后端确认]` 就断言接口；禁止跳过 RBAC/校验/四态/埋点。",
     ]
     notes = {
-        "SE-HLD": "页面地图、路由/RBAC、组件树/状态与 A01/A05 一致。", "SE-CODING": "API 需求可定稿；校验/四态/错误/可访问性落到文件与规则。", "SE-TEST": "TDD 先失败后通过，覆盖守卫/校验/错误/空态。", "STACK": "与声明栈（{0}）一致，无未声明框架/构建链。".format(env["label"]), "TRACE": "`[API-REQ]` 标 `[待后端确认]`、`[LOG-FE]` 带 traceId。", "SEC": "零密钥、XSS 转义、RBAC 与越权处理明确。",
+        "SE-HLD": "页面地图、路由/RBAC、组件树/状态与 A02/A04/A05 一致。", "SE-CODING": "API 需求可定稿；校验/四态/错误/可访问性落到文件与规则。", "SE-TEST": "TDD 先失败后通过，覆盖守卫/校验/错误/空态。", "STACK": "与声明栈（{0}）一致，无未声明框架/构建链。".format(env["label"]), "TRACE": "`[API-REQ]` 标 `[待后端确认]`、`[LOG-FE]` 带 traceId。", "SEC": "零密钥、XSS 转义、RBAC 与越权处理明确。",
     }
     concise_notes = {
         "SE-HLD": "页面/路由/组件/状态清晰。",
@@ -598,6 +630,8 @@ def build_backend(ctx: BuildContext) -> str:
     db = db_kind(ctx)
     deploy = deploy_brief(ctx)
     ents = "、".join(_ent_names(ctx)) or ri["pair"]
+    roles = role_phrase(ctx)
+    mods = module_phrase(ctx) or f"{ri['p_cn']}/{ri['s_cn']}"
     pii = _be_pii(ctx)
     ai = domain(ctx) == "ai"
     cred = "；模型凭据只写不读，响应只回 keyId 与末四位" if ai else ""
@@ -609,13 +643,13 @@ def build_backend(ctx: BuildContext) -> str:
     tasks = (
         f"1. **`[DIFF-API]`** 逐项核对 A06 `[API-REQ]`（含 `[待后端确认]`），输出 **DIFF-API** 表（A06 项、采纳/修改/新增、理由与影响）；修改项写清字段/路径变化；定稿为唯一契约交 A08/A09/A11。\n"
         f"2. **REST/OpenAPI**：按实体 `{ents}` 出资源、方法、`/api/...`、请求/响应 schema、状态码与示例；统一响应 `{{code,message,data,traceId}}`、错误码表（400/401/403/404/409/422/429/500）、分页/筛选/排序白名单、`Idempotency-Key`、OpenAPI 3.1 片段（`docs/openapi.yaml`）。\n"
-        f"3. **鉴权/RBAC**：登录/会话（HttpOnly Cookie+CSRF 或 Bearer）、角色（管理员/教师/学生，A01）→权限矩阵；资源归属/跨项目 403；401；敏感操作审计{cred}。\n"
+        f"3. **鉴权/RBAC**：登录/会话（HttpOnly Cookie+CSRF 或 Bearer）、角色（{roles}，以 A02 权限/用例为准）→权限矩阵；资源归属/非本人或非负责赛事越权 403；401；敏感操作审计{cred}。\n"
         f"4. **分层与目录**：{h['layer']}；handler 不写 SQL，service 管规则/事务，repo 管 SQL；目录含 {h['files']}；依赖单向。\n"
         f"5. **事务对齐 A05**：表/字段/约束/索引与 ER 一致；一用例一事务；并发 {h['lock']}；{h['dbs']}；约束落 DB；迁移交 A08。\n"
         f"6. **异常与校验**：{h['err']}；入参（类型/长度/枚举/外键）、409、422；错误码集中并入契约；不返回堆栈/SQL。\n"
         f"7. **TDD**：先失败测试；{h['test']}；覆盖正常/边界/并发/权限/幂等/错误码/回滚{no_key_test}；≥8 条用例与文件。\n"
         f"8. **traceId 日志与安全**：{h['trace']}；字段 traceId/requestId/service/module/errorCode/durationMs；不记密码/令牌/API Key/完整 PII（{pii}）；请求脱敏。\n"
-        f"9. **可运行骨架**：{h['run']}；按第 4 项的目录给入口、路由、异常/trace、service、repo、schema/迁移与配置；最小闭环=登录→{ri['p_cn']} 列表→{ri['s_cn']} 写操作；密钥不入代码/仓库/响应。"
+        f"9. **可运行骨架**：{h['run']}；按第 4 项的目录给入口、路由、异常/trace、service、repo、schema/迁移与配置；最小闭环=登录→核心业务主流程（{mods} 中的创建/查询/状态流转）跑通；密钥不入代码/仓库/响应。"
     )
     output = (
         "- `DIFF-API` 裁决表；`API` 契约（路径/字段/错误码/分页/幂等/鉴权 + OpenAPI 片段）。\n"
@@ -624,7 +658,7 @@ def build_backend(ctx: BuildContext) -> str:
     acceptance = [
         "`DIFF-API` 逐项响应 A06 `[API-REQ]`（采纳/修改/新增 + 理由），修改项与 OpenAPI/错误码一致。",
         f"契约覆盖第 2 节全部实体资源与操作，含 `/api` 路径、统一响应、错误码、分页/幂等/RBAC、示例与 OpenAPI 片段。",
-        f"鉴权/RBAC 含登录态、权限矩阵、资源归属/跨项目 403、敏感操作审计{cred}。",
+        f"鉴权/RBAC 含登录态、权限矩阵、资源归属与越权访问 403、敏感操作审计{cred}。",
         f"分层、事务边界、并发（{db}）与 A05 一致；异常统一、traceId 贯穿；TDD ≥8 条且先失败后通过（{h['test']}）{no_key_test}。",
         f"骨架可运行（{h['run']}）；无明文密钥，完整 PII 不进日志/响应/错误（{pii}）。",
     ]
@@ -705,7 +739,7 @@ def _be_extended(ctx: BuildContext, h: dict[str, str], ri: dict[str, str]) -> li
     return [
         "`DIFF-API` 覆盖 A06 全部条目（含 `[待后端确认]`），采纳/修改/新增理由具体，修改项与 OpenAPI 一致。",
         "契约可直接实现与测试：字段类型/必填/枚举、错误码、分页、幂等键、鉴权、示例齐全，无未定义行为。",
-        "权限矩阵覆盖角色×资源×操作；资源归属与跨项目访问返回 403 并有对应用例。",
+        "权限矩阵覆盖角色×资源×操作；资源归属与越权访问返回 403 并有对应用例。",
         f"事务/并发/约束与 A05 一致（{db_kind(ctx)} 的锁/唯一约束/事务用法正确），迁移脚本可回滚。",
         "凭据只写不读：响应/日志/错误/审计均无明文；未配置凭据时返回明确错误码，不伪造成功。",
         f"骨架按 `{h['run']}` 可启动并跑通最小闭环（登录→{ri['p_cn']} 列表→{ri['s_cn']} 写操作）。",
@@ -716,24 +750,83 @@ def _be_extended(ctx: BuildContext, h: dict[str, str], ri: dict[str, str]) -> li
 # A08 版本与发布
 # ---------------------------------------------------------------------------
 
+def _app_version(ctx: BuildContext) -> str:
+    """被开发项目自身的版本基线，不再误用工坊应用版本（3.1.0）。"""
+    ver = clean_text(ctx.project.get("app_version") or "")
+    return ver or "0.1.0"
+
+
+def _team_size(ctx: BuildContext) -> int:
+    try:
+        return max(1, int(float(str(ctx.project.get("team_size") or 1))))
+    except Exception:
+        return 1
+
+
+def _team_mode(ctx: BuildContext) -> dict[str, str]:
+    n = _team_size(ctx)
+    if n <= 1:
+        return {
+            "label": "1 人独立开发（作者自检 + 自审 PR 记录，无独立评审人）",
+            "review": "合并前作者自检 + 自审 PR 记录（不设独立评审人）",
+            "review_short": "1 人团队：作者自检 + 自审 PR 记录，无独立评审人",
+            "evidence": "作者自检与自审记录",
+            "constraint": "1 人独立开发：作者自检 + 自审 PR 记录即可合并，无独立评审人/评审签字",
+        }
+    if n <= 4:
+        return {
+            "label": f"{n} 人小团队（轻量 PR 评审）",
+            "review": "PR 评审 + 测试/冒烟通过（评审人 ≥1）",
+            "review_short": "小团队：1 人评审 + 作者自检",
+            "evidence": "评审记录与签字",
+            "constraint": "小团队约束：1 人评审 + 作者自检即可合并；不引入重型发布工具或额外审批链",
+        }
+    return {
+        "label": f"{n} 人团队（PR 评审 + 关键变更双人复核）",
+        "review": "PR 评审 + 关键变更双人复核 + 测试/冒烟通过",
+        "review_short": "团队：PR 评审 + 关键变更双人复核",
+        "evidence": "评审记录与签字",
+        "constraint": "团队约束：PR 评审 + 关键变更双人复核；不引入未声明发布工具",
+    }
+
+
 def _release(ctx: BuildContext) -> dict[str, str]:
-    ver = clean_text(getattr(registry.APP, "get", lambda *_: "")("version", "")) if isinstance(registry.APP, dict) else ""
-    ver = ver or "3.1.0"
+    ver = _app_version(ctx)
     role_dir = clean_text(ctx.project.get("deployment")) or "local"
     try:
         major, minor, patch = (int(x) for x in ver.split(".")[:3])
     except Exception:
-        major, minor, patch = 3, 1, 0
+        major, minor, patch = 0, 1, 0
     next_feat = f"{major}.{minor + 1}.0"
     next_fix = f"{major}.{minor}.{patch + 1}"
     next_major = f"{major + 1}.0.0"
     ri = res_info(ctx)
     raw = stack_raw(ctx, "deployment")
+    be = stack_key(ctx, "backend")
+    db_slug = stack_raw(ctx, "database")
+    db_short = {"mysql": "MySQL 8", "postgres": "PostgreSQL 16", "sqlite": "SQLite 3"}.get(db_slug, db_kind(ctx))
     if raw == "local":
-        deploy = "本地单机进程（`python run.py`，`127.0.0.1:8787`）"
-        release_step = "在单机/本机执行测试与冒烟 → 合并 `main` → 打 tag → 重启 `python run.py` 进程（或系统服务）"
-        rollback = "`git revert` 或切回上一 tag → 重启 `python run.py` → 用发布前备份恢复 SQLite 库并执行迁移 down"
-        artifact = "源码 tag + `CHANGELOG.md` + 发布前数据库备份 + 测试/冒烟输出记录"
+        if be == "spring":
+            deploy = "本地单机进程（`mvn spring-boot:run` 或 `java -jar target/*.jar`，默认 `127.0.0.1:8080`；前端 `npm run build` 后由后端托管或本机静态服务）"
+            release_step = "本机执行 `mvn test` 与 `npm run build` → 合并 `main` → 打 tag → 重启后端进程（`java -jar` 或 `mvn spring-boot:run`）→ 检查 `/api/healthz`、登录与核心页面 → 部署前端 dist"
+            rollback = f"`git revert` 或切回上一 tag → 重启后端进程 → 用发布前备份恢复 {db_short} 库并执行迁移 down → 回退前端 dist 并验证页面"
+        elif be == "fastapi":
+            deploy = "本地单机进程（`uvicorn app.main:app --host 127.0.0.1 --port 8000`；前端 `npm run build` 后由后端或本机静态服务托管）"
+            release_step = "本机执行 `pytest` 与 `npm run build` → 合并 `main` → 打 tag → 重启 `uvicorn` 进程 → 检查 `/api/healthz`、登录与核心页面 → 部署前端 dist"
+            rollback = f"`git revert` 或切回上一 tag → 重启 `uvicorn` → 用发布前备份恢复 {db_short} 库并执行迁移 down → 回退前端 dist 并验证页面"
+        elif be == "flask":
+            deploy = "本地单机进程（`flask run --host 127.0.0.1`；前端 `npm run build` 后由后端或本机静态服务托管）"
+            release_step = "本机执行 `pytest` 与 `npm run build` → 合并 `main` → 打 tag → 重启 Flask 进程 → 检查 `/api/healthz`、登录与核心页面 → 部署前端 dist"
+            rollback = f"`git revert` 或切回上一 tag → 重启 Flask → 用发布前备份恢复 {db_short} 库并执行迁移 down → 回退前端 dist 并验证页面"
+        elif be == "express":
+            deploy = "本地单机进程（`node server.js`，默认 `127.0.0.1:3000`；前端 `npm run build` 后由后端托管或本机静态服务）"
+            release_step = "本机执行 `npm test` 与 `npm run build` → 合并 `main` → 打 tag → 重启 `node` 进程 → 检查 `/api/healthz`、登录与核心页面 → 部署前端 dist"
+            rollback = f"`git revert` 或切回上一 tag → 重启 `node` 进程 → 用发布前备份恢复 {db_short} 库并执行迁移 down → 回退前端 dist 并验证页面"
+        else:
+            deploy = "本地单机进程（`python run.py`，`127.0.0.1:8787`）"
+            release_step = "在单机/本机执行测试与冒烟 → 合并 `main` → 打 tag → 重启 `python run.py` 进程（或系统服务）"
+            rollback = "`git revert` 或切回上一 tag → 重启 `python run.py` → 用发布前备份恢复 SQLite 库并执行迁移 down"
+        artifact = f"源码 tag + `CHANGELOG.md` + 发布前 {db_short} 备份 + 测试/构建/冒烟输出记录"
         branch_extra = "无需长期 `develop`/`release` 分支；发布以 `main` 上的 tag 为准"
     elif raw == "docker":
         deploy = "Docker Compose 单机编排"
@@ -765,16 +858,17 @@ def _release(ctx: BuildContext) -> dict[str, str]:
 
 def _version_example(ctx: BuildContext) -> str:
     r = _release(ctx)
+    team = _team_mode(ctx)
     return (
         f"**① 分支与保护规则（示例）**\n\n"
         f"| 分支 | 来源 → 合并目标 | 保护规则 | 生命周期 |\n| --- | --- | --- | --- |\n"
-        f"| `main` | — | 禁止直推；PR ≥1 评审 + 测试通过 + 线性历史；只接受短分支合并 | 长期 |\n"
-        f"| `feature/{res_info(ctx)['s_single']}-<简述>` | `main` → `main` | 需 PR、本地测试/冒烟检查、评审；squash 合并 | ≤3 天 |\n"
+        f"| `main` | — | 禁止直推；{team['review']} + 线性历史；只接受短分支合并 | 长期 |\n"
+        f"| `feature/{res_info(ctx)['s_single']}-<简述>` | `main` → `main` | 需 PR、本地测试/冒烟检查、{team['review_short']}；squash 合并 | ≤3 天 |\n"
         f"| `fix/<简述>` | `main` → `main` | 同 feature；补回归用例 | ≤1 天 |\n"
-        f"| `hotfix/v{r['next_fix']}` | `main` → `main` | 仅线上缺陷；事后补评审与复盘 | 发布后即删 |\n\n"
+        f"| `hotfix/v{r['next_fix']}` | `main` → `main` | 仅线上缺陷；事后补{team['evidence']}与复盘 | 发布后即删 |\n\n"
         f"**② Commit / PR / CHANGELOG 示例**\n\n"
         f"- Commit：`feat({res_info(ctx)['s_single']}): 支持按 {r['p_cn']} 筛选`；`fix(eval): 修复无凭据时误报通过`。\n"
-        f"- PR：标题 + 关联需求/评分点 + 变更点 + 测试证据 + 回滚方式 + 截图/日志；至少 1 人评审。\n"
+        f"- PR：标题 + 关联需求/评分点 + 变更点 + 测试证据 + 回滚方式 + 截图/日志；{team['evidence']}。\n"
         f"- `CHANGELOG.md`：`## [{r['next_feat']}] - 发布日` / `### Added` … / `### Fixed` … / `### Migration` …。\n\n"
         f"**③ 发布与回滚（示例）**\n\n"
         f"- 发布：{r['release_step']}；版本号从 `{r['ver']}` 按 SemVer 升级：特性 `{r['next_feat']}`、修复 `{r['next_fix']}`、破坏性 `{r['next_major']}`。\n"
@@ -785,35 +879,37 @@ def _version_example(ctx: BuildContext) -> str:
 
 def _version_extended(ctx: BuildContext) -> list[str]:
     r = _release(ctx)
+    team = _team_mode(ctx)
     return [
         f"版本号与 `CHANGELOG` 一致，且从当前应用版本 `{r['ver']}` 出发符合 SemVer；不出现与当前版本冲突的旧版本号。",
-        "分支模型适配小团队：`main` 受保护、短分支生命周期明确，不假设不存在的外部发布设施。",
+        f"分支模型适配「{team['label']}」：`main` 受保护、短分支生命周期明确，不假设不存在的外部发布设施。",
         "发布步骤只使用本项目真实部署方式与命令；发布前有测试、冒烟与数据库备份，健康检查有明确 URL。",
         "回滚 Runbook 含代码回滚、数据恢复、迁移 down、验证与通知；热修有独立路径与事后复盘。",
-        "迁移/日志/接口/文档同步清单逐项可核对；DB 迁移有备份与回滚验证，不重置真实试用库。",
-        "课程证据齐全：提交记录、PR 描述、tag、CHANGELOG、回滚演练与评审记录。",
+        "迁移/日志/接口/文档同步清单逐项可核对；DB 迁移有备份与回滚验证，不重置/覆盖既有项目或演示数据。",
+        f"课程证据齐全：提交记录、PR 描述、tag、CHANGELOG、回滚演练与{team['evidence']}。",
     ]
 
 
 def build_version(ctx: BuildContext) -> str:
     name = project_name(ctx)
     r = _release(ctx)
+    team = _team_mode(ctx)
     be = stack_key(ctx, "backend")
     deploy = r["deploy"]
     scope = phrase(project_scope(ctx), "核心范围")
     role = (
-        f"你是版本与发布工程师（A08），为「{name}」建立适配小团队的 Git 分支模型、发布与回滚流程。"
-        f"当前应用版本 `{r['ver']}`；真实部署：{deploy}。"
+        f"你是版本与发布工程师（A08），为「{name}」建立适配「{team['label']}」的 Git 分支模型、发布与回滚流程。"
+        f"当前应用版本 `{r['ver']}`（项目起始版本，若已有版本基线以项目档案为准）；真实部署：{deploy}。"
         "只写可执行、可验证的流程；不以假设的外部发布设施替代真实发布方式。"
     )
     tasks = (
-        f"1. **分支模型 `[BRANCH]`**：`main` 受保护（禁止直推、PR 评审、测试/冒烟通过、线性历史）；短生命周期 `feature/*`、`fix/*`、`hotfix/*`；{r['branch_extra']}；给合并/删除/冲突处理规则，适配 4 人左右小团队。\n"
-        f"2. **Commit 与 PR 规范 `[COMMIT]`**：Conventional Commits（`feat/fix/docs/refactor/test/chore` + scope 用实体 slug）；PR 模板含关联需求/评分点、变更点、测试证据、影响面、回滚方式、评审人；小团队 1 人评审 + 作者自检。\n"
+        f"1. **分支模型 `[BRANCH]`**：`main` 受保护（禁止直推、{team['review']}、线性历史）；短生命周期 `feature/*`、`fix/*`、`hotfix/*`；{r['branch_extra']}；给合并/删除/冲突处理规则，适配「{team['label']}」。\n"
+        f"2. **Commit 与 PR 规范 `[COMMIT]`**：Conventional Commits（`feat/fix/docs/refactor/test/chore` + scope 用实体 slug）；PR 模板含关联需求/评分点、变更点、测试证据、影响面、回滚方式、{team['evidence']}；{team['review_short']}。\n"
         f"3. **SemVer 与 CHANGELOG `[REL]`**：从当前 `{r['ver']}` 起：特性 `{r['next_feat']}`、修复 `{r['next_fix']}`、破坏性 `{r['next_major']}`；KEEP A CHANGELOG 格式含 Added/Changed/Fixed/Migration/Evidence；版本号在 `CHANGELOG`、tag、健康检查/关于页三处一致。\n"
         f"4. **发布流程**：{r['release_step']}；发布前检查：测试 `{r['tests']}`、迁移脚本、备份、日志字段/告警同步、文档同步；发布后检查 `/api/healthz`、关键路径、错误率与日志。\n"
-        f"5. **回滚与热修 Runbook `[ROLLBACK]`**：{r['rollback']}；给出触发条件（错误率/P95/数据错误/门禁失败）、决策人、15 分钟内回滚目标、热修流程（`hotfix/v{r['next_fix']}` → 评审 → 发布 → 复盘）；禁止无备份回滚与直接改库。\n"
+        f"5. **回滚与热修 Runbook `[ROLLBACK]`**：{r['rollback']}；给出触发条件（错误率/P95/数据错误/门禁失败）、决策人、15 分钟内回滚目标、热修流程（`hotfix/v{r['next_fix']}` → {team['review_short']} → 发布 → 复盘）；禁止无备份回滚与直接改库。\n"
         f"6. **迁移与同步清单 `[SYNC]`**：数据库迁移（A05 脚本，备份→执行→验证→回滚）、日志/埋点（A09 字段/告警）、接口（A06/A07 契约）、文档（A11）、配置/密钥、课程证据；逐项写“负责产物、检查命令、失败处理”。\n"
-        f"7. **课程证据**：提交记录、PR、tag（`v{r['next_feat']}`）、`CHANGELOG`、发布/回滚演练记录、评审签字；与 A05（迁移）和 A09（日志/告警）联动，变更触发与回滚由 A12 记录。"
+        f"7. **课程证据**：提交记录、PR、tag（`v{r['next_feat']}`）、`CHANGELOG`、发布/回滚演练记录、{team['evidence']}；与 A05（迁移）和 A09（日志/告警）联动，变更触发与回滚由 A12 记录。"
     )
     output = (
         "- `BRANCH`：分支表（分支、来源/合并目标、保护规则、生命周期）+ 合并/回滚规则。\n"
@@ -824,26 +920,26 @@ def build_version(ctx: BuildContext) -> str:
         "- 证据清单：提交、PR、tag、CHANGELOG、演练记录。"
     )
     acceptance = [
-        f"分支模型适配小团队且 `main` 保护规则可执行；分支命名与 `{res_info(ctx)['s_single']}` 等实体对应，生命周期明确。",
+        f"分支模型适配「{team['label']}」且 `main` 保护规则可执行；分支命名与 `{res_info(ctx)['s_single']}` 等实体对应，生命周期明确。",
         f"SemVer 与 `CHANGELOG` 从当前 `{r['ver']}` 正确推演（`{r['next_feat']}`/`{r['next_fix']}`/`{r['next_major']}`），版本号三处一致。",
         f"发布流程只使用真实部署方式：{deploy}；发布前测试/备份/迁移/同步检查，发布后健康检查与观察齐全。",
         f"回滚 Runbook 含代码、数据、迁移、验证与通知；热修流程独立；回滚演练有可复现命令与证据。",
         f"`[SYNC]` 清单与 A05 迁移、A09 日志/告警、A06/A07 接口、A11 文档逐项对应；含课程证据（提交/PR/tag）。",
-        "流程不含不可执行的假设步骤；不重置真实试用库。",
+        "流程不含不可执行的假设步骤；不重置/覆盖既有项目或演示数据。",
     ]
     constraints = [
         f"版本基线 `{r['ver']}`，SemVer 2.0；`CHANGELOG`、tag、关于页三处一致；当前部署 {deploy}，命令必须真实可执行。",
-        "不写死不存在的外部发布设施；不重置/覆盖真实试用数据；迁移前必须备份并保留 down 脚本。",
-        "小团队约束：1 人评审 + 作者自检即可合并；不引入重型发布工具或额外审批链；变更须关联 PR/变更单。",
+        "不写死不存在的外部发布设施；不重置/覆盖既有项目或演示数据；迁移前必须备份并保留 down 脚本。",
+        f"{team['constraint']}；变更须关联 PR/变更单。",
         "日志/埋点同步对齐 A09；表结构/迁移对齐 A05；文档同步对齐 A11；示例只用脱敏数据。",
     ]
     forbidden = [
         "禁止假设不存在的外部发布设施或云端发布能力；禁止把发布写成只打 tag 无验证。",
-        "禁止无备份迁移、无回滚方案、`force push` 受保护分支、直接改库或重置真实试用数据。",
+        "禁止无备份迁移、无回滚方案、`force push` 受保护分支、直接改库或重置既有项目/演示数据。",
         "禁止版本号与当前版本冲突（如沿用旧主版本号）或 `CHANGELOG`/tag/健康检查不一致。",
     ]
     concise_tasks = (
-        f"1. **`[BRANCH]`** `main` 保护 + 短分支 `feature/fix/hotfix`（{r['branch_extra']}）；**`[COMMIT]`** Conventional Commits + PR 模板（关联需求/测试/回滚/评审）。\n"
+        f"1. **`[BRANCH]`** `main` 保护 + 短分支 `feature/fix/hotfix`（{r['branch_extra']}）；**`[COMMIT]`** Conventional Commits + PR 模板（关联需求/测试/回滚/{team['evidence']}）。\n"
         f"2. **`[REL]`** 从 `{r['ver']}` 起按 SemVer：特性 `{r['next_feat']}`/修复 `{r['next_fix']}`/破坏性 `{r['next_major']}`；`CHANGELOG` 含 Added/Fixed/Migration/Evidence；发布：{r['release_step']}。\n"
         f"3. **`[ROLLBACK]`** {r['rollback']}；含触发条件、热修 `hotfix/v{r['next_fix']}` 与演练；**`[SYNC]`** 迁移（A05）/日志告警（A09）/接口（A06/A07）/文档（A11）/配置/证据；证据：提交、PR、tag `v{r['next_feat']}`。"
     )
@@ -856,11 +952,11 @@ def build_version(ctx: BuildContext) -> str:
     ]
     concise_constraints = [
         f"版本基线 `{r['ver']}`；`main` 禁直推；部署 {deploy}；不写死外部发布设施；迁移前备份、可回滚。",
-        "小团队 1 人评审；A12 变更关联 PR；不重置真实数据；示例脱敏。",
+        f"{team['review_short']}；A12 变更关联 PR；不重置既有项目或演示数据；示例脱敏。",
     ]
     concise_forbidden = [
         "禁止假设不存在的外部发布设施或云端发布；禁止只打 tag 无验证。",
-        "禁止无备份迁移、force push 受保护分支、重置试用库；禁止版本号与当前版本冲突。",
+        "禁止无备份迁移、force push 受保护分支、重置既有项目或演示数据；禁止版本号与当前版本冲突。",
     ]
     notes = {
         "SE-MAINT": "分支/PR/CHANGELOG/回滚可维护、可执行，证据链完整。",

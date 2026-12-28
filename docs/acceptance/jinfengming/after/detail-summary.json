@@ -1,0 +1,564 @@
+{
+  "id": "p_4c4cdc059213",
+  "code": "ZC-2608",
+  "metadata_version": 2,
+  "masking": {
+    "count": 0,
+    "types": {},
+    "fields": [],
+    "items": [],
+    "has_sensitive": false
+  },
+  "evm": {
+    "valid": false,
+    "inputs": {
+      "bac": 0.0,
+      "planned_weeks": 30.0,
+      "elapsed_weeks": 10.0,
+      "percent_complete": 33.0,
+      "actual_cost": 0.0
+    },
+    "bac": 0.0,
+    "pv": 0.0,
+    "ev": 0.0,
+    "ac": 0.0,
+    "sv": 0.0,
+    "cv": 0.0,
+    "spi": 0.0,
+    "cpi": 0.0,
+    "eac": 0.0,
+    "etc": 0.0,
+    "vac": 0.0,
+    "tcpi": null,
+    "tcpi_text": "N/A（剩余预算 ≤ 0，无定义）",
+    "tcpi_unavailable": true,
+    "percent_planned": 33.33,
+    "percent_complete": 33.0,
+    "schedule_status": "待评估",
+    "cost_status": "待评估",
+    "status_label": "数据不足",
+    "health": "unknown",
+    "health_label": "数据待完善",
+    "insights": [
+      "当前预算或计划数据不完整，EVM 仅作占位；请先补全预算、计划周数、当前周与实际成本。"
+    ],
+    "actions": [
+      "回到项目档案，补全 EVM 输入字段后重新生成 A03 与 A11 提示词。"
+    ],
+    "alerts": [
+      {
+        "level": "medium",
+        "title": "EVM 体检提示",
+        "text": "数据不足"
+      }
+    ],
+    "formulas": [
+      {
+        "name": "PV",
+        "formula": "PV = BAC × min(当前周 / 计划周数, 1)",
+        "value": 0.0
+      },
+      {
+        "name": "EV",
+        "formula": "EV = BAC × 完成度%",
+        "value": 0.0
+      },
+      {
+        "name": "AC",
+        "formula": "AC = 实际成本",
+        "value": 0.0
+      },
+      {
+        "name": "SV",
+        "formula": "SV = EV − PV",
+        "value": 0.0
+      },
+      {
+        "name": "CV",
+        "formula": "CV = EV − AC",
+        "value": 0.0
+      },
+      {
+        "name": "SPI",
+        "formula": "SPI = EV / PV",
+        "value": 0.0
+      },
+      {
+        "name": "CPI",
+        "formula": "CPI = EV / AC",
+        "value": 0.0
+      },
+      {
+        "name": "EAC",
+        "formula": "EAC = BAC / CPI",
+        "value": 0.0
+      },
+      {
+        "name": "ETC",
+        "formula": "ETC = EAC − AC",
+        "value": 0.0
+      },
+      {
+        "name": "VAC",
+        "formula": "VAC = BAC − EAC",
+        "value": 0.0
+      },
+      {
+        "name": "TCPI",
+        "formula": "TCPI = (BAC − EV) / (BAC − AC)",
+        "value": null
+      }
+    ],
+    "warnings": [
+      "预算未设置或为 0，无法计算挣值相关比率，请先完善项目档案。"
+    ],
+    "as_of": "第 10 / 30 周"
+  },
+  "progress": {
+    "generated": 13,
+    "total": 13,
+    "stale": 0,
+    "fresh": 13,
+    "ready": 0,
+    "locked": 0,
+    "percent": 100,
+    "stage_progress": [
+      {
+        "key": "initiation",
+        "generated": 3,
+        "total": 3,
+        "percent": 100,
+        "status": "done"
+      },
+      {
+        "key": "design",
+        "generated": 2,
+        "total": 2,
+        "percent": 100,
+        "status": "done"
+      },
+      {
+        "key": "build",
+        "generated": 4,
+        "total": 4,
+        "percent": 100,
+        "status": "done"
+      },
+      {
+        "key": "assure",
+        "generated": 2,
+        "total": 2,
+        "percent": 100,
+        "status": "done"
+      },
+      {
+        "key": "retro",
+        "generated": 2,
+        "total": 2,
+        "percent": 100,
+        "status": "done"
+      }
+    ]
+  },
+  "cache": {
+    "layout": "zc-cache-v1",
+    "key": "zc1:ZC-2608:4e40585b28",
+    "prefix_hash": "4e40585b282c2d19",
+    "prefix_tokens": 1743,
+    "agents": 13,
+    "prompts_ready": 13,
+    "aligned": 13,
+    "total_tokens": 61593,
+    "prefix_share": 0.3679,
+    "saved_tokens": 20916,
+    "saved_ratio": 0.3396,
+    "detail": "standard",
+    "shared_fields": [
+      "name",
+      "project_type",
+      "course_profile",
+      "description",
+      "scope",
+      "entities",
+      "extra_requirements"
+    ],
+    "cacheable": true,
+    "prompts": [
+      {
+        "agent_key": "privacy",
+        "agent_id": "A01",
+        "agent_name": "脱敏预检 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2608:4e40585b28",
+        "prefix_hash": "4e40585b282c2d19",
+        "prefix_tokens": 1743,
+        "prefix_chars": 2073,
+        "matches": true,
+        "stale": false,
+        "version": 6
+      },
+      {
+        "agent_key": "requirements",
+        "agent_id": "A02",
+        "agent_name": "需求立项 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2608:4e40585b28",
+        "prefix_hash": "4e40585b282c2d19",
+        "prefix_tokens": 1743,
+        "prefix_chars": 2073,
+        "matches": true,
+        "stale": false,
+        "version": 6
+      },
+      {
+        "agent_key": "evm",
+        "agent_id": "A03",
+        "agent_name": "挣值分析 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2608:4e40585b28",
+        "prefix_hash": "4e40585b282c2d19",
+        "prefix_tokens": 1743,
+        "prefix_chars": 2073,
+        "matches": true,
+        "stale": false,
+        "version": 6
+      },
+      {
+        "agent_key": "diagrams",
+        "agent_id": "A04",
+        "agent_name": "图纸生成 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2608:4e40585b28",
+        "prefix_hash": "4e40585b282c2d19",
+        "prefix_tokens": 1743,
+        "prefix_chars": 2073,
+        "matches": true,
+        "stale": false,
+        "version": 6
+      },
+      {
+        "agent_key": "database",
+        "agent_id": "A05",
+        "agent_name": "数据库设计 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2608:4e40585b28",
+        "prefix_hash": "4e40585b282c2d19",
+        "prefix_tokens": 1743,
+        "prefix_chars": 2073,
+        "matches": true,
+        "stale": false,
+        "version": 6
+      },
+      {
+        "agent_key": "frontend",
+        "agent_id": "A06",
+        "agent_name": "前端开发 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2608:4e40585b28",
+        "prefix_hash": "4e40585b282c2d19",
+        "prefix_tokens": 1743,
+        "prefix_chars": 2073,
+        "matches": true,
+        "stale": false,
+        "version": 6
+      },
+      {
+        "agent_key": "backend",
+        "agent_id": "A07",
+        "agent_name": "后端开发 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2608:4e40585b28",
+        "prefix_hash": "4e40585b282c2d19",
+        "prefix_tokens": 1743,
+        "prefix_chars": 2073,
+        "matches": true,
+        "stale": false,
+        "version": 6
+      },
+      {
+        "agent_key": "version",
+        "agent_id": "A08",
+        "agent_name": "版本管理 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2608:4e40585b28",
+        "prefix_hash": "4e40585b282c2d19",
+        "prefix_tokens": 1743,
+        "prefix_chars": 2073,
+        "matches": true,
+        "stale": false,
+        "version": 6
+      },
+      {
+        "agent_key": "logging",
+        "agent_id": "A09",
+        "agent_name": "日志规范 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2608:4e40585b28",
+        "prefix_hash": "4e40585b282c2d19",
+        "prefix_tokens": 1743,
+        "prefix_chars": 2073,
+        "matches": true,
+        "stale": false,
+        "version": 6
+      },
+      {
+        "agent_key": "security",
+        "agent_id": "A10",
+        "agent_name": "安全质量 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2608:4e40585b28",
+        "prefix_hash": "4e40585b282c2d19",
+        "prefix_tokens": 1743,
+        "prefix_chars": 2073,
+        "matches": true,
+        "stale": false,
+        "version": 6
+      },
+      {
+        "agent_key": "docs",
+        "agent_id": "A11",
+        "agent_name": "文档对齐 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2608:4e40585b28",
+        "prefix_hash": "4e40585b282c2d19",
+        "prefix_tokens": 1743,
+        "prefix_chars": 2073,
+        "matches": true,
+        "stale": false,
+        "version": 6
+      },
+      {
+        "agent_key": "change",
+        "agent_id": "A12",
+        "agent_name": "变更感知 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2608:4e40585b28",
+        "prefix_hash": "4e40585b282c2d19",
+        "prefix_tokens": 1743,
+        "prefix_chars": 2073,
+        "matches": true,
+        "stale": false,
+        "version": 6
+      },
+      {
+        "agent_key": "feedback",
+        "agent_id": "A13",
+        "agent_name": "反馈迭代 Agent",
+        "generated": true,
+        "key": "zc1:ZC-2608:4e40585b28",
+        "prefix_hash": "4e40585b282c2d19",
+        "prefix_tokens": 1743,
+        "prefix_chars": 2073,
+        "matches": true,
+        "stale": false,
+        "version": 6
+      }
+    ],
+    "expected": {
+      "key": "zc1:ZC-2608:4e40585b28",
+      "prefix_hash": "4e40585b282c2d19",
+      "prefix_tokens": 1743,
+      "prefix_chars": 2073
+    },
+    "active": true,
+    "notice": "前缀逐字相同才能命中缓存；共享字段或脱敏摘要变化会换新键；切换档位只重算正文，共享前缀继续复用"
+  },
+  "changes": {
+    "count": 1,
+    "latest": {
+      "id": "CHG-0006",
+      "seq": 1,
+      "project_id": "p_4c4cdc059213",
+      "created_at": "2026-12-28T18:05:46+08:00",
+      "from_version": 1,
+      "to_version": 2,
+      "summary": "更新字段：补充信息（自动脱敏）",
+      "source": "project_edit",
+      "note": "",
+      "changes": [
+        {
+          "field": "raw_notes",
+          "label": "补充信息（自动脱敏）",
+          "old": "里程碑：2026年10月下旬至2026年11月中旬：查阅近五年相关文献和 Spring Boot、Vue、MySQL 官方文档，梳理系统需求，完成开题报告；2026年11月中旬至2026年12月下旬：完成系统需求分析、角色权限划分、总体功能设计和数据库设计，搭建前后端开发环境并完成基础页面与接口；2027年1月至2027年2月：完成高校信息管理、参赛人员与赛事管理、比赛成绩管理等主要功能，开展阶段性测试并根据反馈修改；2027年2月至2027年3月：完成积分与排名管理、赛事公告与数据统计功能，完善角色权限控制和页面交互，完成系统整体联调；2027年3月至2027年4月：开展系统功能测试，整理测…",
+          "new": "里程碑：2026年10月下旬至2026年11月中旬：查阅近五年相关文献和 Spring Boot、Vue、MySQL 官方文档，梳理系统需求，完成开题报告；2026年11月中旬至2026年12月下旬：完成系统需求分析、角色权限划分、总体功能设计和数据库设计，搭建前后端开发环境并完成基础页面与接口；2027年1月至2027年2月：完成高校信息管理、参赛人员与赛事管理、比赛成绩管理等主要功能，开展阶段性测试并根据反馈修改；2027年2月至2027年3月：完成积分与排名管理、赛事公告与数据统计功能，完善角色权限控制和页面交互，完成系统整体联调；2027年3月至2027年4月：开展系统功能测试，整理测…"
+        }
+      ],
+      "changed_fields": [
+        "raw_notes"
+      ],
+      "impacted": [
+        {
+          "agent_key": "privacy",
+          "agent_id": "A01",
+          "agent_name": "脱敏预检 Agent",
+          "stage": "initiation",
+          "stage_label": "立项与规划",
+          "direct": true,
+          "reason": "直接读取字段：补充信息（自动脱敏）",
+          "fields": [
+            "raw_notes"
+          ]
+        },
+        {
+          "agent_key": "requirements",
+          "agent_id": "A02",
+          "agent_name": "需求立项 Agent",
+          "stage": "initiation",
+          "stage_label": "立项与规划",
+          "direct": true,
+          "reason": "直接读取字段：补充信息（自动脱敏）",
+          "fields": [
+            "raw_notes"
+          ]
+        },
+        {
+          "agent_key": "evm",
+          "agent_id": "A03",
+          "agent_name": "挣值分析 Agent",
+          "stage": "initiation",
+          "stage_label": "立项与规划",
+          "direct": false,
+          "reason": "上游 A01 脱敏预检 Agent、A02 需求立项 Agent、A03 挣值分析 Agent 受影响",
+          "fields": []
+        },
+        {
+          "agent_key": "diagrams",
+          "agent_id": "A04",
+          "agent_name": "图纸生成 Agent",
+          "stage": "design",
+          "stage_label": "规划设计",
+          "direct": false,
+          "reason": "上游 A01 脱敏预检 Agent、A02 需求立项 Agent、A03 挣值分析 Agent、A04 图纸生成 Agent 受影响",
+          "fields": []
+        },
+        {
+          "agent_key": "database",
+          "agent_id": "A05",
+          "agent_name": "数据库设计 Agent",
+          "stage": "design",
+          "stage_label": "规划设计",
+          "direct": false,
+          "reason": "上游 A01 脱敏预检 Agent、A02 需求立项 Agent、A03 挣值分析 Agent、A04 图纸生成 Agent、A05 数据库设计 Agent 受影响",
+          "fields": []
+        },
+        {
+          "agent_key": "frontend",
+          "agent_id": "A06",
+          "agent_name": "前端开发 Agent",
+          "stage": "build",
+          "stage_label": "开发实现",
+          "direct": false,
+          "reason": "上游 A01 脱敏预检 Agent、A02 需求立项 Agent、A03 挣值分析 Agent、A04 图纸生成 Agent、A05 数据库设计 Agent、A06 前端开发 Agent 受影响",
+          "fields": []
+        },
+        {
+          "agent_key": "backend",
+          "agent_id": "A07",
+          "agent_name": "后端开发 Agent",
+          "stage": "build",
+          "stage_label": "开发实现",
+          "direct": false,
+          "reason": "上游 A01 脱敏预检 Agent、A02 需求立项 Agent、A03 挣值分析 Agent、A04 图纸生成 Agent、A05 数据库设计 Agent、A06 前端开发 Agent、A07 后端开发 Agent 受影响",
+          "fields": []
+        },
+        {
+          "agent_key": "version",
+          "agent_id": "A08",
+          "agent_name": "版本管理 Agent",
+          "stage": "build",
+          "stage_label": "开发实现",
+          "direct": false,
+          "reason": "上游 A01 脱敏预检 Agent、A02 需求立项 Agent、A03 挣值分析 Agent、A04 图纸生成 Agent、A05 数据库设计 Agent、A06 前端开发 Agent、A07 后端开发 Agent、A08 版本管理 Agent 受影响",
+          "fields": []
+        },
+        {
+          "agent_key": "logging",
+          "agent_id": "A09",
+          "agent_name": "日志规范 Agent",
+          "stage": "build",
+          "stage_label": "开发实现",
+          "direct": false,
+          "reason": "上游 A01 脱敏预检 Agent、A02 需求立项 Agent、A03 挣值分析 Agent、A04 图纸生成 Agent、A05 数据库设计 Agent、A06 前端开发 Agent、A07 后端开发 Agent、A08 版本管理 Agent、A09 日志规范 Agent 受影响",
+          "fields": []
+        },
+        {
+          "agent_key": "security",
+          "agent_id": "A10",
+          "agent_name": "安全质量 Agent",
+          "stage": "assure",
+          "stage_label": "测试运维",
+          "direct": false,
+          "reason": "上游 A01 脱敏预检 Agent、A02 需求立项 Agent、A03 挣值分析 Agent、A04 图纸生成 Agent、A05 数据库设计 Agent、A06 前端开发 Agent、A07 后端开发 Agent、A08 版本管理 Agent、A09 日志规范 Agent、A10 安全质量 Agent 受影响",
+          "fields": []
+        },
+        {
+          "agent_key": "docs",
+          "agent_id": "A11",
+          "agent_name": "文档对齐 Agent",
+          "stage": "assure",
+          "stage_label": "测试运维",
+          "direct": false,
+          "reason": "上游 A01 脱敏预检 Agent、A02 需求立项 Agent、A03 挣值分析 Agent、A04 图纸生成 Agent、A05 数据库设计 Agent、A06 前端开发 Agent、A07 后端开发 Agent、A08 版本管理 Agent、A09 日志规范 Agent、A10 安全质量 Agent、A11 文档对齐 Agent 受影响",
+          "fields": []
+        },
+        {
+          "agent_key": "change",
+          "agent_id": "A12",
+          "agent_name": "变更感知 Agent",
+          "stage": "retro",
+          "stage_label": "复盘迭代",
+          "direct": true,
+          "reason": "直接读取字段：补充信息（自动脱敏）",
+          "fields": [
+            "raw_notes"
+          ]
+        },
+        {
+          "agent_key": "feedback",
+          "agent_id": "A13",
+          "agent_name": "反馈迭代 Agent",
+          "stage": "retro",
+          "stage_label": "复盘迭代",
+          "direct": false,
+          "reason": "上游 A01 脱敏预检 Agent、A02 需求立项 Agent、A03 挣值分析 Agent、A04 图纸生成 Agent、A05 数据库设计 Agent、A06 前端开发 Agent、A07 后端开发 Agent、A08 版本管理 Agent、A09 日志规范 Agent、A10 安全质量 Agent、A11 文档对齐 Agent、A12 变更感知 Agent、A13 反馈迭代 Agent 受影响",
+          "fields": []
+        }
+      ],
+      "total": 13,
+      "resolved_count": 13,
+      "resolved_agents": [
+        "privacy",
+        "requirements",
+        "evm",
+        "diagrams",
+        "database",
+        "frontend",
+        "backend",
+        "version",
+        "logging",
+        "security",
+        "docs",
+        "change",
+        "feedback"
+      ],
+      "remaining": [],
+      "status": "resolved",
+      "resolved_at": "2026-12-28T18:06:34+08:00"
+    },
+    "open": null
+  },
+  "feedback": {
+    "count": 0,
+    "avg_rating": 0.0,
+    "outcomes": {
+      "success": 0,
+      "partial": 0,
+      "failed": 0
+    },
+    "tags": {},
+    "by_agent": [],
+    "items": [],
+    "suggestions": []
+  },
+  "generated_at": "2026-12-28T22:15:01+08:00"
+}

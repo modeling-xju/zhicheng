@@ -191,7 +191,7 @@ DIAGRAM_TOOLS = [
 ]
 
 DEPLOYMENTS = [
-    {"value": "local", "label": "本地单机进程", "detail": "本机直接运行（如 python run.py），监听 127.0.0.1，无 Nginx、容器或云服务"},
+    {"value": "local", "label": "本地单机进程", "detail": "本机直接运行（按项目技术栈的启动命令），仅监听 127.0.0.1，无 Nginx、容器或云服务"},
     {"value": "docker", "label": "Docker Compose 单机编排", "detail": "应用 + 数据库 + 反向代理容器化，一条命令启动"},
     {"value": "server", "label": "Linux 单机 + systemd", "detail": "传统单机部署，Nginx + 进程守护"},
     {"value": "cloud", "label": "云服务器 / 托管服务", "detail": "云主机、托管数据库与对象存储"},

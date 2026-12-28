@@ -1,0 +1,1861 @@
+[
+  {
+    "key": "privacy",
+    "id": "A01",
+    "name": "脱敏预检 Agent",
+    "tokens": 4870,
+    "budget": 5000,
+    "version": 6,
+    "text_chars": 6317,
+    "quality": {
+      "status": "pass",
+      "score": 100,
+      "warnings": 0,
+      "failed": 0,
+      "checks": [
+        {
+          "code": "structure",
+          "label": "结构完整",
+          "status": "pass",
+          "message": "10 个骨架章节、交接摘要与绑定注释齐全"
+        },
+        {
+          "code": "cache_prefix",
+          "label": "共享缓存前缀",
+          "status": "pass",
+          "message": "文首共享缓存前缀完整（1743 tokens，键 zc1:ZC-2608:4e40585b28），同项目共享快照 13 条逐字复用"
+        },
+        {
+          "code": "role",
+          "label": "角色与任务清晰",
+          "status": "pass",
+          "message": "标题与第 1 节已声明 A01 脱敏预检 Agent 的角色与阶段任务"
+        },
+        {
+          "code": "context_binding",
+          "label": "项目上下文绑定",
+          "status": "pass",
+          "message": "已绑定项目「基于 Spring Boot + Vue 的高校乒乓球赛事管理系统的设计与实现」与编号 ZC-2608"
+        },
+        {
+          "code": "no_pii",
+          "label": "敏感信息未回显",
+          "status": "pass",
+          "message": "未检出敏感原文，提示词仅使用虚构/脱敏数据"
+        },
+        {
+          "code": "no_cross_project",
+          "label": "无跨项目串数据",
+          "status": "pass",
+          "message": "绑定注释与项目编号一致（ZC-2608），未发现其他项目数据"
+        },
+        {
+          "code": "rubric_coverage",
+          "label": "评分点与门禁覆盖",
+          "status": "pass",
+          "message": "覆盖课程评分点 2 项、工程门禁 2 项"
+        },
+        {
+          "code": "produces_coverage",
+          "label": "产物覆盖",
+          "status": "pass",
+          "message": "覆盖全部 3 项产物"
+        },
+        {
+          "code": "trace",
+          "label": "ID 与交接可追溯",
+          "status": "pass",
+          "message": "含交接摘要与稳定 ID 约定，便于上下游追溯"
+        },
+        {
+          "code": "upstream",
+          "label": "上游依据完整",
+          "status": "pass",
+          "message": "流水线起点，无上游依赖"
+        },
+        {
+          "code": "budget",
+          "label": "预算内（建议）",
+          "status": "pass",
+          "message": "约 4870 tokens，在预算 5000 内"
+        },
+        {
+          "code": "length",
+          "label": "长度硬上限",
+          "status": "pass",
+          "message": "在预算 5000 内"
+        },
+        {
+          "code": "stack",
+          "label": "技术栈锁定",
+          "status": "pass",
+          "message": "本环节不直接绑定技术栈字段"
+        },
+        {
+          "code": "course_alignment",
+          "label": "课程标准对齐",
+          "status": "pass",
+          "message": "已对齐课程档位：软件工程 + 项目管理（双标准）"
+        },
+        {
+          "code": "placeholders",
+          "label": "无未替换占位符",
+          "status": "pass",
+          "message": "未发现未替换占位符"
+        },
+        {
+          "code": "diagram_syntax",
+          "label": "图纸语法",
+          "status": "pass",
+          "message": "本环节不直接产出图纸语法"
+        },
+        {
+          "code": "ai",
+          "label": "AI 润色状态",
+          "status": "pass",
+          "message": "本地规则引擎确定性生成（未请求 AI 润色）"
+        }
+      ],
+      "checked_at": "2026-12-28T22:15:00+08:00",
+      "tokens": 4870,
+      "budget": 5000,
+      "engine": "deterministic"
+    },
+    "detail": "standard",
+    "detail_label": "标准",
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2608:4e40585b28",
+      "prefix_hash": "4e40585b282c2d19",
+      "prefix_tokens": 1743,
+      "prefix_chars": 2073,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    }
+  },
+  {
+    "key": "requirements",
+    "id": "A02",
+    "name": "需求立项 Agent",
+    "tokens": 4792,
+    "budget": 5000,
+    "version": 6,
+    "text_chars": 6397,
+    "quality": {
+      "status": "pass",
+      "score": 100,
+      "warnings": 0,
+      "failed": 0,
+      "checks": [
+        {
+          "code": "structure",
+          "label": "结构完整",
+          "status": "pass",
+          "message": "10 个骨架章节、交接摘要与绑定注释齐全"
+        },
+        {
+          "code": "cache_prefix",
+          "label": "共享缓存前缀",
+          "status": "pass",
+          "message": "文首共享缓存前缀完整（1743 tokens，键 zc1:ZC-2608:4e40585b28），同项目共享快照 13 条逐字复用"
+        },
+        {
+          "code": "role",
+          "label": "角色与任务清晰",
+          "status": "pass",
+          "message": "标题与第 1 节已声明 A02 需求立项 Agent 的角色与阶段任务"
+        },
+        {
+          "code": "context_binding",
+          "label": "项目上下文绑定",
+          "status": "pass",
+          "message": "已绑定项目「基于 Spring Boot + Vue 的高校乒乓球赛事管理系统的设计与实现」与编号 ZC-2608"
+        },
+        {
+          "code": "no_pii",
+          "label": "敏感信息未回显",
+          "status": "pass",
+          "message": "未检出敏感原文，提示词仅使用虚构/脱敏数据"
+        },
+        {
+          "code": "no_cross_project",
+          "label": "无跨项目串数据",
+          "status": "pass",
+          "message": "绑定注释与项目编号一致（ZC-2608），未发现其他项目数据"
+        },
+        {
+          "code": "rubric_coverage",
+          "label": "评分点与门禁覆盖",
+          "status": "pass",
+          "message": "覆盖课程评分点 4 项、工程门禁 1 项"
+        },
+        {
+          "code": "produces_coverage",
+          "label": "产物覆盖",
+          "status": "pass",
+          "message": "覆盖全部 5 项产物"
+        },
+        {
+          "code": "trace",
+          "label": "ID 与交接可追溯",
+          "status": "pass",
+          "message": "含交接摘要与稳定 ID 约定，便于上下游追溯"
+        },
+        {
+          "code": "upstream",
+          "label": "上游依据完整",
+          "status": "pass",
+          "message": "已列出并引用 1 个上游依赖"
+        },
+        {
+          "code": "budget",
+          "label": "预算内（建议）",
+          "status": "pass",
+          "message": "约 4792 tokens，在预算 5000 内"
+        },
+        {
+          "code": "length",
+          "label": "长度硬上限",
+          "status": "pass",
+          "message": "在预算 5000 内"
+        },
+        {
+          "code": "stack",
+          "label": "技术栈锁定",
+          "status": "pass",
+          "message": "已对齐声明的技术栈：Vue 3、Java · Spring Boot 3、MySQL 8.0"
+        },
+        {
+          "code": "course_alignment",
+          "label": "课程标准对齐",
+          "status": "pass",
+          "message": "已对齐课程档位：软件工程 + 项目管理（双标准）"
+        },
+        {
+          "code": "placeholders",
+          "label": "无未替换占位符",
+          "status": "pass",
+          "message": "未发现未替换占位符"
+        },
+        {
+          "code": "diagram_syntax",
+          "label": "图纸语法",
+          "status": "pass",
+          "message": "本环节不直接产出图纸语法"
+        },
+        {
+          "code": "ai",
+          "label": "AI 润色状态",
+          "status": "pass",
+          "message": "本地规则引擎确定性生成（未请求 AI 润色）"
+        }
+      ],
+      "checked_at": "2026-12-28T22:15:00+08:00",
+      "tokens": 4792,
+      "budget": 5000,
+      "engine": "deterministic"
+    },
+    "detail": "standard",
+    "detail_label": "标准",
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2608:4e40585b28",
+      "prefix_hash": "4e40585b282c2d19",
+      "prefix_tokens": 1743,
+      "prefix_chars": 2073,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    }
+  },
+  {
+    "key": "evm",
+    "id": "A03",
+    "name": "挣值分析 Agent",
+    "tokens": 4812,
+    "budget": 5000,
+    "version": 6,
+    "text_chars": 6751,
+    "quality": {
+      "status": "pass",
+      "score": 100,
+      "warnings": 0,
+      "failed": 0,
+      "checks": [
+        {
+          "code": "structure",
+          "label": "结构完整",
+          "status": "pass",
+          "message": "10 个骨架章节、交接摘要与绑定注释齐全"
+        },
+        {
+          "code": "cache_prefix",
+          "label": "共享缓存前缀",
+          "status": "pass",
+          "message": "文首共享缓存前缀完整（1743 tokens，键 zc1:ZC-2608:4e40585b28），同项目共享快照 13 条逐字复用"
+        },
+        {
+          "code": "role",
+          "label": "角色与任务清晰",
+          "status": "pass",
+          "message": "标题与第 1 节已声明 A03 挣值分析 Agent 的角色与阶段任务"
+        },
+        {
+          "code": "context_binding",
+          "label": "项目上下文绑定",
+          "status": "pass",
+          "message": "已绑定项目「基于 Spring Boot + Vue 的高校乒乓球赛事管理系统的设计与实现」与编号 ZC-2608"
+        },
+        {
+          "code": "no_pii",
+          "label": "敏感信息未回显",
+          "status": "pass",
+          "message": "未检出敏感原文，提示词仅使用虚构/脱敏数据"
+        },
+        {
+          "code": "no_cross_project",
+          "label": "无跨项目串数据",
+          "status": "pass",
+          "message": "绑定注释与项目编号一致（ZC-2608），未发现其他项目数据"
+        },
+        {
+          "code": "rubric_coverage",
+          "label": "评分点与门禁覆盖",
+          "status": "pass",
+          "message": "覆盖课程评分点 10 项、工程门禁 1 项"
+        },
+        {
+          "code": "produces_coverage",
+          "label": "产物覆盖",
+          "status": "pass",
+          "message": "覆盖全部 8 项产物"
+        },
+        {
+          "code": "trace",
+          "label": "ID 与交接可追溯",
+          "status": "pass",
+          "message": "含交接摘要与稳定 ID 约定，便于上下游追溯"
+        },
+        {
+          "code": "upstream",
+          "label": "上游依据完整",
+          "status": "pass",
+          "message": "已列出并引用 1 个上游依赖"
+        },
+        {
+          "code": "budget",
+          "label": "预算内（建议）",
+          "status": "pass",
+          "message": "约 4812 tokens，在预算 5000 内"
+        },
+        {
+          "code": "length",
+          "label": "长度硬上限",
+          "status": "pass",
+          "message": "在预算 5000 内"
+        },
+        {
+          "code": "stack",
+          "label": "技术栈锁定",
+          "status": "pass",
+          "message": "本环节不直接绑定技术栈字段"
+        },
+        {
+          "code": "course_alignment",
+          "label": "课程标准对齐",
+          "status": "pass",
+          "message": "已对齐课程档位：软件工程 + 项目管理（双标准）"
+        },
+        {
+          "code": "placeholders",
+          "label": "无未替换占位符",
+          "status": "pass",
+          "message": "未发现未替换占位符"
+        },
+        {
+          "code": "diagram_syntax",
+          "label": "图纸语法",
+          "status": "pass",
+          "message": "本环节不直接产出图纸语法"
+        },
+        {
+          "code": "ai",
+          "label": "AI 润色状态",
+          "status": "pass",
+          "message": "本地规则引擎确定性生成（未请求 AI 润色）"
+        }
+      ],
+      "checked_at": "2026-12-28T22:15:00+08:00",
+      "tokens": 4812,
+      "budget": 5000,
+      "engine": "deterministic"
+    },
+    "detail": "standard",
+    "detail_label": "标准",
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2608:4e40585b28",
+      "prefix_hash": "4e40585b282c2d19",
+      "prefix_tokens": 1743,
+      "prefix_chars": 2073,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    }
+  },
+  {
+    "key": "diagrams",
+    "id": "A04",
+    "name": "图纸生成 Agent",
+    "tokens": 4609,
+    "budget": 5000,
+    "version": 6,
+    "text_chars": 6685,
+    "quality": {
+      "status": "pass",
+      "score": 100,
+      "warnings": 0,
+      "failed": 0,
+      "checks": [
+        {
+          "code": "structure",
+          "label": "结构完整",
+          "status": "pass",
+          "message": "10 个骨架章节、交接摘要与绑定注释齐全"
+        },
+        {
+          "code": "cache_prefix",
+          "label": "共享缓存前缀",
+          "status": "pass",
+          "message": "文首共享缓存前缀完整（1743 tokens，键 zc1:ZC-2608:4e40585b28），同项目共享快照 13 条逐字复用"
+        },
+        {
+          "code": "role",
+          "label": "角色与任务清晰",
+          "status": "pass",
+          "message": "标题与第 1 节已声明 A04 图纸生成 Agent 的角色与阶段任务"
+        },
+        {
+          "code": "context_binding",
+          "label": "项目上下文绑定",
+          "status": "pass",
+          "message": "已绑定项目「基于 Spring Boot + Vue 的高校乒乓球赛事管理系统的设计与实现」与编号 ZC-2608"
+        },
+        {
+          "code": "no_pii",
+          "label": "敏感信息未回显",
+          "status": "pass",
+          "message": "未检出敏感原文，提示词仅使用虚构/脱敏数据"
+        },
+        {
+          "code": "no_cross_project",
+          "label": "无跨项目串数据",
+          "status": "pass",
+          "message": "绑定注释与项目编号一致（ZC-2608），未发现其他项目数据"
+        },
+        {
+          "code": "rubric_coverage",
+          "label": "评分点与门禁覆盖",
+          "status": "pass",
+          "message": "覆盖课程评分点 3 项、工程门禁 3 项"
+        },
+        {
+          "code": "produces_coverage",
+          "label": "产物覆盖",
+          "status": "pass",
+          "message": "覆盖全部 7 项产物"
+        },
+        {
+          "code": "trace",
+          "label": "ID 与交接可追溯",
+          "status": "pass",
+          "message": "含交接摘要与稳定 ID 约定，便于上下游追溯"
+        },
+        {
+          "code": "upstream",
+          "label": "上游依据完整",
+          "status": "pass",
+          "message": "已列出并引用 2 个上游依赖"
+        },
+        {
+          "code": "budget",
+          "label": "预算内（建议）",
+          "status": "pass",
+          "message": "约 4609 tokens，在预算 5000 内"
+        },
+        {
+          "code": "length",
+          "label": "长度硬上限",
+          "status": "pass",
+          "message": "在预算 5000 内"
+        },
+        {
+          "code": "stack",
+          "label": "技术栈锁定",
+          "status": "pass",
+          "message": "已对齐声明的技术栈：Vue 3、Java · Spring Boot 3、MySQL 8.0"
+        },
+        {
+          "code": "course_alignment",
+          "label": "课程标准对齐",
+          "status": "pass",
+          "message": "已对齐课程档位：软件工程 + 项目管理（双标准）"
+        },
+        {
+          "code": "placeholders",
+          "label": "无未替换占位符",
+          "status": "pass",
+          "message": "未发现未替换占位符"
+        },
+        {
+          "code": "diagram_syntax",
+          "label": "图纸语法",
+          "status": "pass",
+          "message": "未内嵌 Mermaid 代码块（由图纸工坊单独产出并校验）；提示词已要求 Mermaid/DrawIO 交付"
+        },
+        {
+          "code": "ai",
+          "label": "AI 润色状态",
+          "status": "pass",
+          "message": "本地规则引擎确定性生成（未请求 AI 润色）"
+        }
+      ],
+      "checked_at": "2026-12-28T22:15:00+08:00",
+      "tokens": 4609,
+      "budget": 5000,
+      "engine": "deterministic"
+    },
+    "detail": "standard",
+    "detail_label": "标准",
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2608:4e40585b28",
+      "prefix_hash": "4e40585b282c2d19",
+      "prefix_tokens": 1743,
+      "prefix_chars": 2073,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    }
+  },
+  {
+    "key": "database",
+    "id": "A05",
+    "name": "数据库设计 Agent",
+    "tokens": 4797,
+    "budget": 5000,
+    "version": 6,
+    "text_chars": 6867,
+    "quality": {
+      "status": "pass",
+      "score": 100,
+      "warnings": 0,
+      "failed": 0,
+      "checks": [
+        {
+          "code": "structure",
+          "label": "结构完整",
+          "status": "pass",
+          "message": "10 个骨架章节、交接摘要与绑定注释齐全"
+        },
+        {
+          "code": "cache_prefix",
+          "label": "共享缓存前缀",
+          "status": "pass",
+          "message": "文首共享缓存前缀完整（1743 tokens，键 zc1:ZC-2608:4e40585b28），同项目共享快照 13 条逐字复用"
+        },
+        {
+          "code": "role",
+          "label": "角色与任务清晰",
+          "status": "pass",
+          "message": "标题与第 1 节已声明 A05 数据库设计 Agent 的角色与阶段任务"
+        },
+        {
+          "code": "context_binding",
+          "label": "项目上下文绑定",
+          "status": "pass",
+          "message": "已绑定项目「基于 Spring Boot + Vue 的高校乒乓球赛事管理系统的设计与实现」与编号 ZC-2608"
+        },
+        {
+          "code": "no_pii",
+          "label": "敏感信息未回显",
+          "status": "pass",
+          "message": "未检出敏感原文，提示词仅使用虚构/脱敏数据"
+        },
+        {
+          "code": "no_cross_project",
+          "label": "无跨项目串数据",
+          "status": "pass",
+          "message": "绑定注释与项目编号一致（ZC-2608），未发现其他项目数据"
+        },
+        {
+          "code": "rubric_coverage",
+          "label": "评分点与门禁覆盖",
+          "status": "pass",
+          "message": "覆盖课程评分点 4 项、工程门禁 2 项"
+        },
+        {
+          "code": "produces_coverage",
+          "label": "产物覆盖",
+          "status": "pass",
+          "message": "覆盖全部 7 项产物"
+        },
+        {
+          "code": "trace",
+          "label": "ID 与交接可追溯",
+          "status": "pass",
+          "message": "含交接摘要与稳定 ID 约定，便于上下游追溯"
+        },
+        {
+          "code": "upstream",
+          "label": "上游依据完整",
+          "status": "pass",
+          "message": "已列出并引用 2 个上游依赖"
+        },
+        {
+          "code": "budget",
+          "label": "预算内（建议）",
+          "status": "pass",
+          "message": "约 4797 tokens，在预算 5000 内"
+        },
+        {
+          "code": "length",
+          "label": "长度硬上限",
+          "status": "pass",
+          "message": "在预算 5000 内"
+        },
+        {
+          "code": "stack",
+          "label": "技术栈锁定",
+          "status": "pass",
+          "message": "已对齐声明的技术栈：Vue 3、Java · Spring Boot 3、MySQL 8.0"
+        },
+        {
+          "code": "course_alignment",
+          "label": "课程标准对齐",
+          "status": "pass",
+          "message": "已对齐课程档位：软件工程 + 项目管理（双标准）"
+        },
+        {
+          "code": "placeholders",
+          "label": "无未替换占位符",
+          "status": "pass",
+          "message": "未发现未替换占位符"
+        },
+        {
+          "code": "diagram_syntax",
+          "label": "图纸语法",
+          "status": "pass",
+          "message": "本环节不直接产出图纸语法"
+        },
+        {
+          "code": "ai",
+          "label": "AI 润色状态",
+          "status": "pass",
+          "message": "本地规则引擎确定性生成（未请求 AI 润色）"
+        }
+      ],
+      "checked_at": "2026-12-28T22:15:00+08:00",
+      "tokens": 4797,
+      "budget": 5000,
+      "engine": "deterministic"
+    },
+    "detail": "standard",
+    "detail_label": "标准",
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2608:4e40585b28",
+      "prefix_hash": "4e40585b282c2d19",
+      "prefix_tokens": 1743,
+      "prefix_chars": 2073,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    }
+  },
+  {
+    "key": "frontend",
+    "id": "A06",
+    "name": "前端开发 Agent",
+    "tokens": 4873,
+    "budget": 5000,
+    "version": 6,
+    "text_chars": 7164,
+    "quality": {
+      "status": "pass",
+      "score": 100,
+      "warnings": 0,
+      "failed": 0,
+      "checks": [
+        {
+          "code": "structure",
+          "label": "结构完整",
+          "status": "pass",
+          "message": "10 个骨架章节、交接摘要与绑定注释齐全"
+        },
+        {
+          "code": "cache_prefix",
+          "label": "共享缓存前缀",
+          "status": "pass",
+          "message": "文首共享缓存前缀完整（1743 tokens，键 zc1:ZC-2608:4e40585b28），同项目共享快照 13 条逐字复用"
+        },
+        {
+          "code": "role",
+          "label": "角色与任务清晰",
+          "status": "pass",
+          "message": "标题与第 1 节已声明 A06 前端开发 Agent 的角色与阶段任务"
+        },
+        {
+          "code": "context_binding",
+          "label": "项目上下文绑定",
+          "status": "pass",
+          "message": "已绑定项目「基于 Spring Boot + Vue 的高校乒乓球赛事管理系统的设计与实现」与编号 ZC-2608"
+        },
+        {
+          "code": "no_pii",
+          "label": "敏感信息未回显",
+          "status": "pass",
+          "message": "未检出敏感原文，提示词仅使用虚构/脱敏数据"
+        },
+        {
+          "code": "no_cross_project",
+          "label": "无跨项目串数据",
+          "status": "pass",
+          "message": "绑定注释与项目编号一致（ZC-2608），未发现其他项目数据"
+        },
+        {
+          "code": "rubric_coverage",
+          "label": "评分点与门禁覆盖",
+          "status": "pass",
+          "message": "覆盖课程评分点 3 项、工程门禁 3 项"
+        },
+        {
+          "code": "produces_coverage",
+          "label": "产物覆盖",
+          "status": "pass",
+          "message": "覆盖全部 6 项产物"
+        },
+        {
+          "code": "trace",
+          "label": "ID 与交接可追溯",
+          "status": "pass",
+          "message": "含交接摘要与稳定 ID 约定，便于上下游追溯"
+        },
+        {
+          "code": "upstream",
+          "label": "上游依据完整",
+          "status": "pass",
+          "message": "已列出并引用 3 个上游依赖"
+        },
+        {
+          "code": "budget",
+          "label": "预算内（建议）",
+          "status": "pass",
+          "message": "约 4873 tokens，在预算 5000 内"
+        },
+        {
+          "code": "length",
+          "label": "长度硬上限",
+          "status": "pass",
+          "message": "在预算 5000 内"
+        },
+        {
+          "code": "stack",
+          "label": "技术栈锁定",
+          "status": "pass",
+          "message": "已对齐声明的技术栈：Vue 3、Java · Spring Boot 3、MySQL 8.0"
+        },
+        {
+          "code": "course_alignment",
+          "label": "课程标准对齐",
+          "status": "pass",
+          "message": "已对齐课程档位：软件工程 + 项目管理（双标准）"
+        },
+        {
+          "code": "placeholders",
+          "label": "无未替换占位符",
+          "status": "pass",
+          "message": "未发现未替换占位符"
+        },
+        {
+          "code": "diagram_syntax",
+          "label": "图纸语法",
+          "status": "pass",
+          "message": "本环节不直接产出图纸语法"
+        },
+        {
+          "code": "ai",
+          "label": "AI 润色状态",
+          "status": "pass",
+          "message": "本地规则引擎确定性生成（未请求 AI 润色）"
+        }
+      ],
+      "checked_at": "2026-12-28T22:15:00+08:00",
+      "tokens": 4873,
+      "budget": 5000,
+      "engine": "deterministic"
+    },
+    "detail": "standard",
+    "detail_label": "标准",
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2608:4e40585b28",
+      "prefix_hash": "4e40585b282c2d19",
+      "prefix_tokens": 1743,
+      "prefix_chars": 2073,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    }
+  },
+  {
+    "key": "backend",
+    "id": "A07",
+    "name": "后端开发 Agent",
+    "tokens": 4732,
+    "budget": 5000,
+    "version": 6,
+    "text_chars": 7328,
+    "quality": {
+      "status": "pass",
+      "score": 100,
+      "warnings": 0,
+      "failed": 0,
+      "checks": [
+        {
+          "code": "structure",
+          "label": "结构完整",
+          "status": "pass",
+          "message": "10 个骨架章节、交接摘要与绑定注释齐全"
+        },
+        {
+          "code": "cache_prefix",
+          "label": "共享缓存前缀",
+          "status": "pass",
+          "message": "文首共享缓存前缀完整（1743 tokens，键 zc1:ZC-2608:4e40585b28），同项目共享快照 13 条逐字复用"
+        },
+        {
+          "code": "role",
+          "label": "角色与任务清晰",
+          "status": "pass",
+          "message": "标题与第 1 节已声明 A07 后端开发 Agent 的角色与阶段任务"
+        },
+        {
+          "code": "context_binding",
+          "label": "项目上下文绑定",
+          "status": "pass",
+          "message": "已绑定项目「基于 Spring Boot + Vue 的高校乒乓球赛事管理系统的设计与实现」与编号 ZC-2608"
+        },
+        {
+          "code": "no_pii",
+          "label": "敏感信息未回显",
+          "status": "pass",
+          "message": "未检出敏感原文，提示词仅使用虚构/脱敏数据"
+        },
+        {
+          "code": "no_cross_project",
+          "label": "无跨项目串数据",
+          "status": "pass",
+          "message": "绑定注释与项目编号一致（ZC-2608），未发现其他项目数据"
+        },
+        {
+          "code": "rubric_coverage",
+          "label": "评分点与门禁覆盖",
+          "status": "pass",
+          "message": "覆盖课程评分点 4 项、工程门禁 3 项"
+        },
+        {
+          "code": "produces_coverage",
+          "label": "产物覆盖",
+          "status": "pass",
+          "message": "覆盖全部 7 项产物"
+        },
+        {
+          "code": "trace",
+          "label": "ID 与交接可追溯",
+          "status": "pass",
+          "message": "含交接摘要与稳定 ID 约定，便于上下游追溯"
+        },
+        {
+          "code": "upstream",
+          "label": "上游依据完整",
+          "status": "pass",
+          "message": "已列出并引用 4 个上游依赖"
+        },
+        {
+          "code": "budget",
+          "label": "预算内（建议）",
+          "status": "pass",
+          "message": "约 4732 tokens，在预算 5000 内"
+        },
+        {
+          "code": "length",
+          "label": "长度硬上限",
+          "status": "pass",
+          "message": "在预算 5000 内"
+        },
+        {
+          "code": "stack",
+          "label": "技术栈锁定",
+          "status": "pass",
+          "message": "已对齐声明的技术栈：Vue 3、Java · Spring Boot 3、MySQL 8.0"
+        },
+        {
+          "code": "course_alignment",
+          "label": "课程标准对齐",
+          "status": "pass",
+          "message": "已对齐课程档位：软件工程 + 项目管理（双标准）"
+        },
+        {
+          "code": "placeholders",
+          "label": "无未替换占位符",
+          "status": "pass",
+          "message": "未发现未替换占位符"
+        },
+        {
+          "code": "diagram_syntax",
+          "label": "图纸语法",
+          "status": "pass",
+          "message": "本环节不直接产出图纸语法"
+        },
+        {
+          "code": "ai",
+          "label": "AI 润色状态",
+          "status": "pass",
+          "message": "本地规则引擎确定性生成（未请求 AI 润色）"
+        }
+      ],
+      "checked_at": "2026-12-28T22:15:00+08:00",
+      "tokens": 4732,
+      "budget": 5000,
+      "engine": "deterministic"
+    },
+    "detail": "standard",
+    "detail_label": "标准",
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2608:4e40585b28",
+      "prefix_hash": "4e40585b282c2d19",
+      "prefix_tokens": 1743,
+      "prefix_chars": 2073,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    }
+  },
+  {
+    "key": "version",
+    "id": "A08",
+    "name": "版本管理 Agent",
+    "tokens": 4833,
+    "budget": 5000,
+    "version": 6,
+    "text_chars": 7045,
+    "quality": {
+      "status": "pass",
+      "score": 100,
+      "warnings": 0,
+      "failed": 0,
+      "checks": [
+        {
+          "code": "structure",
+          "label": "结构完整",
+          "status": "pass",
+          "message": "10 个骨架章节、交接摘要与绑定注释齐全"
+        },
+        {
+          "code": "cache_prefix",
+          "label": "共享缓存前缀",
+          "status": "pass",
+          "message": "文首共享缓存前缀完整（1743 tokens，键 zc1:ZC-2608:4e40585b28），同项目共享快照 13 条逐字复用"
+        },
+        {
+          "code": "role",
+          "label": "角色与任务清晰",
+          "status": "pass",
+          "message": "标题与第 1 节已声明 A08 版本管理 Agent 的角色与阶段任务"
+        },
+        {
+          "code": "context_binding",
+          "label": "项目上下文绑定",
+          "status": "pass",
+          "message": "已绑定项目「基于 Spring Boot + Vue 的高校乒乓球赛事管理系统的设计与实现」与编号 ZC-2608"
+        },
+        {
+          "code": "no_pii",
+          "label": "敏感信息未回显",
+          "status": "pass",
+          "message": "未检出敏感原文，提示词仅使用虚构/脱敏数据"
+        },
+        {
+          "code": "no_cross_project",
+          "label": "无跨项目串数据",
+          "status": "pass",
+          "message": "绑定注释与项目编号一致（ZC-2608），未发现其他项目数据"
+        },
+        {
+          "code": "rubric_coverage",
+          "label": "评分点与门禁覆盖",
+          "status": "pass",
+          "message": "覆盖课程评分点 3 项、工程门禁 2 项"
+        },
+        {
+          "code": "produces_coverage",
+          "label": "产物覆盖",
+          "status": "pass",
+          "message": "覆盖全部 6 项产物"
+        },
+        {
+          "code": "trace",
+          "label": "ID 与交接可追溯",
+          "status": "pass",
+          "message": "含交接摘要与稳定 ID 约定，便于上下游追溯"
+        },
+        {
+          "code": "upstream",
+          "label": "上游依据完整",
+          "status": "pass",
+          "message": "已列出并引用 4 个上游依赖"
+        },
+        {
+          "code": "budget",
+          "label": "预算内（建议）",
+          "status": "pass",
+          "message": "约 4833 tokens，在预算 5000 内"
+        },
+        {
+          "code": "length",
+          "label": "长度硬上限",
+          "status": "pass",
+          "message": "在预算 5000 内"
+        },
+        {
+          "code": "stack",
+          "label": "技术栈锁定",
+          "status": "pass",
+          "message": "已对齐声明的技术栈：Vue 3、Java · Spring Boot 3、MySQL 8.0"
+        },
+        {
+          "code": "course_alignment",
+          "label": "课程标准对齐",
+          "status": "pass",
+          "message": "已对齐课程档位：软件工程 + 项目管理（双标准）"
+        },
+        {
+          "code": "placeholders",
+          "label": "无未替换占位符",
+          "status": "pass",
+          "message": "未发现未替换占位符"
+        },
+        {
+          "code": "diagram_syntax",
+          "label": "图纸语法",
+          "status": "pass",
+          "message": "本环节不直接产出图纸语法"
+        },
+        {
+          "code": "ai",
+          "label": "AI 润色状态",
+          "status": "pass",
+          "message": "本地规则引擎确定性生成（未请求 AI 润色）"
+        }
+      ],
+      "checked_at": "2026-12-28T22:15:00+08:00",
+      "tokens": 4833,
+      "budget": 5000,
+      "engine": "deterministic"
+    },
+    "detail": "standard",
+    "detail_label": "标准",
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2608:4e40585b28",
+      "prefix_hash": "4e40585b282c2d19",
+      "prefix_tokens": 1743,
+      "prefix_chars": 2073,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    }
+  },
+  {
+    "key": "logging",
+    "id": "A09",
+    "name": "日志规范 Agent",
+    "tokens": 4503,
+    "budget": 5000,
+    "version": 6,
+    "text_chars": 6583,
+    "quality": {
+      "status": "pass",
+      "score": 100,
+      "warnings": 0,
+      "failed": 0,
+      "checks": [
+        {
+          "code": "structure",
+          "label": "结构完整",
+          "status": "pass",
+          "message": "10 个骨架章节、交接摘要与绑定注释齐全"
+        },
+        {
+          "code": "cache_prefix",
+          "label": "共享缓存前缀",
+          "status": "pass",
+          "message": "文首共享缓存前缀完整（1743 tokens，键 zc1:ZC-2608:4e40585b28），同项目共享快照 13 条逐字复用"
+        },
+        {
+          "code": "role",
+          "label": "角色与任务清晰",
+          "status": "pass",
+          "message": "标题与第 1 节已声明 A09 日志规范 Agent 的角色与阶段任务"
+        },
+        {
+          "code": "context_binding",
+          "label": "项目上下文绑定",
+          "status": "pass",
+          "message": "已绑定项目「基于 Spring Boot + Vue 的高校乒乓球赛事管理系统的设计与实现」与编号 ZC-2608"
+        },
+        {
+          "code": "no_pii",
+          "label": "敏感信息未回显",
+          "status": "pass",
+          "message": "未检出敏感原文，提示词仅使用虚构/脱敏数据"
+        },
+        {
+          "code": "no_cross_project",
+          "label": "无跨项目串数据",
+          "status": "pass",
+          "message": "绑定注释与项目编号一致（ZC-2608），未发现其他项目数据"
+        },
+        {
+          "code": "rubric_coverage",
+          "label": "评分点与门禁覆盖",
+          "status": "pass",
+          "message": "覆盖课程评分点 3 项、工程门禁 2 项"
+        },
+        {
+          "code": "produces_coverage",
+          "label": "产物覆盖",
+          "status": "pass",
+          "message": "覆盖全部 6 项产物"
+        },
+        {
+          "code": "trace",
+          "label": "ID 与交接可追溯",
+          "status": "pass",
+          "message": "含交接摘要与稳定 ID 约定，便于上下游追溯"
+        },
+        {
+          "code": "upstream",
+          "label": "上游依据完整",
+          "status": "pass",
+          "message": "已列出并引用 5 个上游依赖"
+        },
+        {
+          "code": "budget",
+          "label": "预算内（建议）",
+          "status": "pass",
+          "message": "约 4503 tokens，在预算 5000 内"
+        },
+        {
+          "code": "length",
+          "label": "长度硬上限",
+          "status": "pass",
+          "message": "在预算 5000 内"
+        },
+        {
+          "code": "stack",
+          "label": "技术栈锁定",
+          "status": "pass",
+          "message": "已对齐声明的技术栈：Vue 3、Java · Spring Boot 3、MySQL 8.0"
+        },
+        {
+          "code": "course_alignment",
+          "label": "课程标准对齐",
+          "status": "pass",
+          "message": "已对齐课程档位：软件工程 + 项目管理（双标准）"
+        },
+        {
+          "code": "placeholders",
+          "label": "无未替换占位符",
+          "status": "pass",
+          "message": "未发现未替换占位符"
+        },
+        {
+          "code": "diagram_syntax",
+          "label": "图纸语法",
+          "status": "pass",
+          "message": "本环节不直接产出图纸语法"
+        },
+        {
+          "code": "ai",
+          "label": "AI 润色状态",
+          "status": "pass",
+          "message": "本地规则引擎确定性生成（未请求 AI 润色）"
+        }
+      ],
+      "checked_at": "2026-12-28T22:15:00+08:00",
+      "tokens": 4503,
+      "budget": 5000,
+      "engine": "deterministic"
+    },
+    "detail": "standard",
+    "detail_label": "标准",
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2608:4e40585b28",
+      "prefix_hash": "4e40585b282c2d19",
+      "prefix_tokens": 1743,
+      "prefix_chars": 2073,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    }
+  },
+  {
+    "key": "security",
+    "id": "A10",
+    "name": "安全质量 Agent",
+    "tokens": 4814,
+    "budget": 5000,
+    "version": 6,
+    "text_chars": 6601,
+    "quality": {
+      "status": "pass",
+      "score": 100,
+      "warnings": 0,
+      "failed": 0,
+      "checks": [
+        {
+          "code": "structure",
+          "label": "结构完整",
+          "status": "pass",
+          "message": "10 个骨架章节、交接摘要与绑定注释齐全"
+        },
+        {
+          "code": "cache_prefix",
+          "label": "共享缓存前缀",
+          "status": "pass",
+          "message": "文首共享缓存前缀完整（1743 tokens，键 zc1:ZC-2608:4e40585b28），同项目共享快照 13 条逐字复用"
+        },
+        {
+          "code": "role",
+          "label": "角色与任务清晰",
+          "status": "pass",
+          "message": "标题与第 1 节已声明 A10 安全质量 Agent 的角色与阶段任务"
+        },
+        {
+          "code": "context_binding",
+          "label": "项目上下文绑定",
+          "status": "pass",
+          "message": "已绑定项目「基于 Spring Boot + Vue 的高校乒乓球赛事管理系统的设计与实现」与编号 ZC-2608"
+        },
+        {
+          "code": "no_pii",
+          "label": "敏感信息未回显",
+          "status": "pass",
+          "message": "未检出敏感原文，提示词仅使用虚构/脱敏数据"
+        },
+        {
+          "code": "no_cross_project",
+          "label": "无跨项目串数据",
+          "status": "pass",
+          "message": "绑定注释与项目编号一致（ZC-2608），未发现其他项目数据"
+        },
+        {
+          "code": "rubric_coverage",
+          "label": "评分点与门禁覆盖",
+          "status": "pass",
+          "message": "覆盖课程评分点 4 项、工程门禁 2 项"
+        },
+        {
+          "code": "produces_coverage",
+          "label": "产物覆盖",
+          "status": "pass",
+          "message": "覆盖全部 6 项产物"
+        },
+        {
+          "code": "trace",
+          "label": "ID 与交接可追溯",
+          "status": "pass",
+          "message": "含交接摘要与稳定 ID 约定，便于上下游追溯"
+        },
+        {
+          "code": "upstream",
+          "label": "上游依据完整",
+          "status": "pass",
+          "message": "已列出并引用 9 个上游依赖"
+        },
+        {
+          "code": "budget",
+          "label": "预算内（建议）",
+          "status": "pass",
+          "message": "约 4814 tokens，在预算 5000 内"
+        },
+        {
+          "code": "length",
+          "label": "长度硬上限",
+          "status": "pass",
+          "message": "在预算 5000 内"
+        },
+        {
+          "code": "stack",
+          "label": "技术栈锁定",
+          "status": "pass",
+          "message": "已对齐声明的技术栈：Vue 3、Java · Spring Boot 3、MySQL 8.0"
+        },
+        {
+          "code": "course_alignment",
+          "label": "课程标准对齐",
+          "status": "pass",
+          "message": "已对齐课程档位：软件工程 + 项目管理（双标准）"
+        },
+        {
+          "code": "placeholders",
+          "label": "无未替换占位符",
+          "status": "pass",
+          "message": "未发现未替换占位符"
+        },
+        {
+          "code": "diagram_syntax",
+          "label": "图纸语法",
+          "status": "pass",
+          "message": "本环节不直接产出图纸语法"
+        },
+        {
+          "code": "ai",
+          "label": "AI 润色状态",
+          "status": "pass",
+          "message": "本地规则引擎确定性生成（未请求 AI 润色）"
+        }
+      ],
+      "checked_at": "2026-12-28T22:15:00+08:00",
+      "tokens": 4814,
+      "budget": 5000,
+      "engine": "deterministic"
+    },
+    "detail": "standard",
+    "detail_label": "标准",
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2608:4e40585b28",
+      "prefix_hash": "4e40585b282c2d19",
+      "prefix_tokens": 1743,
+      "prefix_chars": 2073,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    }
+  },
+  {
+    "key": "docs",
+    "id": "A11",
+    "name": "文档对齐 Agent",
+    "tokens": 4711,
+    "budget": 5000,
+    "version": 6,
+    "text_chars": 6431,
+    "quality": {
+      "status": "pass",
+      "score": 100,
+      "warnings": 0,
+      "failed": 0,
+      "checks": [
+        {
+          "code": "structure",
+          "label": "结构完整",
+          "status": "pass",
+          "message": "10 个骨架章节、交接摘要与绑定注释齐全"
+        },
+        {
+          "code": "cache_prefix",
+          "label": "共享缓存前缀",
+          "status": "pass",
+          "message": "文首共享缓存前缀完整（1743 tokens，键 zc1:ZC-2608:4e40585b28），同项目共享快照 13 条逐字复用"
+        },
+        {
+          "code": "role",
+          "label": "角色与任务清晰",
+          "status": "pass",
+          "message": "标题与第 1 节已声明 A11 文档对齐 Agent 的角色与阶段任务"
+        },
+        {
+          "code": "context_binding",
+          "label": "项目上下文绑定",
+          "status": "pass",
+          "message": "已绑定项目「基于 Spring Boot + Vue 的高校乒乓球赛事管理系统的设计与实现」与编号 ZC-2608"
+        },
+        {
+          "code": "no_pii",
+          "label": "敏感信息未回显",
+          "status": "pass",
+          "message": "未检出敏感原文，提示词仅使用虚构/脱敏数据"
+        },
+        {
+          "code": "no_cross_project",
+          "label": "无跨项目串数据",
+          "status": "pass",
+          "message": "绑定注释与项目编号一致（ZC-2608），未发现其他项目数据"
+        },
+        {
+          "code": "rubric_coverage",
+          "label": "评分点与门禁覆盖",
+          "status": "pass",
+          "message": "覆盖课程评分点 4 项、工程门禁 1 项"
+        },
+        {
+          "code": "produces_coverage",
+          "label": "产物覆盖",
+          "status": "pass",
+          "message": "覆盖全部 5 项产物"
+        },
+        {
+          "code": "trace",
+          "label": "ID 与交接可追溯",
+          "status": "pass",
+          "message": "含交接摘要与稳定 ID 约定，便于上下游追溯"
+        },
+        {
+          "code": "upstream",
+          "label": "上游依据完整",
+          "status": "pass",
+          "message": "已列出并引用 9 个上游依赖"
+        },
+        {
+          "code": "budget",
+          "label": "预算内（建议）",
+          "status": "pass",
+          "message": "约 4711 tokens，在预算 5000 内"
+        },
+        {
+          "code": "length",
+          "label": "长度硬上限",
+          "status": "pass",
+          "message": "在预算 5000 内"
+        },
+        {
+          "code": "stack",
+          "label": "技术栈锁定",
+          "status": "pass",
+          "message": "已对齐声明的技术栈：Vue 3、Java · Spring Boot 3、MySQL 8.0"
+        },
+        {
+          "code": "course_alignment",
+          "label": "课程标准对齐",
+          "status": "pass",
+          "message": "已对齐课程档位：软件工程 + 项目管理（双标准）"
+        },
+        {
+          "code": "placeholders",
+          "label": "无未替换占位符",
+          "status": "pass",
+          "message": "未发现未替换占位符"
+        },
+        {
+          "code": "diagram_syntax",
+          "label": "图纸语法",
+          "status": "pass",
+          "message": "本环节不直接产出图纸语法"
+        },
+        {
+          "code": "ai",
+          "label": "AI 润色状态",
+          "status": "pass",
+          "message": "本地规则引擎确定性生成（未请求 AI 润色）"
+        }
+      ],
+      "checked_at": "2026-12-28T22:15:01+08:00",
+      "tokens": 4711,
+      "budget": 5000,
+      "engine": "deterministic"
+    },
+    "detail": "standard",
+    "detail_label": "标准",
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2608:4e40585b28",
+      "prefix_hash": "4e40585b282c2d19",
+      "prefix_tokens": 1743,
+      "prefix_chars": 2073,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    }
+  },
+  {
+    "key": "change",
+    "id": "A12",
+    "name": "变更感知 Agent",
+    "tokens": 4967,
+    "budget": 5000,
+    "version": 6,
+    "text_chars": 6989,
+    "quality": {
+      "status": "pass",
+      "score": 100,
+      "warnings": 0,
+      "failed": 0,
+      "checks": [
+        {
+          "code": "structure",
+          "label": "结构完整",
+          "status": "pass",
+          "message": "10 个骨架章节、交接摘要与绑定注释齐全"
+        },
+        {
+          "code": "cache_prefix",
+          "label": "共享缓存前缀",
+          "status": "pass",
+          "message": "文首共享缓存前缀完整（1743 tokens，键 zc1:ZC-2608:4e40585b28），同项目共享快照 13 条逐字复用"
+        },
+        {
+          "code": "role",
+          "label": "角色与任务清晰",
+          "status": "pass",
+          "message": "标题与第 1 节已声明 A12 变更感知 Agent 的角色与阶段任务"
+        },
+        {
+          "code": "context_binding",
+          "label": "项目上下文绑定",
+          "status": "pass",
+          "message": "已绑定项目「基于 Spring Boot + Vue 的高校乒乓球赛事管理系统的设计与实现」与编号 ZC-2608"
+        },
+        {
+          "code": "no_pii",
+          "label": "敏感信息未回显",
+          "status": "pass",
+          "message": "未检出敏感原文，提示词仅使用虚构/脱敏数据"
+        },
+        {
+          "code": "no_cross_project",
+          "label": "无跨项目串数据",
+          "status": "pass",
+          "message": "绑定注释与项目编号一致（ZC-2608），未发现其他项目数据"
+        },
+        {
+          "code": "rubric_coverage",
+          "label": "评分点与门禁覆盖",
+          "status": "pass",
+          "message": "覆盖课程评分点 3 项、工程门禁 2 项"
+        },
+        {
+          "code": "produces_coverage",
+          "label": "产物覆盖",
+          "status": "pass",
+          "message": "覆盖全部 6 项产物"
+        },
+        {
+          "code": "trace",
+          "label": "ID 与交接可追溯",
+          "status": "pass",
+          "message": "含交接摘要与稳定 ID 约定，便于上下游追溯"
+        },
+        {
+          "code": "upstream",
+          "label": "上游依据完整",
+          "status": "pass",
+          "message": "已列出并引用 10 个上游依赖"
+        },
+        {
+          "code": "budget",
+          "label": "预算内（建议）",
+          "status": "pass",
+          "message": "约 4967 tokens，在预算 5000 内"
+        },
+        {
+          "code": "length",
+          "label": "长度硬上限",
+          "status": "pass",
+          "message": "在预算 5000 内"
+        },
+        {
+          "code": "stack",
+          "label": "技术栈锁定",
+          "status": "pass",
+          "message": "已对齐声明的技术栈：Vue 3、Java · Spring Boot 3、MySQL 8.0"
+        },
+        {
+          "code": "course_alignment",
+          "label": "课程标准对齐",
+          "status": "pass",
+          "message": "已对齐课程档位：软件工程 + 项目管理（双标准）"
+        },
+        {
+          "code": "placeholders",
+          "label": "无未替换占位符",
+          "status": "pass",
+          "message": "未发现未替换占位符"
+        },
+        {
+          "code": "diagram_syntax",
+          "label": "图纸语法",
+          "status": "pass",
+          "message": "本环节不直接产出图纸语法"
+        },
+        {
+          "code": "ai",
+          "label": "AI 润色状态",
+          "status": "pass",
+          "message": "本地规则引擎确定性生成（未请求 AI 润色）"
+        }
+      ],
+      "checked_at": "2026-12-28T22:15:01+08:00",
+      "tokens": 4967,
+      "budget": 5000,
+      "engine": "deterministic"
+    },
+    "detail": "standard",
+    "detail_label": "标准",
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2608:4e40585b28",
+      "prefix_hash": "4e40585b282c2d19",
+      "prefix_tokens": 1743,
+      "prefix_chars": 2073,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    }
+  },
+  {
+    "key": "feedback",
+    "id": "A13",
+    "name": "反馈迭代 Agent",
+    "tokens": 4280,
+    "budget": 5000,
+    "version": 6,
+    "text_chars": 5742,
+    "quality": {
+      "status": "pass",
+      "score": 100,
+      "warnings": 0,
+      "failed": 0,
+      "checks": [
+        {
+          "code": "structure",
+          "label": "结构完整",
+          "status": "pass",
+          "message": "10 个骨架章节、交接摘要与绑定注释齐全"
+        },
+        {
+          "code": "cache_prefix",
+          "label": "共享缓存前缀",
+          "status": "pass",
+          "message": "文首共享缓存前缀完整（1743 tokens，键 zc1:ZC-2608:4e40585b28），同项目共享快照 13 条逐字复用"
+        },
+        {
+          "code": "role",
+          "label": "角色与任务清晰",
+          "status": "pass",
+          "message": "标题与第 1 节已声明 A13 反馈迭代 Agent 的角色与阶段任务"
+        },
+        {
+          "code": "context_binding",
+          "label": "项目上下文绑定",
+          "status": "pass",
+          "message": "已绑定项目「基于 Spring Boot + Vue 的高校乒乓球赛事管理系统的设计与实现」与编号 ZC-2608"
+        },
+        {
+          "code": "no_pii",
+          "label": "敏感信息未回显",
+          "status": "pass",
+          "message": "未检出敏感原文，提示词仅使用虚构/脱敏数据"
+        },
+        {
+          "code": "no_cross_project",
+          "label": "无跨项目串数据",
+          "status": "pass",
+          "message": "绑定注释与项目编号一致（ZC-2608），未发现其他项目数据"
+        },
+        {
+          "code": "rubric_coverage",
+          "label": "评分点与门禁覆盖",
+          "status": "pass",
+          "message": "覆盖课程评分点 3 项、工程门禁 2 项"
+        },
+        {
+          "code": "produces_coverage",
+          "label": "产物覆盖",
+          "status": "pass",
+          "message": "覆盖全部 5 项产物"
+        },
+        {
+          "code": "trace",
+          "label": "ID 与交接可追溯",
+          "status": "pass",
+          "message": "含交接摘要与稳定 ID 约定，便于上下游追溯"
+        },
+        {
+          "code": "upstream",
+          "label": "上游依据完整",
+          "status": "pass",
+          "message": "已列出并引用 2 个上游依赖"
+        },
+        {
+          "code": "budget",
+          "label": "预算内（建议）",
+          "status": "pass",
+          "message": "约 4280 tokens，在预算 5000 内"
+        },
+        {
+          "code": "length",
+          "label": "长度硬上限",
+          "status": "pass",
+          "message": "在预算 5000 内"
+        },
+        {
+          "code": "stack",
+          "label": "技术栈锁定",
+          "status": "pass",
+          "message": "已对齐声明的技术栈：Vue 3、Java · Spring Boot 3、MySQL 8.0"
+        },
+        {
+          "code": "course_alignment",
+          "label": "课程标准对齐",
+          "status": "pass",
+          "message": "已对齐课程档位：软件工程 + 项目管理（双标准）"
+        },
+        {
+          "code": "placeholders",
+          "label": "无未替换占位符",
+          "status": "pass",
+          "message": "未发现未替换占位符"
+        },
+        {
+          "code": "diagram_syntax",
+          "label": "图纸语法",
+          "status": "pass",
+          "message": "本环节不直接产出图纸语法"
+        },
+        {
+          "code": "ai",
+          "label": "AI 润色状态",
+          "status": "pass",
+          "message": "本地规则引擎确定性生成（未请求 AI 润色）"
+        }
+      ],
+      "checked_at": "2026-12-28T22:15:01+08:00",
+      "tokens": 4280,
+      "budget": 5000,
+      "engine": "deterministic"
+    },
+    "detail": "standard",
+    "detail_label": "标准",
+    "cache": {
+      "layout": "zc-cache-v1",
+      "key": "zc1:ZC-2608:4e40585b28",
+      "prefix_hash": "4e40585b282c2d19",
+      "prefix_tokens": 1743,
+      "prefix_chars": 2073,
+      "cacheable": true,
+      "shared_fields": [
+        "name",
+        "project_type",
+        "course_profile",
+        "description",
+        "scope",
+        "entities",
+        "extra_requirements"
+      ],
+      "detail": "standard"
+    }
+  }
+]

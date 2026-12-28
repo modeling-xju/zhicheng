@@ -375,7 +375,7 @@ class AnalyzeRichDocTests(unittest.TestCase):
         out = self.out
         self.assertEqual(
             set(out.keys()),
-            {"filename", "format", "stats", "fields", "detected", "missing", "warnings", "summary"},
+            {"filename", "format", "stats", "fields", "detected", "missing", "warnings", "summary", "pii"},
         )
         self.assertEqual(out["filename"], "拾光集市-需求文档.md")
         self.assertEqual(out["format"], "md")

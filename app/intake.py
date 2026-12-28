@@ -25,6 +25,7 @@ from typing import Any
 from xml.etree import ElementTree as ET
 
 from . import errors, legacy_doc, registry, secure
+from .engine import masking as masking_engine
 
 # ---------------------------------------------------------------------------
 # 常量
@@ -145,9 +146,20 @@ def _strip_md(text: str) -> str:
     不碰夹在数字或字母之间的掩码星号。
     """
     s = text or ""
+    # 先保护夹在字母/数字/邮箱之间的掩码星号（138****8000、2023***063、lin***@…），
+    # 否则 ``**…**`` 的加粗正则会跨过字段把两组掩码当成一对加粗标记吃掉。
+    masks: list[str] = []
+
+    def _protect(match: re.Match[str]) -> str:
+        masks.append(match.group(0))
+        return f"\x00{len(masks) - 1}\x00"
+
+    s = re.sub(r"(?<=[0-9A-Za-z])\*{2,}(?=[0-9A-Za-z@])", _protect, s)
     s = re.sub(r"\*\*(.+?)\*\*", r"\1", s)
     s = re.sub(r"__(.+?)__", r"\1", s)
     s = re.sub(r"`([^`\n]+)`", r"\1", s)
+    for index, token in enumerate(masks):
+        s = s.replace(f"\x00{index}\x00", token)
     return s
 
 
@@ -737,24 +749,54 @@ def _norm_label(raw: str) -> str:
     return s
 
 
+def _compact_label(raw: str) -> str:
+    """标签紧致形式：去空格、斜杠、顿号与常见连接词，便于「目标用户/干系人」类写法匹配。"""
+    s = _norm_label(raw or "").lower()
+    s = re.sub(r"[\s/\\、，,]+", "", s)
+    s = re.sub(r"(?:与|和|及|以及)", "", s)
+    return s
+
+
 def _build_label_map() -> dict[str, str]:
     mapping: dict[str, str] = {}
     for key, value in _RAW_LABELS.items():
-        mapping[_norm_label(key)] = value
-        mapping[_norm_label(key).lower()] = value
+        plain = _norm_label(key)
+        mapping[plain] = value
+        mapping[plain.lower()] = value
+        mapping[_compact_label(key)] = value
     return mapping
 
 
 _LABELS = _build_label_map()
 
+# 「预算 BAC（元）」「实际成本 AC（元）」这类带单位/缩写后缀的标签。
+_LABEL_UNIT_SUFFIX_RE = re.compile(r"[（(][^）)]*[）)]")
+_LABEL_ABBR_SUFFIX_RE = re.compile(
+    r"\s*(?:BAC|AC|EV|PV|SV|CV|CPI|SPI|EAC|ETC|VAC|TCPI)\s*$", re.I
+)
+_LABEL_UNIT_WORD_RE = re.compile(r"\s*(?:万元|千元|元|块|人|周|天|月|年|%|％)\s*$")
+
+
+def _label_candidates(raw: str) -> list[str]:
+    s = _strip_md(raw or "").strip()
+    base = _LABEL_UNIT_SUFFIX_RE.sub("", s).strip()
+    base = _LABEL_ABBR_SUFFIX_RE.sub("", base).strip()
+    base = _LABEL_UNIT_WORD_RE.sub("", base).strip()
+    bases = [s, base, re.sub(r"[（(][^）)]*[）)]", "", s).strip()]
+    out: list[str] = []
+    for item in bases:
+        if not item:
+            continue
+        out.append(_norm_label(item))
+        out.append(_norm_label(item).lower())
+        out.append(_compact_label(item))
+    return out
+
 
 def _lookup_label(raw: str) -> str | None:
     if not raw:
         return None
-    s = _strip_md(raw).strip()
-    candidates = [_norm_label(s), re.sub(r"[（(][^）)]*[）)]", "", s).strip()]
-    candidates += [c.lower() for c in list(candidates)]
-    for cand in candidates:
+    for cand in _label_candidates(raw):
         if cand and cand in _LABELS:
             return _LABELS[cand]
     return None
@@ -917,6 +959,31 @@ def _kv_text(kv: dict[str, list[tuple[str, str]]], key: str, sep: str = "；") -
     return sep.join(values).strip()
 
 
+_DOC_SIGNATURE_RE = re.compile(
+    r"(?:学生签名|指导教师签名|指导教师审核意见|审核意见|评阅教师签名|签名|签字)\s*[：:]?"
+)
+_DOC_DATE_LINE_RE = re.compile(r"^\s*年\s*月\s*日\s*$")
+
+
+def _strip_doc_noise(body: str) -> str:
+    """去掉开题/任务书末尾的签名、日期与审批意见噪声。"""
+    out: list[str] = []
+    for raw in (body or "").split("\n"):
+        line = raw.strip()
+        if not line:
+            continue
+        if _DOC_SIGNATURE_RE.search(line):
+            # 「学生签名： 年 月 日」整行丢弃；同一行前面若有正文，保留正文部分。
+            head = _DOC_SIGNATURE_RE.split(line, maxsplit=1)[0].strip(" \t；;，,")
+            if head and not _DOC_DATE_LINE_RE.match(head):
+                out.append(head)
+            continue
+        if _DOC_DATE_LINE_RE.match(line):
+            continue
+        out.append(line)
+    return "\n".join(out).strip()
+
+
 def _section_bodies(
     sections: list[dict[str, Any]],
     keywords: list[str],
@@ -931,7 +998,7 @@ def _section_bodies(
         if any(word in title for word in exclude):
             continue
         if any(word in title for word in keywords):
-            body = "\n".join(sec["lines"]).strip()
+            body = _strip_doc_noise("\n".join(sec["lines"]))
             if body:
                 out.append((title, body))
     return out
@@ -1474,18 +1541,29 @@ _DEPLOY_PATTERNS = [
 ]
 
 # 技术栈句式中的否定/隔离语境：如「不引入 FastAPI」「不依赖 Nginx/容器/云服务」「无 Web 框架」。
-_STACK_CLAUSE_BREAK = re.compile(r"[。；;\n]")
-_STACK_NEGATION = re.compile(r"不引入|不使用|不采用|不依赖|不需要|不启用|不用|不得使用|禁止|避免|无需|零第三方|零依赖|无\s*(?:web\s*)?框架|无\s*orm|非\s*fastapi|不是\s*fastapi|不接\s*(?:真实)?支付", re.I)
+# 逗号/顿号也作为小句边界：「不使用 React，采用 Vue 3」「不用 Flask、Django」里的否定不跨过逗号。
+_STACK_CLAUSE_BREAK = re.compile(r"[。；;，,、\n]")
+_STACK_NEGATION = re.compile(r"不引入|不使用|不采用|不依赖|不需要|不启用|不用|不再|不得使用|禁止|避免|无需|零第三方|零依赖|无\s*(?:web\s*)?框架|无\s*orm|非\s*fastapi|不是\s*fastapi|不接\s*(?:真实)?支付|不选", re.I)
+# 迁移/替换句式的来源：「前端从 React 迁移到 Vue 3」里的 React 是旧栈，不是当前选型。
+_STACK_MIGRATION = re.compile(r"迁移|升级|切换|转向|替换为|改为|改用|改成|换用", re.I)
 
 
 def _is_negated_stack(text: str, pos: int) -> bool:
-    """判断 pos 处的技术栈关键词是否处于同一小句的否定/排除语境。"""
+    """判断 pos 处的技术栈关键词是否处于同一小句的否定/排除/迁移来源语境。"""
     before = text or ""
     cut = 0
     for m in _STACK_CLAUSE_BREAK.finditer(before, 0, pos):
         cut = m.end()
     clause = before[cut:pos]
-    return bool(_STACK_NEGATION.search(clause))
+    if _STACK_NEGATION.search(clause):
+        return True
+    # 关键词之后紧跟「迁移/切换/升级」等词：命中是来源而非目标，例如「从 React 迁移到 Vue 3」。
+    tail = (text or "")[pos:pos + 18]
+    end = len(tail)
+    for m in _STACK_CLAUSE_BREAK.finditer(tail):
+        end = m.start()
+        break
+    return bool(_STACK_MIGRATION.search(tail[:end]))
 
 
 def _first_unnegated(pattern: re.Pattern[str], text: str) -> re.Match[str] | None:
@@ -2499,6 +2577,9 @@ def _extract_fact(
         if key == "acceptance_criteria" and re.search(r"\d{4}\s*年|\d{1,2}\s*月|第\s*\d+\s*周", sent):
             # 进度安排里的“完成…”不是验收标准
             continue
+        if key == "sensitive_fields" and re.search(r"敏感级别|敏感等级|敏感度|敏感程度|数据分级", sent):
+            # 敏感级别枚举不是“敏感字段”清单
+            continue
         if pattern.search(sent):
             hits.append(sent)
         if len(hits) >= int(spec.get("max_sentences", 6)):
@@ -2530,7 +2611,10 @@ def _extract_milestones(
         if items:
             return "；".join(_dedup(items)), source
     pattern = re.compile(r"第\s*\d+\s*周|里程碑|阶段目标|交付节点|截止|DDL|M\d|月\s*\d+\s*日|\d{1,2}月\d{1,2}日")
-    hits = [s for s in _sentences(text) if pattern.search(s)][:8]
+    hits = [
+        s for s in _sentences(text)
+        if pattern.search(s) and not re.search(r"当前周|当前进度|当前完成|现阶段", s)
+    ][:8]
     if hits:
         return "；".join(_dedup(hits)), "里程碑关键词"
     return None
@@ -2864,6 +2948,25 @@ def analyze(filename: str, raw: bytes) -> dict[str, Any]:
     fmt = extracted["format"]
     warnings: list[str] = list(extracted["warnings"])
 
+    # 源文档脱敏巡检：只回报类型/掩码预览，不回传原始敏感值，也不写入项目字段。
+    pii_findings: list[dict[str, Any]] = []
+    try:
+        _, pii_findings = masking_engine.mask_text(text)
+    except Exception:
+        pii_findings = []
+    pii_types: dict[str, int] = {}
+    for finding in pii_findings:
+        kind = str(finding.get("type") or "敏感信息")
+        pii_types[kind] = pii_types.get(kind, 0) + 1
+    pii = {
+        "count": len(pii_findings),
+        "types": pii_types,
+        "previews": [finding.get("masked", "") for finding in pii_findings][:8],
+    }
+    if pii_findings:
+        detail = "、".join(f"{kind}×{count}" for kind, count in pii_types.items())
+        warnings.append(f"检测到 {len(pii_findings)} 处敏感信息（{detail}），已脱敏且不会写入提示词")
+
     try:
         fields, entries, detect_warnings, sections_count = _detect_fields(text, safe)
     except Exception as exc:  # 规则抽取的兜底：绝不让异常文档导致 500
@@ -2899,6 +3002,7 @@ def analyze(filename: str, raw: bytes) -> dict[str, Any]:
         "detected": entries,
         "missing": missing,
         "warnings": warnings,
+        "pii": pii,
         "summary": summary,
     }
 

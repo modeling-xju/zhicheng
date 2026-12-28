@@ -31,12 +31,12 @@ _PATTERNS: list[tuple[str, re.Pattern[str], str]] = [
     ),
     (
         "姓名",
-        re.compile(r"(?:联系人|姓名|真实姓名)\s*[:：]\s*([\u4e00-\u9fa5]{2,4})"),
+        re.compile(r"(?:学生姓名|联系人|指导教师|指导老师|真实姓名|姓名)\s*(?:[:：]|[|｜])\s*(?:[|｜]\s*)?([\u4e00-\u9fa5]{2,4})"),
         "name",
     ),
     (
         "学号",
-        re.compile(r"(?i)(?:学号|student[_-]?id|stu[_-]?no)\s*[:：=]?\s*([A-Za-z0-9]{5,})"),
+        re.compile(r"(?i)(?:学\s*号|student[_-]?id|stu[_-]?no)\s*(?:[:：=]\s*)?(?:[|｜]\s*)?([A-Za-z0-9]{5,})"),
         "student",
     ),
     (
@@ -77,17 +77,18 @@ def _mask_value(matched: str, pattern_kind: str) -> str:
                 return f"{prefix}{sep}***"
         return "***"
     if pattern_kind == "name":
-        m = re.match(r"^(.*?[:：]\s*)(.+)$", matched, re.S)
+        m = re.search(r"[\u4e00-\u9fa5]{2,4}$", matched or "")
         if m:
-            name = m.group(2)
-            return f"{m.group(1)}{name[0]}**"
-        return f"{matched[0]}**"
+            prefix = matched[:m.start()]
+            return f"{prefix}{m.group(0)[0]}**"
+        return f"{(matched or '')[:1]}**"
     if pattern_kind == "student":
-        m = re.match(r"^(.*?[:：=]?\s*)([A-Za-z0-9]{5,})$", matched, re.S)
+        m = re.search(r"[A-Za-z0-9]{5,}$", matched or "")
         if m:
-            value = m.group(2)
+            value = m.group(0)
+            prefix = matched[:m.start()]
             masked = f"{value[:2]}***{value[-2:]}" if len(value) > 4 else "***"
-            return f"{m.group(1)}{masked}"
+            return f"{prefix}{masked}"
         return "***"
     return "***"
 

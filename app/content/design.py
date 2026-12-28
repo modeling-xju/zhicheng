@@ -455,9 +455,9 @@ _TABLE_RULES: tuple[tuple[tuple[str, ...], str], ...] = (
     (("报修", "维修"), "repairs"),
     (("图书", "书籍"), "books"),
     (("高校", "学校"), "universities"),
+    (("成绩",), "match_results"),
     (("赛事", "比赛"), "events"),
     (("报名",), "registrations"),
-    (("成绩",), "match_results"),
     (("积分", "排名"), "rankings"),
     (("公告",), "announcements"),
     (("审计", "操作日志"), "audit_logs"),
@@ -772,7 +772,7 @@ def build_database(ctx: BuildContext) -> str:
             "每表须有 PK；FK/UNIQUE/CHECK/非空齐全；状态枚举与 A04/A02 一致；反范式给理由；第 2 节实体全部建表；迁移先备份且可回滚；事务给隔离/锁/幂等/补偿；测试带证据。",
         ],
         "forbidden": [
-            "不得混用其他方言关键字或交付不可执行伪 SQL；SQLite 不得写 MySQL/PG 专属语法。",
+            "SQL 必须使用本项目目标方言真实支持的语法；不得混用其他方言关键字，也不得交付不可执行伪 SQL。",
             "不得把手机号/学号/邮箱/正文/密码明文写入 DDL 默认值、日志、导出或种子；不得用真实 PII；不得省略回滚/备份校验/幂等/CHECK/唯一约束；不得增删实体表或改状态机。",
         ],
     }
