@@ -429,7 +429,7 @@ def build_frontend(ctx: BuildContext) -> str:
         f"1. **`[PAGE]`** 角色（{roles}）→页面清单（路由/任务/入口/权限），覆盖 {demo}、登录/个人中心、403/404；标答辩路径与移动断点。\n"
         f"2. **`[ROUTE]`** {env['route']}；路由表含路径/页面/角色/守卫；未登录→登录、越权→403；菜单由路由表生成；按钮级权限。\n"
         f"3. **`[COMP]`** {env['tree']}；页面→容器→展示三层；状态分服务端/表单/UI/会话；分页筛选进 URL；给 props/事件契约。\n"
-        f"4. **`[API-REQ]`** 以 `{ents}` 列资源与操作（列表/详情/增删改/状态流转），逐项写方法、`/api/...`、字段、错误码、分页/排序、幂等键、角色；**每项标 `[待后端确认]`**，以 A07 `DIFF-API` 为准；含 {demo} 闭环；统一消费 `{{code,message,data,traceId}}`。\n"
+        f"4. **`[API-REQ]`** 以 `{ents}` 列资源与操作（列表/详情/增删改/状态流转），逐项写方法、`/api/...`、字段、错误码、分页/排序、幂等键、角色；**每项标 `[待后端确认]`**，以 A07 `DIFF-API` 为准；含 {demo} 闭环；统一消费 `{{code,message,data,traceId}}`；**列表按分页对象 `data.{{list,total,page,pageSize}}` 解析（`data` 不是数组）**。\n"
         f"5. **表单校验对齐 ER**：按 A05 ER（类型/必填/唯一/长度/枚举/外键）写即时/提交校验与错误落点；覆盖 {ents} 与全部模块；前端不复制后端规则。\n"
         f"6. **`[TDD-FE]`** 先写失败测试：渲染/守卫/校验/API 错误/四态；{env['test']}；≥6 条 Given/When/Then。\n"
         f"7. **四态/可访问性/埋点**：加载/空/错误重试/无权限；语义标签、键盘、focus、对比度、label、aria；`[LOG-FE]` 事件/时机/字段/traceId，不采 PII；错误边界。\n"
@@ -642,7 +642,7 @@ def build_backend(ctx: BuildContext) -> str:
     )
     tasks = (
         f"1. **`[DIFF-API]`** 逐项核对 A06 `[API-REQ]`（含 `[待后端确认]`），输出 **DIFF-API** 表（A06 项、采纳/修改/新增、理由与影响）；修改项写清字段/路径变化；定稿为唯一契约交 A08/A09/A11。\n"
-        f"2. **REST/OpenAPI**：按实体 `{ents}` 出资源、方法、`/api/...`、请求/响应 schema、状态码与示例；统一响应 `{{code,message,data,traceId}}`、错误码表（400/401/403/404/409/422/429/500）、分页/筛选/排序白名单、`Idempotency-Key`、OpenAPI 3.1 片段（`docs/openapi.yaml`）。\n"
+        f"2. **REST/OpenAPI**：按实体 `{ents}` 出资源、方法、`/api/...`、请求/响应 schema、状态码与示例；统一响应 `{{code,message,data,traceId}}`、错误码表（400/401/403/404/409/422/429/500）、**列表统一分页 `data.{{list,total,page,pageSize}}`；成绩列表/详情响应须含 `player`/`opponent`（registrationId、registrationNo、realNameMasked、collegeName）供 A06 展示**、分页/筛选/排序白名单、`Idempotency-Key`、OpenAPI 3.1 片段（`docs/openapi.yaml`）。\n"
         f"3. **鉴权/RBAC**：登录/会话（HttpOnly Cookie+CSRF 或 Bearer）、角色（{roles}，以 A02 权限/用例为准）→权限矩阵；资源归属/非本人或非负责赛事越权 403；401；敏感操作审计{cred}。\n"
         f"4. **分层与目录**：{h['layer']}；handler 不写 SQL，service 管规则/事务，repo 管 SQL；目录含 {h['files']}；依赖单向。\n"
         f"5. **事务对齐 A05**：表/字段/约束/索引与 ER 一致；一用例一事务；并发 {h['lock']}；{h['dbs']}；约束落 DB；迁移交 A08。\n"

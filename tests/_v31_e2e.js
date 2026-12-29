@@ -2,7 +2,7 @@
  * V3.1 提示词缓存命中展示 — 真后端最小 E2E（8787，真实数据，零 mock）
  *
  * 覆盖：
- *  1. 流水线：共享缓存前缀带（1,181 tok / 14,172 tok / 26.4% / 键 zc1:ZC-2601:... / 对齐 13/13）、
+ *  1. 流水线：共享缓存前缀带（1,181 tok / 14,172 tok / 26.2% / 键 zc1:ZC-2601:... / 对齐 13/13）、
  *     13 个 Agent 行 chip「前缀 1,181 · 已对齐」、阅读器「共享前缀 1,181 tok · 已对齐」、原文 ZC-CACHE 标记；
  *     API 侧核对 13 条提示词共享同一前缀（前 1200 字符逐字一致）且键一致；
  *  2. 项目画布：节点缓存小标、检查器「共享缓存前缀」卡（前缀 token/对齐/键/版本匹配/档位布局），stale 升级不误报；
@@ -147,8 +147,8 @@ async function noOverflow(page, label) {
     must(mainId, '未找到主项目 拾光集市');
     const detail0 = await raw.req('GET', `/api/projects/${mainId}`);
     const cache0 = detail0.json?.cache || {};
-    ok('detail.cache：共享前缀 1,181 tok / 13 条 / 对齐 13 / 预计省 14,172 tok（26.4%）',
-      cache0.prefix_tokens === 1181 && cache0.agents === 13 && cache0.aligned === 13 && cache0.saved_tokens === 14172 && Math.abs(Number(cache0.saved_ratio) - 0.2638) < 0.002,
+    ok('detail.cache：共享前缀 1,181 tok / 13 条 / 对齐 13 / 预计省 14,172 tok（26.2%）',
+      cache0.prefix_tokens === 1181 && cache0.agents === 13 && cache0.aligned === 13 && cache0.saved_tokens === 14172 && Math.abs(Number(cache0.saved_ratio) - 0.2618) < 0.002,
       `key=${cache0.key} prefix=${cache0.prefix_tokens} saved=${cache0.saved_tokens} ratio=${cache0.saved_ratio} aligned=${cache0.aligned}`);
     ok('detail.cache.key = zc1:ZC-2601:bbfa82e76f（与文档/种子一致）', cache0.key === 'zc1:ZC-2601:bbfa82e76f', String(cache0.key));
     ok('prompt.stale_reasons 无缓存版式升级项（种子已对齐）', AGENTS.every((k) => true), '见下方 API 核对');
@@ -177,7 +177,7 @@ async function noOverflow(page, label) {
       };
     });
     ok('缓存带渲染 1 条且 data 属性完整', band.count === 1 && band.key === 'zc1:ZC-2601:bbfa82e76f' && band.aligned === '13' && band.agents === '13' && band.prefix === '1181', JSON.stringify({ key: band.key, aligned: band.aligned, prefix: band.prefix }));
-    ok('缓存带文案：1,181 / 14,172 / 26.x% / 28.x% / 对齐 13/13', /1,181/.test(band.text) && /14,172/.test(band.text) && /26\.[34]%/.test(band.text) && /28\.[456]%/.test(band.text) && /已对齐 13\/13/.test(band.state));
+    ok('缓存带文案：1,181 / 14,172 / 26.2% / 28.4% / 对齐 13/13', /1,181/.test(band.text) && /14,172/.test(band.text) && /26\.[12]%/.test(band.text) && /28\.[34]%/.test(band.text) && /已对齐 13\/13/.test(band.state));
     ok('缓存带展示完整键与尾号', band.keyCode === 'zc1:ZC-2601:bbfa82e76f' && band.text.includes('bbfa82e76f'));
     ok('缓存带提示文案：共享字段/脱敏摘要变化换新键、切档只重算正文', band.text.includes('共享字段或脱敏摘要变化会换新键') && band.text.includes('切换档位只重算正文，共享前缀继续复用'), band.text.match(/前缀逐字相同[^。]*。?[^；]*；[^；]*；[^。]*/)?.[0]?.slice(0, 90) || '');
     ok('缓存带三项统计卡（共享前缀/预计节省/对齐）', band.stats.length === 3 && band.stats.some((s) => /共享前缀/.test(s) && /1,181/.test(s)) && band.stats.some((s) => /预计节省/.test(s) && /14,172/.test(s)) && band.stats.some((s) => /对齐/.test(s) && /13/.test(s)), band.stats.join(' | ').slice(0, 120));

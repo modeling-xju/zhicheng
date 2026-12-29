@@ -5,7 +5,7 @@
     "name": "脱敏预检 Agent",
     "tokens": 4870,
     "budget": 5000,
-    "version": 6,
+    "version": 9,
     "text_chars": 6317,
     "quality": {
       "status": "pass",
@@ -116,7 +116,7 @@
           "message": "本地规则引擎确定性生成（未请求 AI 润色）"
         }
       ],
-      "checked_at": "2026-12-28T22:15:00+08:00",
+      "checked_at": "2026-12-29T08:33:42+08:00",
       "tokens": 4870,
       "budget": 5000,
       "engine": "deterministic"
@@ -148,7 +148,7 @@
     "name": "需求立项 Agent",
     "tokens": 4792,
     "budget": 5000,
-    "version": 6,
+    "version": 9,
     "text_chars": 6397,
     "quality": {
       "status": "pass",
@@ -259,7 +259,7 @@
           "message": "本地规则引擎确定性生成（未请求 AI 润色）"
         }
       ],
-      "checked_at": "2026-12-28T22:15:00+08:00",
+      "checked_at": "2026-12-29T08:33:42+08:00",
       "tokens": 4792,
       "budget": 5000,
       "engine": "deterministic"
@@ -291,7 +291,7 @@
     "name": "挣值分析 Agent",
     "tokens": 4812,
     "budget": 5000,
-    "version": 6,
+    "version": 9,
     "text_chars": 6751,
     "quality": {
       "status": "pass",
@@ -402,7 +402,7 @@
           "message": "本地规则引擎确定性生成（未请求 AI 润色）"
         }
       ],
-      "checked_at": "2026-12-28T22:15:00+08:00",
+      "checked_at": "2026-12-29T08:33:42+08:00",
       "tokens": 4812,
       "budget": 5000,
       "engine": "deterministic"
@@ -434,7 +434,7 @@
     "name": "图纸生成 Agent",
     "tokens": 4609,
     "budget": 5000,
-    "version": 6,
+    "version": 9,
     "text_chars": 6685,
     "quality": {
       "status": "pass",
@@ -545,7 +545,7 @@
           "message": "本地规则引擎确定性生成（未请求 AI 润色）"
         }
       ],
-      "checked_at": "2026-12-28T22:15:00+08:00",
+      "checked_at": "2026-12-29T08:33:42+08:00",
       "tokens": 4609,
       "budget": 5000,
       "engine": "deterministic"
@@ -575,10 +575,10 @@
     "key": "database",
     "id": "A05",
     "name": "数据库设计 Agent",
-    "tokens": 4797,
+    "tokens": 4878,
     "budget": 5000,
-    "version": 6,
-    "text_chars": 6867,
+    "version": 9,
+    "text_chars": 7016,
     "quality": {
       "status": "pass",
       "score": 100,
@@ -649,7 +649,7 @@
           "code": "budget",
           "label": "预算内（建议）",
           "status": "pass",
-          "message": "约 4797 tokens，在预算 5000 内"
+          "message": "约 4878 tokens，在预算 5000 内"
         },
         {
           "code": "length",
@@ -688,8 +688,8 @@
           "message": "本地规则引擎确定性生成（未请求 AI 润色）"
         }
       ],
-      "checked_at": "2026-12-28T22:15:00+08:00",
-      "tokens": 4797,
+      "checked_at": "2026-12-29T08:33:42+08:00",
+      "tokens": 4878,
       "budget": 5000,
       "engine": "deterministic"
     },
@@ -718,10 +718,10 @@
     "key": "frontend",
     "id": "A06",
     "name": "前端开发 Agent",
-    "tokens": 4873,
+    "tokens": 4904,
     "budget": 5000,
-    "version": 6,
-    "text_chars": 7164,
+    "version": 9,
+    "text_chars": 7226,
     "quality": {
       "status": "pass",
       "score": 100,
@@ -792,7 +792,7 @@
           "code": "budget",
           "label": "预算内（建议）",
           "status": "pass",
-          "message": "约 4873 tokens，在预算 5000 内"
+          "message": "约 4904 tokens，在预算 5000 内"
         },
         {
           "code": "length",
@@ -831,8 +831,8 @@
           "message": "本地规则引擎确定性生成（未请求 AI 润色）"
         }
       ],
-      "checked_at": "2026-12-28T22:15:00+08:00",
-      "tokens": 4873,
+      "checked_at": "2026-12-29T08:33:42+08:00",
+      "tokens": 4904,
       "budget": 5000,
       "engine": "deterministic"
     },
@@ -861,10 +861,10 @@
     "key": "backend",
     "id": "A07",
     "name": "后端开发 Agent",
-    "tokens": 4732,
+    "tokens": 4782,
     "budget": 5000,
-    "version": 6,
-    "text_chars": 7328,
+    "version": 9,
+    "text_chars": 7471,
     "quality": {
       "status": "pass",
       "score": 100,
@@ -935,7 +935,7 @@
           "code": "budget",
           "label": "预算内（建议）",
           "status": "pass",
-          "message": "约 4732 tokens，在预算 5000 内"
+          "message": "约 4782 tokens，在预算 5000 内"
         },
         {
           "code": "length",
@@ -974,8 +974,8 @@
           "message": "本地规则引擎确定性生成（未请求 AI 润色）"
         }
       ],
-      "checked_at": "2026-12-28T22:15:00+08:00",
-      "tokens": 4732,
+      "checked_at": "2026-12-29T08:33:42+08:00",
+      "tokens": 4782,
       "budget": 5000,
       "engine": "deterministic"
     },
@@ -1006,7 +1006,7 @@
     "name": "版本管理 Agent",
     "tokens": 4833,
     "budget": 5000,
-    "version": 6,
+    "version": 9,
     "text_chars": 7045,
     "quality": {
       "status": "pass",
@@ -1117,7 +1117,7 @@
           "message": "本地规则引擎确定性生成（未请求 AI 润色）"
         }
       ],
-      "checked_at": "2026-12-28T22:15:00+08:00",
+      "checked_at": "2026-12-29T08:33:42+08:00",
       "tokens": 4833,
       "budget": 5000,
       "engine": "deterministic"
@@ -1149,7 +1149,7 @@
     "name": "日志规范 Agent",
     "tokens": 4503,
     "budget": 5000,
-    "version": 6,
+    "version": 9,
     "text_chars": 6583,
     "quality": {
       "status": "pass",
@@ -1260,7 +1260,7 @@
           "message": "本地规则引擎确定性生成（未请求 AI 润色）"
         }
       ],
-      "checked_at": "2026-12-28T22:15:00+08:00",
+      "checked_at": "2026-12-29T08:33:42+08:00",
       "tokens": 4503,
       "budget": 5000,
       "engine": "deterministic"
@@ -1292,7 +1292,7 @@
     "name": "安全质量 Agent",
     "tokens": 4814,
     "budget": 5000,
-    "version": 6,
+    "version": 9,
     "text_chars": 6601,
     "quality": {
       "status": "pass",
@@ -1403,7 +1403,7 @@
           "message": "本地规则引擎确定性生成（未请求 AI 润色）"
         }
       ],
-      "checked_at": "2026-12-28T22:15:00+08:00",
+      "checked_at": "2026-12-29T08:33:42+08:00",
       "tokens": 4814,
       "budget": 5000,
       "engine": "deterministic"
@@ -1435,7 +1435,7 @@
     "name": "文档对齐 Agent",
     "tokens": 4711,
     "budget": 5000,
-    "version": 6,
+    "version": 9,
     "text_chars": 6431,
     "quality": {
       "status": "pass",
@@ -1546,7 +1546,7 @@
           "message": "本地规则引擎确定性生成（未请求 AI 润色）"
         }
       ],
-      "checked_at": "2026-12-28T22:15:01+08:00",
+      "checked_at": "2026-12-29T08:33:42+08:00",
       "tokens": 4711,
       "budget": 5000,
       "engine": "deterministic"
@@ -1578,7 +1578,7 @@
     "name": "变更感知 Agent",
     "tokens": 4967,
     "budget": 5000,
-    "version": 6,
+    "version": 9,
     "text_chars": 6989,
     "quality": {
       "status": "pass",
@@ -1689,7 +1689,7 @@
           "message": "本地规则引擎确定性生成（未请求 AI 润色）"
         }
       ],
-      "checked_at": "2026-12-28T22:15:01+08:00",
+      "checked_at": "2026-12-29T08:33:42+08:00",
       "tokens": 4967,
       "budget": 5000,
       "engine": "deterministic"
@@ -1721,7 +1721,7 @@
     "name": "反馈迭代 Agent",
     "tokens": 4280,
     "budget": 5000,
-    "version": 6,
+    "version": 9,
     "text_chars": 5742,
     "quality": {
       "status": "pass",
@@ -1832,7 +1832,7 @@
           "message": "本地规则引擎确定性生成（未请求 AI 润色）"
         }
       ],
-      "checked_at": "2026-12-28T22:15:01+08:00",
+      "checked_at": "2026-12-29T08:33:42+08:00",
       "tokens": 4280,
       "budget": 5000,
       "engine": "deterministic"

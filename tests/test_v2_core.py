@@ -344,7 +344,7 @@ class V2CoreTests(unittest.TestCase):
         prompt_res = gen_applied["action"]["result"]["prompt"]
         self.assertEqual(prompt_res["agent_key"], "backend")
         self.assertEqual(prompt_res["version"], 5)
-        self.assertEqual(prompt_res["tokens"], 4094)
+        self.assertEqual(prompt_res["tokens"], 4144)
         self.assertEqual(prompt_res["quality"]["status"], "pass")
         after_versions = sorted(v["version"] for v in self.store.list_prompt_versions(self.pid, "backend"))
         self.assertEqual(after_versions, [1, 2, 3, 4, 5])

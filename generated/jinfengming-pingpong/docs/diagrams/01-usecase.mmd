@@ -1,0 +1,111 @@
+flowchart LR
+    %% ===== D1 用例图 · 高校乒乓球赛事管理系统 =====
+    %% 角色：系统管理员 / 赛事工作人员 / 普通用户（运动员）
+    %% 治理角色只连后台/审批/导出/审计/门禁/报告类用例；业务使用者连各自业务用例
+
+    subgraph SYS["高校乒乓球赛事管理系统（系统边界）"]
+        direction TB
+
+        subgraph G_AUTH["登录与权限控制"]
+            UC01["UC-01 登录与身份鉴别"]
+            UC02["UC-02 角色权限控制"]
+            UC14["UC-14 审计日志查询"]
+            UC16["UC-16 数据备份与恢复演练"]
+            UC17["UC-17 会话退出与令牌失效"]
+        end
+
+        subgraph G_BASE["高校信息管理"]
+            UC03["UC-03 高校信息维护"]
+        end
+
+        subgraph G_EVENT["参赛人员与赛事管理"]
+            UC04["UC-04 参赛人员（用户）管理"]
+            UC05["UC-05 赛事管理"]
+            UC06["UC-06 报名管理"]
+        end
+
+        subgraph G_SCORE["比赛成绩管理"]
+            UC07["UC-07 比赛成绩录入"]
+            UC08["UC-08 比赛成绩查询与修改"]
+        end
+
+        subgraph G_RANK["积分与排名管理"]
+            UC09["UC-09 积分规则配置"]
+            UC10["UC-10 积分计算与排名生成"]
+            UC11["UC-11 排名榜展示"]
+        end
+
+        subgraph G_NOTICE["赛事公告与数据统计"]
+            UC12["UC-12 公告发布与查看"]
+            UC13["UC-13 数据统计"]
+            UC15["UC-15 脱敏数据导出"]
+        end
+    end
+
+    %% ===== 角色节点 =====
+    ROLE_ADMIN["系统管理员"]
+    ROLE_STAFF["赛事工作人员"]
+    ROLE_ATHLETE["普通用户（运动员）"]
+
+    %% ===== 系统管理员：治理/维护/审批/导出/审计/门禁/报告 =====
+    ROLE_ADMIN --> UC01
+    ROLE_ADMIN --> UC02
+    ROLE_ADMIN --> UC03
+    ROLE_ADMIN --> UC04
+    ROLE_ADMIN --> UC09
+    ROLE_ADMIN --> UC10
+    ROLE_ADMIN --> UC12
+    ROLE_ADMIN --> UC13
+    ROLE_ADMIN --> UC14
+    ROLE_ADMIN --> UC15
+    ROLE_ADMIN --> UC16
+    ROLE_ADMIN --> UC17
+
+    %% ===== 赛事工作人员：本赛事范围业务操作 =====
+    ROLE_STAFF --> UC01
+    ROLE_STAFF --> UC02
+    ROLE_STAFF --> UC05
+    ROLE_STAFF --> UC06
+    ROLE_STAFF --> UC07
+    ROLE_STAFF --> UC08
+    ROLE_STAFF --> UC10
+    ROLE_STAFF --> UC11
+    ROLE_STAFF --> UC13
+    ROLE_STAFF --> UC17
+
+    %% ===== 普通用户（运动员）：业务使用者 =====
+    ROLE_ATHLETE --> UC01
+    ROLE_ATHLETE --> UC06
+    ROLE_ATHLETE --> UC11
+    ROLE_ATHLETE --> UC12
+    ROLE_ATHLETE --> UC17
+
+    %% ===== include / extend（仅真实复用） =====
+    UC03 -.->|"include 鉴权"| UC02
+    UC04 -.->|"include 鉴权"| UC02
+    UC05 -.->|"include 鉴权"| UC02
+    UC06 -.->|"include 鉴权"| UC02
+    UC07 -.->|"include 鉴权"| UC02
+    UC08 -.->|"include 鉴权"| UC02
+    UC09 -.->|"include 鉴权"| UC02
+    UC10 -.->|"include 鉴权"| UC02
+    UC12 -.->|"include 鉴权"| UC02
+    UC13 -.->|"include 鉴权"| UC02
+    UC14 -.->|"include 鉴权"| UC02
+    UC15 -.->|"include 鉴权"| UC02
+    UC16 -.->|"include 鉴权"| UC02
+    UC15 -.->|"include 审计留痕"| UC14
+    UC08 -.->|"include 审计留痕"| UC14
+    UC04 -.->|"include 审计留痕"| UC14
+    UC17 -.->|"extend 会话过期"| UC01
+
+    %% ===== 样式 =====
+    classDef actor fill:#E8F1FB,stroke:#2F6FB0,stroke-width:2px,color:#123;
+    classDef usecase fill:#FFFFFF,stroke:#4A4A4A,stroke-width:1px,color:#222;
+    classDef boundary fill:#F7F9FC,stroke:#9AA7B4,stroke-width:1px,stroke-dasharray:4 3,color:#333;
+    classDef group fill:#FBFCFE,stroke:#C3CCD6,stroke-width:1px,color:#333;
+
+    class ROLE_ADMIN,ROLE_STAFF,ROLE_ATHLETE actor;
+    class UC01,UC02,UC03,UC04,UC05,UC06,UC07,UC08,UC09,UC10,UC11,UC12,UC13,UC14,UC15,UC16,UC17 usecase;
+    class SYS boundary;
+    class G_AUTH,G_BASE,G_EVENT,G_SCORE,G_RANK,G_NOTICE group;

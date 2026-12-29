@@ -1,0 +1,55 @@
+flowchart TB
+    %% ===== D3 系统架构图 · 四层 =====
+    %% 仅使用第 2 节声明栈：Vue 3 + Vite + Pinia + Vue Router / Java 17 + Spring Boot 3 + MyBatis-Plus 或 Spring Data JPA + Maven / MySQL 8.0 / 本机单机进程
+
+    subgraph L1["表现层 · Vue 3（Vite + Pinia + Vue Router）"]
+        direction LR
+        P1["页面视图<br/>登录 / 高校 / 赛事 / 报名 / 成绩 / 排名 / 公告 / 统计"]
+        P2["路由守卫与菜单裁剪<br/>按角色渲染入口"]
+        P3["状态管理 Pinia<br/>仅存非敏感会话状态"]
+        P4["掩码渲染<br/>姓名 王** / 账号 u***01 / 手机 138****8000"]
+    end
+
+    subgraph L2["接入与安全 · 鉴权 / 校验 / 脱敏 / 审计"]
+        direction LR
+        S1["身份鉴别<br/>账号+口令 BCrypt 校验"]
+        S2["会话令牌校验<br/>短时效 / 退出失效"]
+        S3["角色与数据范围鉴权<br/>管理员 / 工作人员 / 运动员"]
+        S4["入参校验<br/>非空 / 唯一 / 状态流转"]
+        S5["脱敏过滤器<br/>日志与响应屏蔽 L3"]
+        S6["审计记录<br/>登录 / 成绩 / 权限 / 导出"]
+    end
+
+    subgraph L3["应用层 · Java 17 · Spring Boot 3（MyBatis-Plus / Spring Data JPA + Maven）"]
+        direction LR
+        A1["高校信息管理"]
+        A2["参赛人员与赛事管理"]
+        A3["比赛成绩管理"]
+        A4["积分与排名管理"]
+        A5["赛事公告与数据统计"]
+        A6["登录与权限控制"]
+    end
+
+    subgraph L4["数据与基础设施 · MySQL 8.0（InnoDB / utf8mb4 / 事务与索引）"]
+        direction LR
+        D1["业务数据表<br/>高校 / 用户 / 赛事 / 报名 / 比赛成绩 / 积分排名 / 公告"]
+        D2["审计日志表<br/>脱敏记录"]
+        D3["本地单机进程<br/>仅监听 127.0.0.1"]
+        D4["日志与备份<br/>备份脚本 / 恢复演练"]
+    end
+
+    %% 层间调用
+    L1 -->|"HTTP 请求（仅本机）"| L2
+    L2 -->|"鉴权通过后转发"| L3
+    L3 -->|"事务读写"| L4
+    L3 -.->|"审计写入"| S6
+    S6 -.->|"脱敏落库"| D2
+    L4 -.->|"备份/恢复"| D4
+
+    classDef layer fill:#F7F9FC,stroke:#2F6FB0,stroke-width:1.5px,color:#123;
+    classDef comp fill:#FFFFFF,stroke:#7A8794,stroke-width:1px,color:#222;
+    classDef data fill:#F2F7FD,stroke:#4A7FB5,stroke-width:1px,color:#123;
+
+    class L1,L2,L3,L4 layer;
+    class P1,P2,P3,P4,S1,S2,S3,S4,S5,S6,A1,A2,A3,A4,A5,A6 comp;
+    class D1,D2,D3,D4 data;

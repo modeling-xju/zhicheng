@@ -1,0 +1,197 @@
+{
+  "passed": 38,
+  "total": 38,
+  "eventId": 3,
+  "results": [
+    {
+      "name": "健康检查 /api/healthz",
+      "ok": true,
+      "detail": "{'code': 0, 'message': 'OK', 'data': {'status': 'ok', 'service': 'pingpong-backend', 'version': '0.1.0', 'db': 'up', 'time': '2026-12-29T07:43:17.528454300'}, 'traceId': '26c189b1e07b4887'}"
+    },
+    {
+      "name": "登录 admin01 返回角色",
+      "ok": true,
+      "detail": "OK"
+    },
+    {
+      "name": "登录 staff01 返回角色",
+      "ok": true,
+      "detail": "OK"
+    },
+    {
+      "name": "登录 athlete01 返回角色",
+      "ok": true,
+      "detail": "OK"
+    },
+    {
+      "name": "登录 athlete02 返回角色",
+      "ok": true,
+      "detail": "OK"
+    },
+    {
+      "name": "错误口令被拒绝",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "公开赛事列表可读",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "公开排名可读",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "工作人员新建赛事（draft）",
+      "ok": true,
+      "detail": "OK"
+    },
+    {
+      "name": "赛事状态不可跳级（draft→ongoing 拒绝）",
+      "ok": true,
+      "detail": "42201"
+    },
+    {
+      "name": "赛事发布报名（open）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "运动员不可新建赛事（403）",
+      "ok": true,
+      "detail": "40301"
+    },
+    {
+      "name": "athlete1 本人报名（pending）",
+      "ok": true,
+      "detail": "OK"
+    },
+    {
+      "name": "athlete2 本人报名（pending）",
+      "ok": true,
+      "detail": "OK"
+    },
+    {
+      "name": "报名幂等键重放返回同一报名",
+      "ok": true,
+      "detail": "OK"
+    },
+    {
+      "name": "重复报名被拒绝（409）",
+      "ok": true,
+      "detail": "40901"
+    },
+    {
+      "name": "运动员不能替他人报名（403）",
+      "ok": true,
+      "detail": "40301"
+    },
+    {
+      "name": "工作人员确认 athlete1 报名",
+      "ok": true,
+      "detail": "OK"
+    },
+    {
+      "name": "工作人员确认 athlete2 报名",
+      "ok": true,
+      "detail": "OK"
+    },
+    {
+      "name": "赛事进入进行中（ongoing）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "工作人员录入决赛成绩",
+      "ok": true,
+      "detail": "OK"
+    },
+    {
+      "name": "成绩幂等键重放返回同一条",
+      "ok": true,
+      "detail": "OK"
+    },
+    {
+      "name": "同报名同轮次重复成绩被拒绝（409）",
+      "ok": true,
+      "detail": "40901"
+    },
+    {
+      "name": "win 与比分不一致被拒绝（422）",
+      "ok": true,
+      "detail": "42201"
+    },
+    {
+      "name": "重算积分榜生成 2 行",
+      "ok": true,
+      "detail": "{'count': 2, 'rows': 2}"
+    },
+    {
+      "name": "冠军为 athlete01 且 2 分，亚军 1 分",
+      "ok": true,
+      "detail": "{'r1': 4, 'p1': 2, 'r2': 5, 'p2': 1}"
+    },
+    {
+      "name": "榜单展示 1 胜 0 负与脱敏姓名",
+      "ok": true,
+      "detail": "运**"
+    },
+    {
+      "name": "工作人员不可发公告（403）",
+      "ok": true,
+      "detail": "40301"
+    },
+    {
+      "name": "公告含手机号被拒绝（422）",
+      "ok": true,
+      "detail": "42201"
+    },
+    {
+      "name": "管理员新建公告（draft）",
+      "ok": true,
+      "detail": "OK"
+    },
+    {
+      "name": "公告发布（published）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "公开公告列表包含新公告",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "name": "统计摘要包含核心指标",
+      "ok": true,
+      "detail": "{'eventCount': 3, 'collegeCount': 3, 'participantCount': 2, 'athleteCount': 3, 'matchCount': 4, 'winCount': 2, 'loseCount': 2, 'walkoverCount': 0}"
+    },
+    {
+      "name": "运动员不可查看用户列表（403）",
+      "ok": true,
+      "detail": "40301"
+    },
+    {
+      "name": "运动员不可查看审计日志（403）",
+      "ok": true,
+      "detail": "40301"
+    },
+    {
+      "name": "管理员可查看审计日志",
+      "ok": true,
+      "detail": "17"
+    },
+    {
+      "name": "新赛事积分榜可公开读取且名次 1/2",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "已结束赛事不可改关键字段（422）",
+      "ok": true,
+      "detail": "42201"
+    }
+  ]
+}

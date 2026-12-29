@@ -21,3 +21,12 @@ Thumbs.db
 tests/_out_v2/
 tests/_out_final/
 tests/_vendor_tmp/
+tests/_out_acceptance/
+tests/_out_probe/
+tests/_out_v3/
+
+# Real-run generated project build artifacts (source is committed)
+generated/**/frontend/node_modules/
+generated/**/frontend/dist/
+generated/**/backend/target/
+generated/**/frontend/preview.log

@@ -168,10 +168,10 @@
     "agents": 13,
     "prompts_ready": 13,
     "aligned": 13,
-    "total_tokens": 61593,
-    "prefix_share": 0.3679,
+    "total_tokens": 61755,
+    "prefix_share": 0.3669,
     "saved_tokens": 20916,
-    "saved_ratio": 0.3396,
+    "saved_ratio": 0.3387,
     "detail": "standard",
     "shared_fields": [
       "name",
@@ -195,7 +195,7 @@
         "prefix_chars": 2073,
         "matches": true,
         "stale": false,
-        "version": 6
+        "version": 9
       },
       {
         "agent_key": "requirements",
@@ -208,7 +208,7 @@
         "prefix_chars": 2073,
         "matches": true,
         "stale": false,
-        "version": 6
+        "version": 9
       },
       {
         "agent_key": "evm",
@@ -221,7 +221,7 @@
         "prefix_chars": 2073,
         "matches": true,
         "stale": false,
-        "version": 6
+        "version": 9
       },
       {
         "agent_key": "diagrams",
@@ -234,7 +234,7 @@
         "prefix_chars": 2073,
         "matches": true,
         "stale": false,
-        "version": 6
+        "version": 9
       },
       {
         "agent_key": "database",
@@ -247,7 +247,7 @@
         "prefix_chars": 2073,
         "matches": true,
         "stale": false,
-        "version": 6
+        "version": 9
       },
       {
         "agent_key": "frontend",
@@ -260,7 +260,7 @@
         "prefix_chars": 2073,
         "matches": true,
         "stale": false,
-        "version": 6
+        "version": 9
       },
       {
         "agent_key": "backend",
@@ -273,7 +273,7 @@
         "prefix_chars": 2073,
         "matches": true,
         "stale": false,
-        "version": 6
+        "version": 9
       },
       {
         "agent_key": "version",
@@ -286,7 +286,7 @@
         "prefix_chars": 2073,
         "matches": true,
         "stale": false,
-        "version": 6
+        "version": 9
       },
       {
         "agent_key": "logging",
@@ -299,7 +299,7 @@
         "prefix_chars": 2073,
         "matches": true,
         "stale": false,
-        "version": 6
+        "version": 9
       },
       {
         "agent_key": "security",
@@ -312,7 +312,7 @@
         "prefix_chars": 2073,
         "matches": true,
         "stale": false,
-        "version": 6
+        "version": 9
       },
       {
         "agent_key": "docs",
@@ -325,7 +325,7 @@
         "prefix_chars": 2073,
         "matches": true,
         "stale": false,
-        "version": 6
+        "version": 9
       },
       {
         "agent_key": "change",
@@ -338,7 +338,7 @@
         "prefix_chars": 2073,
         "matches": true,
         "stale": false,
-        "version": 6
+        "version": 9
       },
       {
         "agent_key": "feedback",
@@ -351,7 +351,7 @@
         "prefix_chars": 2073,
         "matches": true,
         "stale": false,
-        "version": 6
+        "version": 9
       }
     ],
     "expected": {
@@ -560,5 +560,5 @@
     "items": [],
     "suggestions": []
   },
-  "generated_at": "2026-12-28T22:15:01+08:00"
+  "generated_at": "2026-12-29T08:33:42+08:00"
 }

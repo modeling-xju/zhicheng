@@ -1,0 +1,545 @@
+[
+  {
+    "key": "privacy",
+    "model": "deepseek-chat",
+    "provider": "deepseek",
+    "source": "byok",
+    "elapsed_ms": 18866,
+    "wall_ms": 18875,
+    "usage": {
+      "prompt_tokens": 3881,
+      "completion_tokens": 5137,
+      "total_tokens": 9018,
+      "cached_tokens": 3712,
+      "cache_miss_tokens": 169
+    },
+    "chars": 8488,
+    "lines": 154,
+    "tail": "LE-02/05/06）。\n- 给 **A12 论文**：运行维护（日志/导出/备份/密钥脱敏）与风险管理（PII 泄漏/越权/脱敏失效）章节素材。\n\n**待确认假设**：ASM-01 保留期、ASM-02 导出审批、ASM-03 日志留存、ASM-04 学号采集、ASM-05 手机号/邮箱采集（确认人见第 6 节）。"
+  },
+  {
+    "key": "change",
+    "model": "deepseek-chat",
+    "provider": "deepseek",
+    "source": "byok",
+    "elapsed_ms": 19645,
+    "wall_ms": 19656,
+    "usage": {
+      "prompt_tokens": 18171,
+      "completion_tokens": 6727,
+      "total_tokens": 24898,
+      "cached_tokens": 1024,
+      "cache_miss_tokens": 17147
+    },
+    "chars": 11018,
+    "lines": 303,
+    "tail": "`ASM-12-01`：diff 完整文本（旧值/新值均截断，需导出包原文核对）\n- `ASM-12-02`：是否存在返工/补跑（第 3 节未记录）\n- `ASM-12-03`：RTO 具体数值（A10 未给出，暂标 `[假设]` ≤10 分钟）\n- `ASM-12-04`：指导教师（STK-05）通知与参与频次待确认"
+  },
+  {
+    "key": "feedback",
+    "model": "deepseek-chat",
+    "provider": "deepseek",
+    "source": "byok",
+    "elapsed_ms": 14525,
+    "wall_ms": 14535,
+    "usage": {
+      "prompt_tokens": 6204,
+      "completion_tokens": 4682,
+      "total_tokens": 10886,
+      "cached_tokens": 1024,
+      "cache_miss_tokens": 5180
+    },
+    "chars": 7757,
+    "lines": 249,
+    "tail": "阈值 | 防过拟合 |\n| ASM-13-04 | 试点 Agent 选择规则可落地 | 迭代计划 |\n| ASM-12-01 | CHG-0006 diff 完整文本待项目档案导出包确认 | 变更闭环 |\n\n> 本提示词为闭环终点，无下游提示词；输出回填项目档案，应用优化后触发全链路重生成，如需回退可在版本历史恢复。"
+  },
+  {
+    "key": "requirements",
+    "model": "deepseek-chat",
+    "provider": "deepseek",
+    "source": "byok",
+    "elapsed_ms": 25015,
+    "wall_ms": 25024,
+    "usage": {
+      "prompt_tokens": 9042,
+      "completion_tokens": 7466,
+      "total_tokens": 16508,
+      "cached_tokens": 8832
+    },
+    "rounds": [
+      {
+        "round": 1,
+        "elapsed_ms": 25015,
+        "usage": {
+          "prompt_tokens": 9042,
+          "completion_tokens": 7466,
+          "total_tokens": 16508,
+          "cached_tokens": 8832,
+          "cache_miss_tokens": 210
+        },
+        "chars": 12480,
+        "out": 7466
+      }
+    ],
+    "chars": 12480,
+    "lines": 231,
+    "tail": " **A12 变更感知**：本需求基线（第 3/6/7 节）作为变更影响判断依据。\n\n**待确认假设**：ASM-06 积分规则、ASM-07 性能目标、ASM-08 容量并发、ASM-09 赛制、ASM-10 报名方式、ASM-11 导出审批、ASM-12 数据保留、ASM-13 评阅只读（确认人见第 7.4 节）。"
+  },
+  {
+    "key": "evm",
+    "model": "deepseek-chat",
+    "provider": "deepseek",
+    "source": "byok",
+    "elapsed_ms": 34653,
+    "wall_ms": 34686,
+    "usage": {
+      "prompt_tokens": 41706,
+      "completion_tokens": 9373,
+      "total_tokens": 51079,
+      "cached_tokens": 41344
+    },
+    "rounds": [
+      {
+        "round": 1,
+        "elapsed_ms": 28840,
+        "usage": {
+          "prompt_tokens": 16819,
+          "completion_tokens": 8000,
+          "total_tokens": 24819,
+          "cached_tokens": 16640,
+          "cache_miss_tokens": 179
+        },
+        "chars": 13277,
+        "out": 8000
+      },
+      {
+        "round": 2,
+        "elapsed_ms": 5813,
+        "usage": {
+          "prompt_tokens": 24887,
+          "completion_tokens": 1373,
+          "total_tokens": 26260,
+          "cached_tokens": 24704,
+          "cache_miss_tokens": 183
+        },
+        "chars": 2227,
+        "out": 1373
+      }
+    ],
+    "chars": 15504,
+    "lines": 323,
+    "tail": "G-CTRL 流程、基线重生成链（A02→A03→A04→A05→A06/A07→A08–A12）、ACTION-01~06 触发口径。\n\n**待确认假设**：ASM-A03-01~08（负责人、W1 起始日、评阅只读、预算与上限、完成度口径、纠偏阈值、成本单位），确认人见 9.2；Q-A03-01~05 见 9.3。"
+  },
+  {
+    "key": "diagrams",
+    "model": "deepseek-chat",
+    "provider": "deepseek",
+    "source": "byok",
+    "elapsed_ms": 36578,
+    "wall_ms": 36606,
+    "usage": {
+      "prompt_tokens": 60016,
+      "completion_tokens": 12710,
+      "total_tokens": 72726,
+      "cached_tokens": 42880
+    },
+    "rounds": [
+      {
+        "round": 1,
+        "elapsed_ms": 21804,
+        "usage": {
+          "prompt_tokens": 25974,
+          "completion_tokens": 8000,
+          "total_tokens": 33974,
+          "cached_tokens": 9088,
+          "cache_miss_tokens": 16886
+        },
+        "chars": 16638,
+        "out": 8000
+      },
+      {
+        "round": 2,
+        "elapsed_ms": 14774,
+        "usage": {
+          "prompt_tokens": 34042,
+          "completion_tokens": 4710,
+          "total_tokens": 38752,
+          "cached_tokens": 33792,
+          "cache_miss_tokens": 250
+        },
+        "chars": 8118,
+        "out": 4710
+      }
+    ],
+    "chars": 24756,
+    "lines": 690,
+    "tail": " 一致性核对表（第 7 节）。\n- 给 **A12 变更感知**：图纸基线（M1~M5、7 实体、UC-01~17）。\n\n**待确认假设**：ASM-A04-01~07（表名、接口路径、评阅角色、模块归组、UC-17 编号、积分规则参数、报名唯一约束），确认人见第 9.3 节；Q-A04-01~04 见第 9.3 节。"
+  },
+  {
+    "key": "database",
+    "model": "deepseek-chat",
+    "provider": "deepseek",
+    "source": "byok",
+    "elapsed_ms": 55472,
+    "wall_ms": 55515,
+    "usage": {
+      "prompt_tokens": 112598,
+      "completion_tokens": 22281,
+      "total_tokens": 134879,
+      "cached_tokens": 111104
+    },
+    "rounds": [
+      {
+        "round": 1,
+        "elapsed_ms": 18429,
+        "usage": {
+          "prompt_tokens": 29464,
+          "completion_tokens": 8000,
+          "total_tokens": 37464,
+          "cached_tokens": 29312,
+          "cache_miss_tokens": 152
+        },
+        "chars": 21016,
+        "out": 8000
+      },
+      {
+        "round": 2,
+        "elapsed_ms": 19161,
+        "usage": {
+          "prompt_tokens": 37532,
+          "completion_tokens": 8000,
+          "total_tokens": 45532,
+          "cached_tokens": 37376,
+          "cache_miss_tokens": 156
+        },
+        "chars": 23338,
+        "out": 8000
+      },
+      {
+        "round": 3,
+        "elapsed_ms": 17882,
+        "usage": {
+          "prompt_tokens": 45602,
+          "completion_tokens": 6281,
+          "total_tokens": 51883,
+          "cached_tokens": 44416,
+          "cache_miss_tokens": 1186
+        },
+        "chars": 12924,
+        "out": 6281
+      }
+    ],
+    "chars": 57278,
+    "lines": 1132,
+    "tail": "、ER 图、迁移与备份说明（第 1/6 节）。\n- 给 **A12 变更感知**：表结构/迁移基线（第 2/6 节）。\n\n**待确认假设**：ASM-A05-01~07（状态枚举、辅助表、积分默认值、慢查询阈值、RPO/RTO、敏感字段可空、赛制枚举），确认人见第 9.4 节；Q-A05-01~04 见第 9.4 节。"
+  },
+  {
+    "key": "frontend",
+    "model": "deepseek-chat",
+    "provider": "deepseek",
+    "source": "byok",
+    "elapsed_ms": 53801,
+    "wall_ms": 53839,
+    "usage": {
+      "prompt_tokens": 179598,
+      "completion_tokens": 21383,
+      "total_tokens": 200981,
+      "cached_tokens": 131072
+    },
+    "rounds": [
+      {
+        "round": 1,
+        "elapsed_ms": 20769,
+        "usage": {
+          "prompt_tokens": 51798,
+          "completion_tokens": 8000,
+          "total_tokens": 59798,
+          "cached_tokens": 9216,
+          "cache_miss_tokens": 42582
+        },
+        "chars": 18703,
+        "out": 8000
+      },
+      {
+        "round": 2,
+        "elapsed_ms": 19352,
+        "usage": {
+          "prompt_tokens": 59866,
+          "completion_tokens": 8000,
+          "total_tokens": 67866,
+          "cached_tokens": 54144,
+          "cache_miss_tokens": 5722
+        },
+        "chars": 20929,
+        "out": 8000
+      },
+      {
+        "round": 3,
+        "elapsed_ms": 13680,
+        "usage": {
+          "prompt_tokens": 67934,
+          "completion_tokens": 5383,
+          "total_tokens": 73317,
+          "cached_tokens": 67712,
+          "cache_miss_tokens": 222
+        },
+        "chars": 14975,
+        "out": 5383
+      }
+    ],
+    "chars": 54607,
+    "lines": 1287,
+    "tail": "e.info` | A09 / A07 | 影响日志采集 |\n\n**待确认项**：Q-A06-01 路由模式（history/hash）；Q-A06-02 令牌持久化策略；Q-A06-03 导出入口是否本期实现；Q-A06-04 埋点上报接口；Q-A06-05 后端 SPA fallback 实现方式（确认人见上表）。"
+  },
+  {
+    "key": "backend",
+    "model": "deepseek-chat",
+    "provider": "deepseek",
+    "source": "byok",
+    "elapsed_ms": 102319,
+    "wall_ms": 102377,
+    "usage": {
+      "prompt_tokens": 446420,
+      "completion_tokens": 38766,
+      "total_tokens": 485186,
+      "cached_tokens": 381056
+    },
+    "rounds": [
+      {
+        "round": 1,
+        "elapsed_ms": 23852,
+        "usage": {
+          "prompt_tokens": 73148,
+          "completion_tokens": 8000,
+          "total_tokens": 81148,
+          "cached_tokens": 9216,
+          "cache_miss_tokens": 63932
+        },
+        "chars": 17549,
+        "out": 8000
+      },
+      {
+        "round": 2,
+        "elapsed_ms": 19611,
+        "usage": {
+          "prompt_tokens": 81216,
+          "completion_tokens": 8000,
+          "total_tokens": 89216,
+          "cached_tokens": 81024,
+          "cache_miss_tokens": 192
+        },
+        "chars": 26431,
+        "out": 8000
+      },
+      {
+        "round": 3,
+        "elapsed_ms": 21138,
+        "usage": {
+          "prompt_tokens": 89284,
+          "completion_tokens": 8000,
+          "total_tokens": 97284,
+          "cached_tokens": 88448,
+          "cache_miss_tokens": 836
+        },
+        "chars": 28750,
+        "out": 8000
+      },
+      {
+        "round": 4,
+        "elapsed_ms": 20016,
+        "usage": {
+          "prompt_tokens": 97352,
+          "completion_tokens": 8000,
+          "total_tokens": 105352,
+          "cached_tokens": 97152,
+          "cache_miss_tokens": 200
+        },
+        "chars": 30327,
+        "out": 8000
+      },
+      {
+        "round": 5,
+        "elapsed_ms": 17702,
+        "usage": {
+          "prompt_tokens": 105420,
+          "completion_tokens": 6766,
+          "total_tokens": 112186,
+          "cached_tokens": 105216,
+          "cache_miss_tokens": 204
+        },
+        "chars": 19630,
+        "out": 6766
+      }
+    ],
+    "chars": 122687,
+    "lines": 3107,
+    "tail": "）、表结构/迁移基线（第 5.4 节）、角色权限基线（第 3.2 节）。\n\n**待确认假设**：ASM-A07-01~12（令牌 TTL、登录限流、幂等缓存、时区、导出范围、审计事务、死锁策略、同分排序、内存幂等、评阅角色、口令强度、staff 赛事范围），确认人见第 12 节；Q-A07-01~05 见第 12 节。"
+  },
+  {
+    "key": "version",
+    "model": "deepseek-chat",
+    "provider": "deepseek",
+    "source": "byok",
+    "elapsed_ms": 25253,
+    "wall_ms": 25263,
+    "usage": {
+      "prompt_tokens": 13078,
+      "completion_tokens": 7608,
+      "total_tokens": 20686,
+      "cached_tokens": 5504
+    },
+    "rounds": [
+      {
+        "round": 1,
+        "elapsed_ms": 25253,
+        "usage": {
+          "prompt_tokens": 13078,
+          "completion_tokens": 7608,
+          "total_tokens": 20686,
+          "cached_tokens": 5504,
+          "cache_miss_tokens": 7574
+        },
+        "chars": 14337,
+        "out": 7608
+      }
+    ],
+    "chars": 14337,
+    "lines": 411,
+    "tail": " A12：读取版本基线与发布批次，变更时按本流程发起重生成、发布与回滚。\n- 本环节产物：`BRANCH`、`COMMIT`、`REL`、`ROLLBACK`、`SYNC`、证据清单、假设清单（ASM-A08-01~05）。\n\n**待确认假设**：ASM-A08-01~05（见第 8 节），确认后更新本文件并同步下游。"
+  },
+  {
+    "key": "logging",
+    "model": "deepseek-chat",
+    "provider": "deepseek",
+    "source": "byok",
+    "elapsed_ms": 43331,
+    "wall_ms": 43355,
+    "usage": {
+      "prompt_tokens": 36216,
+      "completion_tokens": 12171,
+      "total_tokens": 48387,
+      "cached_tokens": 27136
+    },
+    "rounds": [
+      {
+        "round": 1,
+        "elapsed_ms": 27874,
+        "usage": {
+          "prompt_tokens": 14074,
+          "completion_tokens": 8000,
+          "total_tokens": 22074,
+          "cached_tokens": 5248,
+          "cache_miss_tokens": 8826
+        },
+        "chars": 16097,
+        "out": 8000
+      },
+      {
+        "round": 2,
+        "elapsed_ms": 15457,
+        "usage": {
+          "prompt_tokens": 22142,
+          "completion_tokens": 4171,
+          "total_tokens": 26313,
+          "cached_tokens": 21888,
+          "cache_miss_tokens": 254
+        },
+        "chars": 7435,
+        "out": 4171
+      }
+    ],
+    "chars": 23532,
+    "lines": 374,
+    "tail": "录失败线索、脱敏断言与 TC-LOG-01~10；交 A11 的输入为第 1/3/5/6 节（日志规范、脱敏采样、告警表、Runbook）；交 A12 的基线为事件名与字段清单；交 A08 的同步项为发布/回滚检查清单三项。待确认假设 `ASM-A09-01~06` 见第 9 节。`[TRACE][SE-MAINT]`"
+  },
+  {
+    "key": "security",
+    "model": "deepseek-chat",
+    "provider": "deepseek",
+    "source": "byok",
+    "elapsed_ms": 35752,
+    "wall_ms": 35772,
+    "usage": {
+      "prompt_tokens": 38958,
+      "completion_tokens": 10923,
+      "total_tokens": 49881,
+      "cached_tokens": 28544
+    },
+    "rounds": [
+      {
+        "round": 1,
+        "elapsed_ms": 26594,
+        "usage": {
+          "prompt_tokens": 15445,
+          "completion_tokens": 8000,
+          "total_tokens": 23445,
+          "cached_tokens": 5248,
+          "cache_miss_tokens": 10197
+        },
+        "chars": 14675,
+        "out": 8000
+      },
+      {
+        "round": 2,
+        "elapsed_ms": 9158,
+        "usage": {
+          "prompt_tokens": 23513,
+          "completion_tokens": 2923,
+          "total_tokens": 26436,
+          "cached_tokens": 23296,
+          "cache_miss_tokens": 217
+        },
+        "chars": 5017,
+        "out": 2923
+      }
+    ],
+    "chars": 19692,
+    "lines": 393,
+    "tail": "4dbe1a`、A07 `28bf0ba6`、A08 `e90b4638`、A09 `774c9832`。\n\n**待确认假设**：ASM-A10-01~09（见第 8 节），其中 ASM-A10-01（HTTP 明文）、ASM-A10-03（备份加密）、ASM-A10-07（签署人）影响门禁判定，需在 W11 前确认。"
+  },
+  {
+    "key": "docs",
+    "model": "deepseek-chat",
+    "provider": "deepseek",
+    "source": "byok",
+    "elapsed_ms": 29401,
+    "wall_ms": 29424,
+    "usage": {
+      "prompt_tokens": 41214,
+      "completion_tokens": 9506,
+      "total_tokens": 50720,
+      "cached_tokens": 29696
+    },
+    "rounds": [
+      {
+        "round": 1,
+        "elapsed_ms": 24099,
+        "usage": {
+          "prompt_tokens": 16573,
+          "completion_tokens": 8000,
+          "total_tokens": 24573,
+          "cached_tokens": 5248,
+          "cache_miss_tokens": 11325
+        },
+        "chars": 13667,
+        "out": 8000
+      },
+      {
+        "round": 2,
+        "elapsed_ms": 5302,
+        "usage": {
+          "prompt_tokens": 24641,
+          "completion_tokens": 1506,
+          "total_tokens": 26147,
+          "cached_tokens": 24448,
+          "cache_miss_tokens": 193
+        },
+        "chars": 2520,
+        "out": 1506
+      }
+    ],
+    "chars": 16187,
+    "lines": 261,
+    "tail": "3 反馈迭代** 读取文档基线/追溯矩阵/验收与复盘素材。变更后由变更流程触发文档包同步，并与 A08 版本/回滚、A09 运维、A10 证据对齐。\n6. **待确认假设**：ASM-A11-01~05（评阅教师只读角色、课程负责人合规否决权、目录树以实际仓库为准、本机无 CI、缺陷记录本地维护），确认人见第 7 节。"
+  }
+]

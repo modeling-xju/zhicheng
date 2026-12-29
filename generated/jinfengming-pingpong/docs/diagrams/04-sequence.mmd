@@ -1,0 +1,48 @@
+sequenceDiagram
+    autonumber
+    %% ===== D4 顺序图 · 场景：高校信息管理（新增高校） =====
+    participant ADM as 系统管理员
+    participant FE as 前端（Vue 3）
+    participant BE as 后端（Java · Spring Boot 3）
+    participant SVC as 业务服务（高校信息管理）
+    participant DB as MySQL 8.0
+    participant LOG as 日志/审计
+
+    ADM->>FE: 打开高校信息管理页，填写高校名称/代码/地区
+    FE->>FE: 前端表单校验（非空、格式）
+    FE->>BE: POST /api/colleges（携带会话令牌）
+    BE->>BE: 校验会话令牌（短时效）
+    BE->>BE: 角色与数据范围鉴权（仅系统管理员可写）
+    BE->>SVC: 调用高校信息维护服务
+    SVC->>SVC: 入参校验（名称/代码/地区非空）
+    SVC->>DB: 查询高校代码是否已存在
+    DB-->>SVC: 返回查询结果
+
+    alt 校验通过且代码唯一
+        SVC->>DB: 开启事务，插入高校记录
+        DB-->>SVC: 返回主键
+        SVC->>LOG: 写入审计日志（操作人 u***01、动作=新增高校、对象=高校代码）
+        LOG-->>SVC: 审计写入成功
+        SVC-->>BE: 返回成功结果
+        BE-->>FE: 200 成功（返回高校业务编号）
+        FE-->>ADM: 提示“新增成功”，刷新列表
+    else 代码重复
+        SVC-->>BE: 返回业务异常（高校代码已存在）
+        BE->>LOG: 写入审计日志（动作=新增高校失败、原因=代码重复）
+        BE-->>FE: 400 业务错误（统一错误码）
+        FE-->>ADM: 提示“高校代码已存在，请修改”
+    else 无权限或令牌失效
+        BE->>LOG: 写入审计日志（动作=越权访问、对象=高校信息管理）
+        BE-->>FE: 401/403 统一错误响应
+        FE-->>ADM: 提示“无权限或登录已失效”，跳转登录页
+    else 数据库异常
+        SVC->>DB: 事务回滚
+        DB-->>SVC: 回滚完成
+        SVC-->>BE: 抛出系统异常（不回显敏感栈）
+        BE->>LOG: 写入审计日志（动作=新增高校异常、原因=系统异常）
+        BE-->>FE: 500 统一错误响应
+        FE-->>ADM: 提示“系统繁忙，请稍后重试”
+    end
+
+    Note over FE,BE: 脱敏要求：响应与日志中姓名掩码 王**、账号掩码 u***01；<br/>禁止出现口令、令牌明文与真实联系方式
+    Note over DB,LOG: 审计日志仅记录操作人掩码、动作、时间、对象；<br/>不含 L3 明文（A01 RULE-03/05）

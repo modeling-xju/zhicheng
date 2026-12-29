@@ -134,7 +134,7 @@
 
 ## 运行信息（不参与缓存）
 
-- 版本 v6 ｜ 生成 2026-12-28T22:15:00+08:00 ｜ 标准档 ｜ 预算 ≤5000 tokens ｜ 元数据 v2 ｜ 缓存键 `zc1:ZC-2608:4e40585b28` ｜ 前缀 1743 tokens
+- 版本 v9 ｜ 生成 2026-12-29T08:33:42+08:00 ｜ 标准档 ｜ 预算 ≤5000 tokens ｜ 元数据 v2 ｜ 缓存键 `zc1:ZC-2608:4e40585b28` ｜ 前缀 1743 tokens
 - 指纹 `ZC-2608 / A01 / a0ea8254`；用法：整段复制；先上游或粘贴上游产物；指纹不符请停止。
 
-<!-- ZC-BIND project=p_4c4cdc059213 code=ZC-2608 agent=privacy ctx=a0ea8254a11786879ad8c9e2adfed6891a7eabb37e05336d9bd2875cc32dbc4d meta=v2 prompt=v6 -->
+<!-- ZC-BIND project=p_4c4cdc059213 code=ZC-2608 agent=privacy ctx=a0ea8254a11786879ad8c9e2adfed6891a7eabb37e05336d9bd2875cc32dbc4d meta=v2 prompt=v9 -->

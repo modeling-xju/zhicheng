@@ -64,17 +64,17 @@
 
 | 上游 Agent | 本提示词需复用的内容 | 当前版本 |
 | --- | --- | --- |
-| A02 需求立项 Agent | 业务规则、数据实体、权限与接口范围 | v6 |
-| A04 图纸生成 Agent | 模块/架构划分、实体关系与调用时序 | v6 |
-| A05 数据库设计 Agent | 表结构、字段类型、索引、事务边界与迁移回滚脚本 | v6 |
-| A06 前端开发 Agent | 页面/API 需求清单、字段与状态契约、交互时序（后端定稿并回写差异） | v6 |
+| A02 需求立项 Agent | 业务规则、数据实体、权限与接口范围 | v9 |
+| A04 图纸生成 Agent | 模块/架构划分、实体关系与调用时序 | v9 |
+| A05 数据库设计 Agent | 表结构、字段类型、索引、事务边界与迁移回滚脚本 | v9 |
+| A06 前端开发 Agent | 页面/API 需求清单、字段与状态契约、交互时序（后端定稿并回写差异） | v9 |
 
 > 执行前先读取以上上游输出；若某上游尚未生成，请先完成上游。若上游与当前上下文冲突，以本提示词的项目上下文与硬约束为准，并把冲突写入假设清单。
 
 ## 4. 本阶段任务
 
 1. **`[DIFF-API]`** 逐项核对 A06 `[API-REQ]`（含 `[待后端确认]`），输出 **DIFF-API** 表（A06 项、采纳/修改/新增、理由与影响）；修改项写清字段/路径变化；定稿为唯一契约交 A08/A09/A11。
-2. **REST/OpenAPI**：按实体 `高校、用户、赛事、报名、比赛成绩、积分排名、公告` 出资源、方法、`/api/...`、请求/响应 schema、状态码与示例；统一响应 `{code,message,data,traceId}`、错误码表（400/401/403/404/409/422/429/500）、分页/筛选/排序白名单、`Idempotency-Key`、OpenAPI 3.1 片段（`docs/openapi.yaml`）。
+2. **REST/OpenAPI**：按实体 `高校、用户、赛事、报名、比赛成绩、积分排名、公告` 出资源、方法、`/api/...`、请求/响应 schema、状态码与示例；统一响应 `{code,message,data,traceId}`、错误码表（400/401/403/404/409/422/429/500）、**列表统一分页 `data.{list,total,page,pageSize}`；成绩列表/详情响应须含 `player`/`opponent`（registrationId、registrationNo、realNameMasked、collegeName）供 A06 展示**、分页/筛选/排序白名单、`Idempotency-Key`、OpenAPI 3.1 片段（`docs/openapi.yaml`）。
 3. **鉴权/RBAC**：登录/会话（HttpOnly Cookie+CSRF 或 Bearer）、角色（系统管理员、赛事工作人员、普通用户（运动员），以 A02 权限/用例为准）→权限矩阵；资源归属/非本人或非负责赛事越权 403；401；敏感操作审计。
 4. **分层与目录**：`controller/` → `service/` → `mapper/`（repository）→ `entity/` + `dto/`；`config/`、`exception/`、`filter/`；handler 不写 SQL，service 管规则/事务，repo 管 SQL；目录含 `src/main/java/.../{controller,service,mapper,entity,dto,config,exception,filter}/`、`src/main/resources/{application.yml,db/migration/}`、`src/test/`；依赖单向。
 5. **事务对齐 A05**：表/字段/约束/索引与 ER 一致；一用例一事务；并发 `@Transactional` + `SELECT ... FOR UPDATE` / 唯一索引 / 乐观锁 `version`；MySQL：InnoDB 事务 + 唯一索引/`SELECT ... FOR UPDATE` + `EXPLAIN` 复核索引；约束落 DB；迁移交 A08。
@@ -145,7 +145,7 @@ A08 依据契约与迁移安排发布/回滚；A09 对齐 traceId/日志字段�
 
 ## 运行信息（不参与缓存）
 
-- 版本 v6 ｜ 生成 2026-12-28T22:15:00+08:00 ｜ 标准档 ｜ 预算 ≤5000 tokens ｜ 元数据 v2 ｜ 缓存键 `zc1:ZC-2608:4e40585b28` ｜ 前缀 1743 tokens
-- 指纹 `ZC-2608 / A07 / 28bf0ba6`；用法：整段复制；先上游或粘贴上游产物；指纹不符请停止。
+- 版本 v9 ｜ 生成 2026-12-29T08:33:42+08:00 ｜ 标准档 ｜ 预算 ≤5000 tokens ｜ 元数据 v2 ｜ 缓存键 `zc1:ZC-2608:4e40585b28` ｜ 前缀 1743 tokens
+- 指纹 `ZC-2608 / A07 / 478ce4c2`；用法：整段复制；先上游或粘贴上游产物；指纹不符请停止。
 
-<!-- ZC-BIND project=p_4c4cdc059213 code=ZC-2608 agent=backend ctx=28bf0ba6d44644bfd6c0a4d21adf23e6646ef4baacb6d163209f86a4e456d283 meta=v2 prompt=v6 -->
+<!-- ZC-BIND project=p_4c4cdc059213 code=ZC-2608 agent=backend ctx=478ce4c2289cffb66c117a605dd095bdf385f31ab327eac38bb0cd1255391470 meta=v2 prompt=v9 -->

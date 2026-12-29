@@ -1,0 +1,88 @@
+erDiagram
+    %% ===== D5 概念 ER 图 · 7 实体 =====
+    %% 属性英文 snake_case，PK/FK/UK 标注；未声明唯一约束不臆造
+
+    "高校" {
+        bigint id PK "主键"
+        varchar name "高校名称"
+        varchar code UK "高校代码（唯一）"
+        varchar region "所在地区"
+        varchar status "状态"
+        datetime created_at "创建时间"
+    }
+
+    "用户" {
+        bigint id PK "主键"
+        varchar username UK "登录账号（唯一）"
+        varchar password_hash "口令哈希（BCrypt）"
+        varchar real_name "姓名（掩码展示）"
+        varchar role "角色：管理员/工作人员/运动员"
+        varchar phone "手机号（掩码，可选）"
+        varchar email "邮箱（掩码，可选）"
+        varchar student_no "学号（虚构，可选）"
+        bigint college_id FK "所属高校"
+        varchar status "状态"
+        datetime created_at "创建时间"
+    }
+
+    "赛事" {
+        bigint id PK "主键"
+        varchar name "赛事名称"
+        datetime start_time "开始时间"
+        datetime end_time "结束时间"
+        varchar location "地点"
+        varchar format "赛制"
+        varchar status "状态：草稿/报名中/进行中/已结束"
+        bigint college_id FK "主办高校"
+        datetime created_at "创建时间"
+    }
+
+    "报名" {
+        bigint id PK "主键"
+        bigint event_id FK "赛事"
+        bigint user_id FK "用户"
+        varchar status "状态：待审核/已通过/已取消"
+        datetime created_at "创建时间"
+    }
+
+    "比赛成绩" {
+        bigint id PK "主键"
+        bigint registration_id FK "报名（对阵方）"
+        bigint event_id FK "赛事"
+        varchar round "轮次"
+        int score_a "比分A"
+        int score_b "比分B"
+        varchar result "胜负"
+        datetime created_at "创建时间"
+    }
+
+    "积分排名" {
+        bigint id PK "主键"
+        bigint event_id FK "赛事"
+        bigint user_id FK "用户"
+        int points "积分"
+        int rank_no "排名"
+        varchar rule_version "规则版本"
+        datetime created_at "创建时间"
+    }
+
+    "公告" {
+        bigint id PK "主键"
+        bigint event_id FK "赛事"
+        varchar title "标题"
+        text content "正文"
+        varchar status "状态：已发布/已下架"
+        datetime published_at "发布时间"
+        datetime created_at "创建时间"
+    }
+
+    %% ===== 关系与基数 =====
+    "高校" ||--o{ "赛事" : "主办 1—N"
+    "高校" ||--o{ "用户" : "所属 1—N"
+    "赛事" ||--o{ "报名" : "包含 1—N"
+    "用户" ||--o{ "报名" : "提交 1—N"
+    "报名" ||--o| "比赛成绩" : "对应 1—0..1"
+    "赛事" ||--o{ "比赛成绩" : "包含 1—N"
+    "赛事" ||--o{ "积分排名" : "产生 1—N"
+    "用户" ||--o{ "积分排名" : "获得 1—N"
+    "赛事" ||--o{ "公告" : "发布 1—N"

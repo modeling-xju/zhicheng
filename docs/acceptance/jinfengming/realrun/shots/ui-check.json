@@ -1,0 +1,223 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "at": "2026-12-29T00:03:20.257Z",
+  "results": [
+    {
+      "role": "admin",
+      "route": "/login",
+      "h1": "",
+      "rows": 0,
+      "cards": 0,
+      "newIssues": []
+    },
+    {
+      "role": "admin",
+      "route": "/events",
+      "h1": "赛事管理",
+      "rows": 0,
+      "cards": 3,
+      "newIssues": []
+    },
+    {
+      "role": "admin",
+      "route": "/registrations",
+      "h1": "报名管理",
+      "rows": 1,
+      "cards": 2,
+      "newIssues": []
+    },
+    {
+      "role": "admin",
+      "route": "/results",
+      "h1": "比赛成绩",
+      "rows": 2,
+      "cards": 1,
+      "newIssues": []
+    },
+    {
+      "role": "admin",
+      "route": "/rankings",
+      "h1": "积分排名",
+      "rows": 2,
+      "cards": 3,
+      "newIssues": []
+    },
+    {
+      "role": "admin",
+      "route": "/announcements",
+      "h1": "赛事公告",
+      "rows": 0,
+      "cards": 1,
+      "newIssues": []
+    },
+    {
+      "role": "admin",
+      "route": "/statistics",
+      "h1": "数据统计",
+      "rows": 3,
+      "cards": 2,
+      "newIssues": []
+    },
+    {
+      "role": "admin",
+      "route": "/colleges",
+      "h1": "高校信息",
+      "rows": 3,
+      "cards": 1,
+      "newIssues": []
+    },
+    {
+      "role": "admin",
+      "route": "/users",
+      "h1": "用户管理",
+      "rows": 6,
+      "cards": 1,
+      "newIssues": []
+    },
+    {
+      "role": "admin",
+      "route": "/point-rules",
+      "h1": "积分规则",
+      "rows": 1,
+      "cards": 2,
+      "newIssues": []
+    },
+    {
+      "role": "admin",
+      "route": "/audit-logs",
+      "h1": "审计日志",
+      "rows": 11,
+      "cards": 1,
+      "newIssues": []
+    },
+    {
+      "role": "admin",
+      "route": "/profile",
+      "h1": "个人中心",
+      "rows": 0,
+      "cards": 3,
+      "newIssues": []
+    },
+    {
+      "role": "staff",
+      "route": "/events",
+      "h1": "赛事管理",
+      "rows": 0,
+      "cards": 3,
+      "newIssues": []
+    },
+    {
+      "role": "staff",
+      "route": "/registrations",
+      "h1": "报名管理",
+      "rows": 1,
+      "cards": 2,
+      "newIssues": []
+    },
+    {
+      "role": "staff",
+      "route": "/results",
+      "h1": "比赛成绩",
+      "rows": 2,
+      "cards": 1,
+      "newIssues": []
+    },
+    {
+      "role": "staff",
+      "route": "/rankings",
+      "h1": "积分排名",
+      "rows": 2,
+      "cards": 3,
+      "newIssues": []
+    },
+    {
+      "role": "staff",
+      "route": "/users (denied)",
+      "h1": "把每一场比赛，安排得明明白白。",
+      "rows": 0,
+      "cards": 0,
+      "newIssues": []
+    },
+    {
+      "role": "athlete",
+      "route": "/events",
+      "h1": "赛事管理",
+      "rows": 0,
+      "cards": 3,
+      "newIssues": []
+    },
+    {
+      "role": "athlete",
+      "route": "/registrations",
+      "h1": "报名管理",
+      "rows": 1,
+      "cards": 2,
+      "newIssues": []
+    },
+    {
+      "role": "athlete",
+      "route": "/rankings",
+      "h1": "积分排名",
+      "rows": 2,
+      "cards": 3,
+      "newIssues": []
+    },
+    {
+      "role": "athlete",
+      "route": "/statistics",
+      "h1": "数据统计",
+      "rows": 3,
+      "cards": 2,
+      "newIssues": []
+    },
+    {
+      "role": "athlete",
+      "route": "/profile",
+      "h1": "个人中心",
+      "rows": 0,
+      "cards": 3,
+      "newIssues": []
+    },
+    {
+      "role": "public",
+      "route": "/events",
+      "h1": "赛事管理",
+      "rows": 0,
+      "cards": 3,
+      "newIssues": []
+    },
+    {
+      "role": "public",
+      "route": "/rankings",
+      "h1": "积分排名",
+      "rows": 2,
+      "cards": 3,
+      "newIssues": []
+    },
+    {
+      "role": "public",
+      "route": "/announcements",
+      "h1": "赛事公告",
+      "rows": 0,
+      "cards": 1,
+      "newIssues": []
+    },
+    {
+      "role": "public",
+      "route": "/statistics",
+      "h1": "数据统计",
+      "rows": 3,
+      "cards": 2,
+      "newIssues": []
+    },
+    {
+      "role": "public",
+      "route": "/login",
+      "h1": "让每一场比赛， 都有据可循。",
+      "rows": 0,
+      "cards": 0,
+      "newIssues": []
+    }
+  ],
+  "issues": []
+}

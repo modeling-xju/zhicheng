@@ -5,7 +5,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 BASE = "http://127.0.0.1:8787"
 PID = "p_4c4cdc059213"
 KEYS = ["privacy", "requirements", "evm", "diagrams", "database", "frontend", "backend",

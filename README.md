@@ -1,7 +1,7 @@
 # 智程提示词工坊
 
-> **把「用 AI 做项目」的固定流程，变成一次填档案、十三道工序、一套可交付提示词；V3 再往前一步：有账号、有社区、有钱包、能让你的 AI 直接接活；V3.1 让 13 条提示词共用一段可被模型缓存的前缀；V3.2 用真实端到端验收把 13 条提示词修到「真的贴合项目、全部不超预算」。**
-> 软件工程 × 项目管理双标准 · 13 个专属 Agent · 串行流水线与变更/反馈双闭环 · V2 画布 / 运行账本 / 工坊 Agent · **V3：账号与角色、文档导入建档、社区（两栏对照 / Star / Fork）、钱包充值与密钥、AI 同步执行（BYOK / Bridge / MCP）** · **V3.1：提示词缓存命中（共享前缀 + 缓存键 + 执行命中统计与计费折扣）** · **V3.2：真实端到端实测后的提示词质量修复（13/13 100 分 · 三项目 39/39 · 全部 ≤5000 tokens）** · 本地可运行原型
+> **把「用 AI 做项目」的固定流程，变成一次填档案、十三道工序、一套可交付提示词；V3 再往前一步：有账号、有社区、有钱包、能让你的 AI 直接接活；V3.1 让 13 条提示词共用一段可被模型缓存的前缀；V3.2 用真实端到端验收把 13 条提示词修到「真的贴合项目、全部不超预算」；V3.2 追加用真实 DeepSeek 模型驱动这 13 条提示词生成了一套可运行项目，并用真实产物反查提示词与工坊。**
+> 软件工程 × 项目管理双标准 · 13 个专属 Agent · 串行流水线与变更/反馈双闭环 · V2 画布 / 运行账本 / 工坊 Agent · **V3：账号与角色、文档导入建档、社区（两栏对照 / Star / Fork）、钱包充值与密钥、AI 同步执行（BYOK / Bridge / MCP）** · **V3.1：提示词缓存命中（共享前缀 + 缓存键 + 执行命中统计与计费折扣）** · **V3.2：真实端到端实测后的提示词质量修复（13/13 100 分 · 三项目 39/39 · 全部 ≤5000 tokens）** · **V3.2 追加：真实模型生成实验（DeepSeek 真实调用 → 可运行 Vue 3 + Spring Boot + MySQL 8 项目 `generated/jinfengming-pingpong/`）** · 本地可运行原型
 
 ![提示词流水线 · V3.1 共享缓存前缀](docs/screenshots/v31-cache-pipeline-1440.png)
 
@@ -11,15 +11,17 @@
 
 **V3.2 新增（真实端到端验收修复）**：按一份真实的「流程改进」文档完成建档 → 解析 → 13 条提示词 → AI 执行 → 反馈 → 变更 → 复盘全链路，并逐条人工审计、对照三份不同项目。修复 6 类 P0：跨项目校验误报（约束里的「不要读写 ZC-2604/2605」被当成串项）、文档解析取反/吞星号/AC 被截断/TCPI 除零、以及通用模板串戏（电商字段、ER 仅 2 表、表名截断、A04 引用不存在的"平台草稿"、A10/A11 字面 `\n`、A13 占位符）；新增 `Python 标准库` 与 `本地运行` 技术栈；A02 补齐验收与 `raw_notes`，A03 呈现 AC>BAC 与 TCPI N/A，A13 证据源改为缺陷/评测/评分卡。**改进前 0/13 条 100 分、10 条超 5000；改进后 13/13 条 100 分、全部 4,558–4,992 tokens，三项目 39/39 通过；测试 507；V3 E2E 147/147、V3.1 E2E 55/55。** 完整实测报告、逐条审计、P0/P1/P2 清单与原始证据见 [`docs/acceptance/REPORT.md`](docs/acceptance/REPORT.md)、[`docs/acceptance/PRIORITIES.md`](docs/acceptance/PRIORITIES.md)。
 
-**金凤鸣开题报告实测（V3.2 追加验收）**：以真实开题报告（旧版 `.doc` 伪装 `.docx`）为输入完成 文档导入 → 解析（22 字段：13 自动 + 9 假设；3 处 PII 识别并脱敏）→ 建档 `ZC-2608` → 13 条提示词全链路。修复带单位/`BAC`/`AC` 标签、负向技术栈、脱敏星号、签名噪声、PII 透明报告，以及角色/版本/部署/表映射/预算等 10 类问题；最终 13 条全部通过且 4,280–4,967 tokens（合计 61,593），507 测试 + V3 E2E 147/147 + V3.1 E2E 55/55；`ZC-2604/2605` 未改动。全文与缺口：[`docs/acceptance/jinfengming/REPORT.md`](docs/acceptance/jinfengming/REPORT.md) · 提示词全文 [`PROMPTS-FULL.md`](docs/acceptance/jinfengming/PROMPTS-FULL.md) / [`after/prompts/`](docs/acceptance/jinfengming/after/prompts/)。无真实 LLM Key，仅验证到规则/演示层。
+**金凤鸣开题报告实测（V3.2 追加验收）**：以真实开题报告（旧版 `.doc` 伪装 `.docx`）为输入完成 文档导入 → 解析（22 字段：13 自动 + 9 假设；3 处 PII 识别并脱敏）→ 建档 `ZC-2608` → 13 条提示词全链路。修复带单位/`BAC`/`AC` 标签、负向技术栈、脱敏星号、签名噪声、PII 透明报告，以及角色/版本/部署/表映射/预算等 10 类问题；最终 13 条全部通过且 4,280–4,967 tokens（合计 61,593），507 测试 + V3 E2E 147/147 + V3.1 E2E 55/55；`ZC-2604/2605` 未改动。全文与缺口：[`docs/acceptance/jinfengming/REPORT.md`](docs/acceptance/jinfengming/REPORT.md) · 提示词全文 [`PROMPTS-FULL.md`](docs/acceptance/jinfengming/PROMPTS-FULL.md) / [`after/prompts/`](docs/acceptance/jinfengming/after/prompts/)。第一轮无真实 LLM Key，仅验证到规则/演示层。
+
+**真实模型生成实验（2026-12-29，V3.2 追加）**：用 DB 内已有 BYOK DeepSeek `deepseek-chat` 真实执行 ZC-2608 的 A01–A13（29 轮，1.17M tokens，raw 538k 字符），驱动生成可运行项目 [`generated/jinfengming-pingpong/`](generated/jinfengming-pingpong/)（Vue 3 + Spring Boot 3.3.5 + MySQL 8.0.46；9 表、3 角色、5 模块、`0.1.0`；JUnit 8/8、API 38/38、Playwright 27 visits/0 issues、32 截图）。真实产物暴露 8 类契约偏差，回灌 3 处模板并重生成 v9（13/13 100 分、61,755 tokens）；回归 507 单测、V3 147/147、V3.1 55/55；`ZC-2604/2605` 未变。报告：[`REALRUN-REPORT.md`](generated/jinfengming-pingpong/REALRUN-REPORT.md) · 工坊更新 [`REPORT.md`](docs/acceptance/jinfengming/REPORT.md) §1.5/§11。
 
 **V3 新增**（在 V2 之上）：**账号与角色**（邮箱/手机验证码、密码、微信/QQ 扫码沙箱、admin/user、项目 owner/editor/viewer）；**文档导入建档**（txt/md/docx/doc/pdf；兼容 OLE 伪装的 .docx → 抽取 22 个字段回填表单）；**社区**（提示词 × 项目成果两栏对照、README、Star/Fork、公开/私有、管理员下架）；**钱包与密钥**（充值套餐、沙箱收银台二维码、积分流水、平台 API Key、BYOK Provider Key）；**AI 同步执行**（把提示词交给外部 AI：Bridge API + MCP 7 工具认领/回传，或平台内直接用平台积分 / 自己的 Key / 演示引擎执行）；**管理后台**。V2 的**项目画布、运行账本、工坊 Agent** 与 V1 的确定性 13 Agent 闭环全部保留。
 
 **V2 参考**：画布、运行账本、工坊 Agent 待确认动作卡吸收了 [n8n](https://github.com/n8n-io/n8n) 前端与 Agent 交互的做法——读了什么、吸收什么、刻意不搬什么，逐条记在 [`docs/N8N-NOTES.md`](docs/N8N-NOTES.md)（参考 commit `06cd6372`，只读，未复制代码）。
 
 - 本仓库 = **可运行原型 V3.1**（Python 标准库 + SQLite + 原生 ES Modules 前端；二维码为 vendored 纯 Python 库，PDF 导入用可选 `pypdf`）+ **可直接喂给 AI 的完整开发稿** [`docs/AI-PROMPT.md`](docs/AI-PROMPT.md) 及 V2/V3/V3.1 增量契约。
-- 实测：**507 个自动化测试通过**（14 个测试文件：V1/V2 109 + V3 鉴权 70 / 计费 123 / 社区 40 / 导入 35 / 旧版 .doc 15 / 执行 49 / 缓存执行 45 + 缓存 HTTP 6 + 验收修复 15 `test_acceptance_fixes`，另 HTTP 集成由独立冒烟 52 项与浏览器 E2E 覆盖）；V3 独立冒烟 52/52（临时库 + Bridge + MCP）；V3.1 缓存 E2E 55/55、V3 全量 E2E 147/147，均 0 console/pageerror/net；浏览器 E2E 与截图见 §14；真实端到端实测与提示词审计见 [`docs/acceptance/REPORT.md`](docs/acceptance/REPORT.md)。
-- 不配任何 Key 也能完整运行：确定性规则引擎是底线；配置 `ZC_LLM_API_KEY` 可做可选润色；V3 里用户也可以配置自己的 Provider Key 或使用平台积分在平台内执行提示词；V3.1 的缓存命中在 demo 引擎下按真实前缀标记模拟并可验证，BYOK/platform 只采信 provider 返回的真实 usage。
+- 实测：**507 个自动化测试通过**（第二轮真实生成后回归仍为 507 OK；V3 147/147、V3.1 55/55）（14 个测试文件：V1/V2 109 + V3 鉴权 70 / 计费 123 / 社区 40 / 导入 35 / 旧版 .doc 15 / 执行 49 / 缓存执行 45 + 缓存 HTTP 6 + 验收修复 15 `test_acceptance_fixes`，另 HTTP 集成由独立冒烟 52 项与浏览器 E2E 覆盖）；V3 独立冒烟 52/52（临时库 + Bridge + MCP）；V3.1 缓存 E2E 55/55、V3 全量 E2E 147/147，均 0 console/pageerror/net；浏览器 E2E 与截图见 §14；真实端到端实测与提示词审计见 [`docs/acceptance/REPORT.md`](docs/acceptance/REPORT.md)。
+- 不配任何 Key 也能完整运行：确定性规则引擎是底线；配置 `ZC_LLM_API_KEY` 可做可选润色；V3 里用户也可以配置自己的 Provider Key 或使用平台积分在平台内执行提示词；V3.1 的缓存命中在 demo 引擎下按真实前缀标记模拟并可验证，BYOK/platform 只采信 provider 返回的真实 usage。**第二轮真实生成实验使用了本机 DB 中用户保存的 BYOK DeepSeek Key（未写入仓库/日志）；本仓库不内置任何 Key，复现需自备。**
 - **沙箱边界（如实说明）**：真实微信/QQ OAuth、真实微信/QQ/支付宝/银行卡支付、真实短信/邮件发送都需要外部应用/商户凭据，本仓库提供**可完整演示的沙箱流程 + 生产适配器接口**，不声称在无凭据环境下完成过真实交易或真实 OAuth；公网部署前需补 HTTPS、KMS、风控等（见 §11）。
 
 ---
@@ -698,7 +700,8 @@ python -m unittest tests.test_acceptance_fixes -v # V3.2 验收修复回归：�
 ### 16.2 解析实现（`app/legacy_doc.py`）
 
 - OLE 复合文档（CFB）读取 FAT/DIFAT/目录项，取 `WordDocument` 与 `0Table/1Table` 流；读 FIB 的 `fWhichTbl`、`fcClx/lcbClx`，解片段表（piece table），按 `fCompressed` 选择 CP1252 单字节或 UTF-16LE 解码，拼接为正文。
-- 文本表解析：`` 单元格结束、`` 行结束、`` 软换行；去掉域代码 `……` 与不可打印控制字符；保留表格行为 `标签 | 值`（`_table_rows`），供 `intake._detect_fields` 的表格分支识别“论文题目 / 课题名称 / 选题类型”等。
+- 文本表解析：`` 单元格结束、`
+` 行结束、`` 软换行；去掉域代码 `……` 与不可打印控制字符；保留表格行为 `标签 | 值`（`_table_rows`），供 `intake._detect_fields` 的表格分支识别“论文题目 / 课题名称 / 选题类型”等。
 - 安全与健壮性：对越界扇区/片段、异常 FIB、空流、加密文档（`fEncrypted`）抛 `LegacyDocError` 并有界读取；拒绝 RTF（`{\rtf`）并归为 `UNSUPPORTED_FORMAT`。
 
 ### 16.3 识别链路与字段抽取增强（`app/intake.py`）
@@ -759,3 +762,48 @@ python -m unittest tests.test_acceptance_fixes -v # V3.2 验收修复回归：�
 - 综合评分：完成度 8.7、提示词质量 8.5、可用性 8.3、工程完成度 9.0、真实闭环 8.7 → **综合 8.6/10**。**最大未闭环**：未配置真实 LLM Key，13 条提示词只做了规则质检 + 人工全文审计 + 三项目泛化，没有「交给真实模型 → 看产物质量 → 回灌模板」的实证研究；demo 执行产出明确标注为确定性占位示例，不可外推为真模型效果。
 - 沙箱边界沿用 §11：OAuth/支付/短信/邮件为本地沙箱；脱敏为规则级；EVM 为课程/演示口径；测试项目与真实账号处理如上。
 
+---
+
+## 18. 真实模型生成实验：提示词 → 可运行项目 → 反哺（2026-12-29）
+
+> 详细报告：[`generated/jinfengming-pingpong/REALRUN-REPORT.md`](generated/jinfengming-pingpong/REALRUN-REPORT.md) · 工坊侧验收更新：[`docs/acceptance/jinfengming/REPORT.md`](docs/acceptance/jinfengming/REPORT.md) §1.5 / §11。
+
+### 18.1 做了什么
+
+- 以 ZC-2608（金凤鸣开题报告）的 13 条提示词（v6，后更新为 v9）为输入，用真实 DeepSeek `deepseek-chat` 驱动生成一套可运行项目；A01–A07 注入完整上游产物，A08–A13 注入上游摘录；`length` 自动续写。
+- 真实调用 29 轮：prompt 1,007,102 / completion 168,733 / total 1,175,835 / cached 812,928 tokens；raw 13 份共 538,279 字符（`docs/acceptance/jinfengming/realrun/raw/`）。密钥来自用户已保存的 BYOK Provider Key，未写入仓库/日志/报告。
+- 落地项目 `generated/jinfengming-pingpong/`：**Vue 3 + Vite + TS + Pinia** 前端 13 视图；**Spring Boot 3.3.5 + MyBatis-Plus 3.5.7 + Spring Security** 后端 58 Java 文件；**MySQL 8.0.46** 9 表（7 核心 + `audit_logs` + `point_rules`）；5 模块、7 实体、3 角色；版本 `0.1.0`；`mvn spring-boot:run` + 前端 5173/4173。
+- 真实产物验收：JUnit **8/8**、API **38/38**、Playwright **27 visits / 0 issues**（32 截图，`realrun/shots/`）、`npm run build` 通过；A04 的 5 图已从真实输出抽取为 `generated/jinfengming-pingpong/docs/diagrams/*.mmd`。
+
+### 18.2 真实产物暴露的问题与反哺
+
+| 偏差 | 处理 |
+| --- | --- |
+| A05 表数 7 vs 9（+`audit_logs`/`point_rules`）；A07 §0 又写 `point_rules` 不建表 | 项目按 A05 落 9 表，如实记录；待下轮统一「核心 7 + 辅助表」口径 |
+| A05 种子赛事 1 为 `open` 却有成绩/榜单 | **回灌 A05 模板**：种子状态须符合业务状态机；项目按状态机限制录入/重算 |
+| A06 `/api/universities` + 数组消费 vs A07 `/api/colleges` + `PageData` | **回灌 A06 模板**：以 A07 裁决端点为准 + 分页对象；实现按 A07 |
+| A07 未定义成绩列表 `player/opponent` | **回灌 A07 模板**：补 `userNo/realNameMasked/collegeName/registrationNo`；前后端同步 |
+| A07 密码路径 `PUT` vs 实现 `POST /reset-password`；`Idempotency-Key`、`/api/healthz` 口径不一 | 实现保留 `POST /reset-password` 并记录；待下轮统一 A07 文档 |
+| A06「沿用仓库现有构建配置」与空仓库不符 | 新建 Vite 工程；浏览器验收由 `tools/verify_ui.cjs` 承担；记录为改进点 |
+| A04 按 7 实体出图，A05 多 2 张辅助表 | 图纸保留 7 核心实体，报告披露 |
+
+- 重生成 ZC-2608 → **v9**：13/13 `pass·100`，tokens **4,280–4,967**（合计 61,755）；`PROMPTS-FULL.md`/`after/` 已更新。
+- 工坊回归：**507 单测 OK**、**V3 E2E 147/0**、**V3.1 E2E 55/0**、API 38/38、JUnit 8/8、UI 27 visits/0；`ZC-2604/2605` 哈希未变；临时库 8788 已清理，真库 8787 保留 8 项目。
+
+### 18.3 边界（未做到什么）
+
+- 真实模型只有 DeepSeek 单模型、每条提示词 1 次生成；未比较多模型/多次采样/真实用户盲评。
+- 测试与验收脚本由同一模型生成，属于「模型自测 + 规则复核 + 人工抽查」，不等同独立第三方评审；无生产级并发/安全/运维验证。
+- 生成项目使用本机 Docker MySQL（3307、实验口令）与 `DB_PASSWORD` 环境变量；生产部署前需替换凭据、补迁移与备份。
+- A04 仅输出 Mermaid `.mmd` 与对照文档，未渲染图片/drawio；A08 未建独立 git 仓库；A09 未落文件日志切割/告警；`test:e2e` 脚本缺失（由 `tools/verify_ui.cjs` 代替）。
+
+### 18.4 复现入口
+
+```powershell
+# 真实模型调用（需在工坊「钱包与密钥 → 模型密钥」配置 DeepSeek BYOK Key）
+python tools\realrun\phase1.py
+# 生成项目
+cd generated\jinfengming-pingpong; # 见该目录 README §2
+# 工坊回归
+python -m unittest discover -s tests -p "test_*.py"
+```
