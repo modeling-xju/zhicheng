@@ -36,7 +36,7 @@
 | 执行器 | `tools/realrun/common.py` + `tools/realrun/phase1.py`；A01–A07 注入完整上游产物，A08–A13 注入上游 2,200 字符摘录；单轮 `max_tokens=8000`，`length` 自动续写（≤4 轮） |
 | 调用量 | **29 轮调用**；prompt 1,007,102 / completion 168,733 / total 1,175,835 / cached 812,928 tokens（`realrun/phase1-usage.json`） |
 | 原始输出 | 13 份共 538,279 字符，`realrun/raw/<key>.md`（A01 8,488 … A07 122,687） |
-| 落地项目 | `generated/jinfengming-pingpong/`：58 个 Java 文件（11 Controller / 10 Service / 9 Entity / 9 Mapper）、13 个 Vue 视图 + 3 组件；MySQL 8.0.46 容器 `jfm-mysql`（3307）实库 9 表；版本 `0.1.0` |
+| 落地项目 | `generated/jinfengming-pingpong/`：58 个 Java 文件（56 主代码 + 2 测试；12 Controller / 11 Service / 9 Entity / 9 Mapper）、13 个 Vue 视图 + 3 组件；MySQL 8.0.46 容器 `jfm-mysql`（3307）实库 9 表；版本 `0.1.0` |
 
 ### 1.5.2 真实产物核对结果
 
@@ -305,7 +305,7 @@
 
 ### 11.2 生成项目
 
-`generated/jinfengming-pingpong/`：Vue 3 + Vite + TS 前端（13 视图）；Spring Boot 3.3.5 + MyBatis-Plus 3.5.7 + MySQL 8 后端（58 Java 文件）；MySQL 8.0.46 实库 9 表（7 核心 + `audit_logs` + `point_rules`）；版本 `0.1.0`，本地部署。验收：JUnit 8/8、API 38/38、Playwright 27 visits/0 issues（32 截图）、`npm run build` 通过。
+`generated/jinfengming-pingpong/`：Vue 3 + Vite + TS 前端（13 视图）；Spring Boot 3.3.5 + MyBatis-Plus 3.5.7 + MySQL 8 后端（58 个 Java 文件：56 主代码 + 2 测试）；MySQL 8.0.46 实库 9 表（7 核心 + `audit_logs` + `point_rules`）；版本 `0.1.0`，本地部署。验收：JUnit 8/8、API 38/38、Playwright 27 visits/0 issues（32 截图）、`npm run build` 通过。
 
 ### 11.3 真实产物对提示词的核对结论
 

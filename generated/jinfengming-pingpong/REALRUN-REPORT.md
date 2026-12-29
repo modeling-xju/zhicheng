@@ -7,7 +7,7 @@
 
 1. **真实模型可用并已跑通**：使用 DB 中已有的 BYOK Provider Key（`deepseek` / `deepseek-chat`，用户 `u_7519742e5ac3`，key id `pk_d51c85633b87`；密钥未写入仓库/日志）调用真实 API 成功（探针 `OK`，14 prompt + 1 completion tokens）。因此本轮**不是**只交付脚本，而是真实驱动了生成。
 2. **13 条提示词全部由真实模型执行**：A01–A13 共 29 次调用，raw 输出 538,279 字符；prompt 1,007,102 / completion 168,733 / total 1,175,835 / cached 812,928 tokens（`../../docs/acceptance/jinfengming/realrun/phase1-usage.json`）。
-3. **产物可运行**：后端 58 个 Java 文件（11 Controller / 10 Service / 9 Entity / 9 Mapper）、前端 13 视图 + 3 组件，MySQL 8.0.46 实库 9 表，`0.1.0` 本地部署；JUnit **8/8**、API 验收 **38/38**、Playwright 浏览器验收 **27 visits / 0 issues**（32 张截图）。
+3. **产物可运行**：后端 58 个 Java 文件（56 主代码 + 2 测试；12 Controller / 11 Service / 9 Entity / 9 Mapper）、前端 13 视图 + 3 组件，MySQL 8.0.46 实库 9 表，`0.1.0` 本地部署；JUnit **8/8**、API 验收 **38/38**、Playwright 浏览器验收 **27 visits / 0 issues**（32 张截图）。
 4. **真实产物暴露了 8 类提示词/契约缺陷**，其中 3 类回灌工坊模板并重生成 v9（13/13 `pass·100`，4,280–4,967 tokens，合计 61,755）；其余属于「提示词自身未裁决清楚」或「生成项目实现取舍」，已逐条记录、不假装不存在。
 5. **边界**：真实模型只有 DeepSeek 单模型、每条提示词执行 1 次；测试/验收脚本由同一模型生成，属于「模型自测 + 规则复核 + 人工抽查」，不等同独立第三方评审或生产级验证；没有做多模型对比、真实用户可用性实验与安全渗透。
 
@@ -46,7 +46,7 @@
 | A04 | `docs/diagrams/*.mmd`（5 图）与 `docs/A04-diagrams.md` | 已抽取 Mermaid：flowchart×3、sequence、er |
 | A05 | `tools/ddl.local.sql`（9 表 + `v_*` 视图）、`tools/seed.local.sql`（BCrypt 哈希已替换） | MySQL `SHOW TABLES` = 9；种子 6 账号可登录 |
 | A06 | `frontend/src/views/*.vue` 13 个、`components/*` 3 个、`api.ts`/`store.ts`/`router.ts` | Playwright 27 visits；截图 `../../docs/acceptance/jinfengming/realrun/shots/` |
-| A07 | `backend/src/main/java/edu/example/pingpong/**` 58 文件（11 Controller / 10 Service / 9 Entity / 9 Mapper） | JUnit 8/8；`tools/acceptance-api.json` 38/38 |
+| A07 | `backend/src/main/java/edu/example/pingpong/**` 56 个主代码文件 + 2 测试（12 Controller / 11 Service / 9 Entity / 9 Mapper） | JUnit 8/8；`tools/acceptance-api.json` 38/38 |
 | A08 | `pom.xml` / `package.json` / `/api/healthz` 版本 `0.1.0`；README 启动/回滚说明 | `ApplicationSmokeTest` |
 | A09 | `TraceIdFilter`（MDC + X-Trace-Id）、`audit_logs` 审计、控制台日志格式 | `/api/audit-logs`、审计页 |
 | A10 | `TokenStore` + `AuthInterceptor` + `Authz`（RBAC/IDOR）、BCrypt 口令、`Masks`（掩码 + SHA-256）、统一错误码 | JUnit 8/8、API 越权用例 |

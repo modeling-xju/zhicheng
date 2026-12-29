@@ -8,7 +8,7 @@
 面向高校乒乓球赛事的完整前后端项目：**5 个业务模块、7 个核心实体、9 张表（7 核心 + `audit_logs` + `point_rules`）、3 个角色（系统管理员 / 赛事工作人员 / 普通用户·运动员）**。
 
 - 前端 13 个视图：登录、工作台、赛事、报名、成绩、积分排名、公告、高校、数据统计、用户、积分规则、审计日志、个人中心。
-- 后端 11 个 Controller、10 个 Service、9 个 Entity、9 个 Mapper，统一响应 `{code, message, data, traceId}`，Bearer Token + 角色授权，PII 仅存掩码（`管**`）与 SHA-256 哈希，口令 BCrypt。
+- 后端 12 个 Controller、11 个 Service、9 个 Entity、9 个 Mapper，统一响应 `{code, message, data, traceId}`，Bearer Token + 角色授权，PII 仅存掩码（`管**`）与 SHA-256 哈希，口令 BCrypt。
 - 种子数据：3 所高校、6 个账号、2 场赛事、4 条报名、2 条成绩、2 条榜单、2 条公告、2 条积分规则、审计日志若干。
 
 ## 2. 快速启动
@@ -57,7 +57,7 @@ backend/
     security/      TokenStore、AuthInterceptor、AuthContext、Authz、SecurityConfig
     entity/ mapper/ 9 张表对应实体与 Mapper
     service/       Auth/User/College/Event/Registration/Result/Ranking/Announcement/Statistics/Audit
-    controller/    11 个 REST 控制器
+    controller/    12 个 REST 控制器
   src/test/java/   8 个 JUnit 用例（上下文/健康检查/脱敏/PII 不回传）
   src/main/resources/application.yml
 frontend/
@@ -84,7 +84,7 @@ tools/
 | A04 图纸 | `docs/diagrams/01-usecase…05-er.mmd`（真实模型生成） | `docs/A04-diagrams.md` |
 | A05 数据库 | `tools/ddl.local.sql`（9 表 + 视图）、`tools/seed.local.sql`；8 类表均落地 | `SHOW TABLES` 9 行；种子账号可登录 |
 | A06 前端 | 13 视图 + 3 组件 + `api.ts`/`store.ts`/`router.ts` | Playwright 27 visits 截图 `docs/acceptance/jinfengming/realrun/shots/` |
-| A07 后端 | 11 Controller / 10 Service / 9 Entity / 9 Mapper | JUnit 8/8、API 验收 38/38 |
+| A07 后端 | 12 Controller / 11 Service / 9 Entity / 9 Mapper | JUnit 8/8、API 验收 38/38 |
 | A08 版本管理 | 版本号 `0.1.0`（pom/package/healthz），本地启动与回滚说明 | 本 README §2 |
 | A09 日志规范 | `TraceIdFilter` 注入 traceId；业务审计写 `audit_logs`；控制台日志模式 | 审计日志页、`/api/audit-logs` |
 | A10 安全质量 | RBAC（admin/staff/athlete）、IDOR 校验、口令 BCrypt、PII 掩码、参数校验、错误码表 | JUnit + API 越权用例 |

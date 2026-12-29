@@ -772,7 +772,7 @@ python -m unittest tests.test_acceptance_fixes -v # V3.2 验收修复回归：�
 
 - 以 ZC-2608（金凤鸣开题报告）的 13 条提示词（v6，后更新为 v9）为输入，用真实 DeepSeek `deepseek-chat` 驱动生成一套可运行项目；A01–A07 注入完整上游产物，A08–A13 注入上游摘录；`length` 自动续写。
 - 真实调用 29 轮：prompt 1,007,102 / completion 168,733 / total 1,175,835 / cached 812,928 tokens；raw 13 份共 538,279 字符（`docs/acceptance/jinfengming/realrun/raw/`）。密钥来自用户已保存的 BYOK Provider Key，未写入仓库/日志/报告。
-- 落地项目 `generated/jinfengming-pingpong/`：**Vue 3 + Vite + TS + Pinia** 前端 13 视图；**Spring Boot 3.3.5 + MyBatis-Plus 3.5.7 + Spring Security** 后端 58 Java 文件；**MySQL 8.0.46** 9 表（7 核心 + `audit_logs` + `point_rules`）；5 模块、7 实体、3 角色；版本 `0.1.0`；`mvn spring-boot:run` + 前端 5173/4173。
+- 落地项目 `generated/jinfengming-pingpong/`：**Vue 3 + Vite + TS + Pinia** 前端 13 视图；**Spring Boot 3.3.5 + MyBatis-Plus 3.5.7 + Spring Security** 后端 58 个 Java 文件（56 主代码 + 2 测试；12 Controller / 11 Service / 9 Entity / 9 Mapper）；**MySQL 8.0.46** 9 表（7 核心 + `audit_logs` + `point_rules`）；5 模块、7 实体、3 角色；版本 `0.1.0`；`mvn spring-boot:run` + 前端 5173/4173。
 - 真实产物验收：JUnit **8/8**、API **38/38**、Playwright **27 visits / 0 issues**（32 截图，`realrun/shots/`）、`npm run build` 通过；A04 的 5 图已从真实输出抽取为 `generated/jinfengming-pingpong/docs/diagrams/*.mmd`。
 
 ### 18.2 真实产物暴露的问题与反哺
